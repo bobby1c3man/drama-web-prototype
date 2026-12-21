@@ -1,0 +1,110 @@
+/* Episode list styles (screens/episodes.js): the Figma Episode Cell at 48 px in its four states (default, current, watched, locked) with the MAX or padlock lock mark, the season accordion (a grid that fills its row from 768 px), and the sideways strip. */
+
+.ep-grid,
+.ep-strip {
+  /* Cell colors from the roles, so the skins restyle them; the comments give the Figma value in velvet. */
+  --ep-r: 10px;
+  --ep-default-bg: var(--bg);              /* #111111, the dark tile */
+  --ep-default-fg: var(--text-4);          /* #8A8A93, the lowest gray allowed for text (5.5:1 on #111) */
+  --ep-default-line: var(--surface-2);     /* the #1C1C21 hairline */
+  --ep-watched-bg: var(--surface-2);       /* #1C1C21 */
+  --ep-watched-fg: var(--text-1);          /* #F2F2F2 */
+  --ep-current-bg: var(--surface-4);       /* #3A3A40 */
+  --ep-gold: linear-gradient(180deg, #F4E092 0%, #D29D41 100%);
+}
+
+/* Season accordion */
+.ep-grid { display: grid; gap: var(--space-1); }
+.ep-grid .ep-season { display: grid; gap: var(--space-1); }
+.ep-grid .ep-season__h { margin: 0; font: inherit; }
+.ep-grid .ep-season__head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+  width: 100%; min-height: var(--tap); padding: 0 var(--space-1);
+  border-radius: var(--radius-m); color: var(--text-1); text-align: left;
+  font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); font-weight: var(--fw-semibold);
+}
+.ep-grid .ep-season__chev { width: 20px; height: 20px; color: var(--text-3); transition: transform var(--dur-2) var(--ease-out); }
+.ep-grid .ep-season__head[aria-expanded="false"] .ep-season__chev { transform: rotate(-90deg); }
+.ep-grid .ep-season__cells {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(44px, 48px));
+  column-gap: clamp(4px, calc((100% - 288px) / 5), 16px); /* the Figma's six across, spread to the row's width */
+  row-gap: var(--space-3);
+  padding: var(--space-1) 0 var(--space-2);
+}
+/* From 768 px the grid fills its row (the season header's width), edge to edge, so the chevron ends where the cells end */
+@media (min-width: 768px) {
+  .ep-grid .ep-season__cells { grid-template-columns: repeat(auto-fill, 48px); column-gap: var(--space-2); justify-content: space-between; }
+}
+
+/* The cell */
+.ep-grid .ep-cell,
+.ep-strip .ep-cell {
+  --ep-fill: var(--ep-default-bg);
+  position: relative; display: grid; place-items: center;
+  width: 100%; aspect-ratio: 1; min-width: var(--tap); min-height: var(--tap);
+  border: 1px solid transparent; border-radius: var(--ep-r);
+  background: var(--ep-fill); color: var(--ep-default-fg);
+  box-shadow: inset 0 0 0 1px var(--ep-default-line);
+  font-family: var(--font-text); font-size: var(--fs-callout); line-height: 1; font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--dur-1) var(--ease-out);
+}
+.ep-grid .ep-cell:active,
+.ep-strip .ep-cell:active { transform: scale(0.96); }
+.ep-grid .ep-cell[data-watched="true"],
+.ep-strip .ep-cell[data-watched="true"] { --ep-fill: var(--ep-watched-bg); color: var(--ep-watched-fg); box-shadow: none; }
+.ep-grid .ep-cell[data-current="true"],
+.ep-strip .ep-cell[data-current="true"] { --ep-fill: var(--ep-current-bg); color: var(--white); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85); }
+.ep-grid .ep-cell__eyes,
+.ep-strip .ep-cell__eyes { width: 24px; height: 17px; }
+
+/*
+ * Locked, MAX mark (default): the tile keeps its fill and number (PLAN 7.3), so a free episode never reads dimmer than a paid one,
+ * and gains a gold hairline (a masked ring, so it works on clear tiles too) plus a gold MAX corner tag.
+ */
+[data-lock-mark="max"] .ep-cell[data-locked="true"] { box-shadow: none; }
+[data-lock-mark="max"] .ep-cell[data-locked="true"]::after {
+  content: ""; position: absolute; inset: -1px; border-radius: var(--ep-r); padding: 1px; pointer-events: none;
+  background: var(--ep-gold);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+/* Until the midnight skin drops its lit fill for locked tiles (notes/w3-requests.md), this keeps the default tile there too */
+:root:root [data-lock-mark="max"] .ep-cell[data-locked="true"]:not([data-current="true"]):not([data-watched="true"]) { --ep-fill: var(--ep-default-bg); }
+/* The Figma tag: about 20 x 10 with 6 px type on phones (crisp at 2x and 3x); from 768 px, where screens are often 1x, 32 x 14 with 9 px type */
+.ep-grid .ep-cell__max,
+.ep-strip .ep-cell__max {
+  position: absolute; z-index: 1; top: -1px; right: -1px;
+  display: grid; place-items: center; height: 10px; padding: 0 3px 0 4px;
+  border-radius: 0 var(--ep-r) 0 5px;
+  background: var(--grad-max, linear-gradient(180deg, #F4DF90, #D29D40));
+  color: #1D1717; font-family: var(--font-display); font-size: 6px; line-height: 1; font-weight: 700; letter-spacing: 0.02em;
+}
+@media (min-width: 768px) {
+  .ep-grid .ep-cell__max,
+  .ep-strip .ep-cell__max { height: 14px; padding: 0 5px 0 6px; border-radius: 0 var(--ep-r) 0 6px; font-size: 9px; }
+}
+
+/* Locked, padlock mark (panel switch): the tile is unchanged, a small dark tab with a white padlock sits top-right */
+.ep-grid .ep-cell__pad,
+.ep-strip .ep-cell__pad {
+  position: absolute; top: -1px; right: -1px;
+  display: grid; place-items: center; width: 17px; height: 15px;
+  border-radius: 0 var(--ep-r) 0 5px;
+  background: #47474C; color: var(--white); /* graphite: a black tab vanishes on the near-black tiles */
+}
+.ep-grid .ep-cell__pad .icon,
+.ep-strip .ep-cell__pad .icon { width: 10px; height: 10px; }
+
+/* The sideways strip (phone page layout): starts at the current episode */
+.ep-strip {
+  position: relative; display: flex; gap: var(--space-2); min-width: 0; max-width: 100%; /* scrolls inside its own box, even inside a grid */
+  overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  padding: var(--space-1) var(--space-3);
+  scroll-padding-inline: var(--space-3);
+  scroll-snap-type: x proximity;
+}
+.ep-strip::-webkit-scrollbar { display: none; }
+.ep-strip .ep-cell { flex: 0 0 48px; width: 48px; height: 48px; scroll-snap-align: start; }

@@ -1,0 +1,669 @@
+/* Marquee skin (billboard-first): lilac role colors on a violet-black base, frosted lilac glass panels, neon-outlined Top 10 numerals with a slow chasing light, and Drama Red kept for the main action only; every screen restyled under [data-variant="marquee"]. */
+
+/* ==========================================================================
+   1. Roles. Dark only (the Drama brand and app are dark-only, PLAN 3).
+   Lilac comes from the second illustration set (assets/illustrations/*-lilac.webp).
+   Contrast on the darkest and lightest surfaces: --text-4 4.86:1 on --surface-4,
+   --accent-text (lilac links) 7.56:1 on --surface-4, white on the red primary 4.58:1.
+   ========================================================================== */
+html[data-variant="marquee"] {
+  color-scheme: dark;
+
+  /* Marquee's own palette (raw; screens use the roles below) */
+  --mq-lilac-50: #F3F0FF;
+  --mq-lilac-100: #E4DDFF;
+  --mq-lilac-200: #CBBEFF;
+  --mq-lilac-300: #B3A3F7;
+  --mq-lilac-400: #9884E8;
+  --mq-lilac-600: #5E4DB0;
+  --mq-ink: #120F19;                                   /* violet-black base */
+  --mq-tint: rgba(203, 190, 255, 0.08);                /* a page-level card on the ambient light */
+  --mq-tint-2: rgba(203, 190, 255, 0.14);
+  --mq-rim: rgba(226, 218, 255, 0.20);                 /* the glass edge */
+  --mq-rim-2: rgba(226, 218, 255, 0.36);
+  --mq-hi: inset 0 1px 0 rgba(255, 255, 255, 0.12);    /* the lit top edge of glass */
+  --mq-frost: linear-gradient(160deg, rgba(214, 202, 255, 0.16) 0%, rgba(203, 190, 255, 0.06) 60%, rgba(203, 190, 255, 0.10) 100%);
+  --mq-blur: blur(28px) saturate(1.5);
+  --mq-glow: 0 24px 64px rgba(94, 72, 210, 0.28);
+  --mq-sheen: linear-gradient(105deg, rgba(255, 255, 255, 0) 32%, rgba(255, 255, 255, 0.10) 47%, rgba(240, 234, 255, 0.04) 55%, rgba(255, 255, 255, 0) 68%);  /* at its peak, text-3 on a lit card stays over 5:1 */
+  --mq-dark-glass: rgba(22, 18, 34, 0.62);             /* controls over video: white text keeps 4.5:1 on any frame */
+  --mq-card-solid: linear-gradient(160deg, #2A2440 0%, #1F1A2E 100%);  /* opaque, where a gradient border sits under it */
+
+  /* Roles */
+  --bg: var(--mq-ink);
+  --surface-1: #1A1624;
+  --surface-2: #221D2F;
+  --surface-3: #2B253A;
+  --surface-4: #352E47;
+  --text-1: #FFFFFF;
+  --text-2: #DCD6EE;
+  --text-3: #B8B1CF;
+  --text-4: #A29BBA;
+  --accent: var(--drama-red);          /* the main action only */
+  --accent-text: var(--mq-lilac-200);  /* links and text actions are lilac, so red stays with the main action */
+  --hairline: rgba(214, 204, 255, 0.14);
+  --hairline-strong: rgba(214, 204, 255, 0.28);
+  --scrim: rgba(10, 7, 20, 0.66);
+  --focus-ring: #DCD3FF;
+  --glass-bg: rgba(66, 54, 112, 0.46);
+  --glass-blur: 24px;
+  --grad-secondary: linear-gradient(135deg, #FFFFFF 0%, #DCD3FF 100%);
+  --grad-poster-fade: linear-gradient(180deg, rgba(18, 15, 25, 0) 0%, rgba(18, 15, 25, 0.72) 70%, #120F19 100%);
+  --shadow-2: 0 12px 32px rgba(6, 4, 14, 0.56);
+  --shadow-sheet: 0 -12px 48px rgba(6, 4, 14, 0.64);
+  --glow-red: 0 8px 28px rgba(227, 36, 59, 0.38);
+}
+
+/* ==========================================================================
+   2. Ambient light: a fixed lilac glow the glass panels frost over (static, no repaint on scroll)
+   ========================================================================== */
+html[data-variant="marquee"] body { background: transparent; }
+html[data-variant="marquee"] body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60% 46% at 92% -6%, rgba(176, 156, 255, 0.18), rgba(176, 156, 255, 0) 70%),
+    radial-gradient(44% 40% at -6% 48%, rgba(120, 96, 230, 0.11), rgba(120, 96, 230, 0) 70%),
+    radial-gradient(50% 36% at 60% 108%, rgba(150, 128, 250, 0.10), rgba(150, 128, 250, 0) 70%);
+}
+
+/* ==========================================================================
+   3. Shared components
+   ========================================================================== */
+
+/* Primary: Drama Red, the one main action, lit */
+[data-variant="marquee"] .btn--primary {
+  box-shadow: 0 10px 28px rgba(194, 0, 23, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+[data-variant="marquee"] .btn--primary:disabled,
+[data-variant="marquee"] .btn--primary[aria-disabled="true"],
+[data-variant="marquee"] .btn--secondary:disabled,
+[data-variant="marquee"] .btn--secondary[aria-disabled="true"] { background: var(--surface-2); color: var(--text-4); box-shadow: none; } /* #A29BBA on #221D2F, 6.18:1 */
+/* Inside the app phone frame the roles are the app's own (section 12): the dimmed label is the app's Silver 300 on Velvet 700, 6.56:1, not a lilac gray on maroon */
+[data-variant="marquee"] .handoff__phone :is(.btn--primary, .btn--secondary):is(:disabled, [aria-disabled="true"]) { color: var(--text-3); }
+
+/* Secondary: a pearl white to lilac */
+[data-variant="marquee"] .btn--secondary { color: var(--mq-ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 6px 18px rgba(94, 72, 210, 0.18); }
+
+/* Tertiary: frosted lilac glass */
+[data-variant="marquee"] .btn--tertiary {
+  background: var(--mq-frost), rgba(36, 30, 54, 0.56);
+  -webkit-backdrop-filter: var(--mq-blur); backdrop-filter: var(--mq-blur);
+  box-shadow: inset 0 0 0 1px var(--mq-rim), var(--mq-hi);
+  color: var(--text-1);
+}
+[data-variant="marquee"] .btn--tertiary:hover { background: var(--mq-frost), rgba(56, 46, 86, 0.66); filter: none; }
+[data-variant="marquee"] .btn--tertiary:disabled,
+[data-variant="marquee"] .btn--tertiary[aria-disabled="true"] { background: transparent; color: var(--text-4); box-shadow: inset 0 0 0 1px var(--hairline); -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-variant="marquee"] .btn--text:hover { color: var(--mq-lilac-100); }
+
+/* Inputs: lilac focus (red stays for errors, with their message) */
+[data-variant="marquee"] .input { background: rgba(203, 190, 255, 0.07); border-color: var(--hairline-strong); }
+[data-variant="marquee"] .input:focus { border-color: var(--mq-lilac-200); box-shadow: 0 0 0 3px rgba(203, 190, 255, 0.26); }
+[data-variant="marquee"] .input[aria-invalid="true"] { border-color: var(--drama-red-300); }
+
+/* Chips */
+[data-variant="marquee"] .chip { background: var(--mq-dark-glass); box-shadow: inset 0 0 0 1px var(--mq-rim); }
+[data-variant="marquee"] .chip--solid { background: var(--mq-tint-2); box-shadow: inset 0 0 0 1px var(--mq-rim); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Links */
+[data-variant="marquee"] .link { text-decoration-color: rgba(203, 190, 255, 0.6); }
+
+/* Glass helpers */
+[data-variant="marquee"] .glass,
+[data-variant="marquee"] .glass-btn { box-shadow: inset 0 0 0 1px var(--mq-rim); }
+
+/* Sheets: frosted glass over whatever is behind (the player, the home) */
+[data-variant="marquee"] .sheet__backdrop { background: rgba(10, 7, 20, 0.62); } /* no blur here: one blurred layer (the sheet) keeps mid-range phones smooth */
+[data-variant="marquee"] .sheet {
+  background: linear-gradient(170deg, rgba(214, 202, 255, 0.12) 0%, rgba(203, 190, 255, 0.03) 42%), rgba(24, 20, 36, 0.90);
+  -webkit-backdrop-filter: blur(32px) saturate(1.5); backdrop-filter: blur(32px) saturate(1.5);
+  border-top: 1px solid var(--mq-rim-2);
+  box-shadow: var(--shadow-sheet), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+[data-variant="marquee"] .sheet__handle { background: var(--mq-rim-2); }
+@media (min-width: 768px) {
+  [data-variant="marquee"] .sheet { border: 1px solid var(--mq-rim-2); box-shadow: 0 32px 96px rgba(6, 4, 14, 0.7), 0 0 0 1px rgba(0, 0, 0, 0.2), var(--mq-glow); }
+}
+
+/* Toast: the frosted chip */
+[data-variant="marquee"] .toast {
+  background: var(--mq-frost), rgba(28, 23, 42, 0.92);
+  -webkit-backdrop-filter: var(--mq-blur); backdrop-filter: var(--mq-blur);
+  border-color: var(--mq-rim-2);
+}
+
+/* Prototype pill and panel: lilac instead of the red pressed ring */
+[data-variant="marquee"] .proto-pill { background: rgba(22, 18, 34, 0.74); border-color: var(--mq-rim-2); }
+[data-variant="marquee"] .proto-seg__btn { background: var(--mq-tint); box-shadow: inset 0 0 0 1px var(--hairline); }
+[data-variant="marquee"] .proto-seg__btn[aria-pressed="true"] { background: var(--mq-tint-2); box-shadow: inset 0 0 0 2px var(--mq-lilac-200); }
+[data-variant="marquee"] .proto-log { background: rgba(10, 7, 20, 0.5); }
+
+/* ---------- Header: transparent over the billboard, frosted glass once scrolled ---------- */
+[data-variant="marquee"] .chrome-header {
+  /* longhand: the shorthand would reset chrome.css's border-box origin and draw a dark line under the clear header.
+     0.92: where the blur does not apply (no GPU compositing), text under the header must not read through it */
+  background-color: rgba(18, 15, 25, 0.92);
+  -webkit-backdrop-filter: var(--mq-blur); backdrop-filter: var(--mq-blur);
+  border-bottom-color: var(--hairline);
+}
+[data-variant="marquee"] .chrome-header--transparent {
+  background-color: transparent;
+  background-image: linear-gradient(to bottom, rgba(10, 7, 20, 0.62), rgba(10, 7, 20, 0));
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  border-bottom-color: transparent;
+}
+[data-variant="marquee"] .chrome-header--transparent.is-scrolled {
+  background-image: none;
+  background-color: rgba(18, 15, 25, 0.92);
+  -webkit-backdrop-filter: var(--mq-blur); backdrop-filter: var(--mq-blur);
+  border-bottom-color: var(--mq-rim);
+}
+[data-variant="marquee"] .chrome-header__back:hover { background: var(--mq-tint-2); }
+[data-variant="marquee"] .chrome-header__max { background: var(--mq-frost), rgba(36, 30, 54, 0.6); box-shadow: inset 0 0 0 1px var(--mq-rim); }
+
+/* ---------- Footer: a lit glass band ---------- */
+[data-variant="marquee"] .chrome-footer {
+  background: linear-gradient(to bottom, rgba(203, 190, 255, 0.06), rgba(203, 190, 255, 0.015));
+  border-top-color: var(--mq-rim);
+}
+[data-variant="marquee"] .chrome-footer__link { color: var(--text-2); text-decoration-color: rgba(203, 190, 255, 0.5); }
+[data-variant="marquee"] .chrome-footer__link:hover { color: var(--mq-lilac-100); }
+
+/* ---------- Series card: a lilac glass rim, lifted on hover ---------- */
+[data-variant="marquee"] .card--fig .card__poster {
+  box-shadow: 0 0 0 1px rgba(214, 204, 255, 0.14), 0 12px 28px rgba(6, 4, 14, 0.45);
+  transition: transform var(--dur-3) var(--ease-out), box-shadow var(--dur-3) var(--ease-out);
+}
+[data-variant="marquee"] .card--fig .card__eps { background: rgba(18, 15, 25, 0.62); box-shadow: inset 0 0 0 1px var(--mq-rim); }
+@media (hover: hover) {
+  [data-variant="marquee"] .card--fig:hover .card__poster { transform: translateY(-4px); box-shadow: 0 0 0 1px var(--mq-rim-2), 0 18px 40px rgba(94, 72, 210, 0.36); }
+  [data-variant="marquee"] .card--fig:hover .card__poster img { transform: none; }
+}
+
+/* ==========================================================================
+   4. Home: billboard (this look's layout at every width)
+   ========================================================================== */
+[data-variant="marquee"] .home-billboard {
+  --ha-glass: var(--mq-dark-glass);
+  --ha-rim: var(--mq-rim-2);
+  --bb-numeral: var(--mq-lilac-200);
+  --bb-panel-bg: rgba(18, 14, 30, 0.66);
+  --bb-panel-rim: var(--mq-rim-2);
+}
+
+/* The trailer: a lighter foot shade, so the frosted panel has video to frost over */
+[data-variant="marquee"] .home-billboard .bb-hero__stage { background: var(--mq-ink); }
+[data-variant="marquee"] .home-billboard .bb-hero__stage::after {
+  background:
+    linear-gradient(to bottom, rgba(10, 7, 20, 0.55) 0, rgba(10, 7, 20, 0) 18%),
+    linear-gradient(to bottom, rgba(18, 15, 25, 0) 40%, rgba(18, 15, 25, 0.34) 70%, rgba(18, 15, 25, 0.82) 92%, var(--bg) 100%);
+}
+
+/* The panel: frosted lilac glass with a slow shimmer */
+[data-variant="marquee"] .home-billboard .bb-hero__body { padding-bottom: var(--space-4); }
+[data-variant="marquee"] .home-billboard .bb-hero__panel {
+  position: relative; isolation: isolate; overflow: hidden;
+  padding: var(--space-3);
+  border-radius: calc(14px + var(--space-3)); /* nested corners: the 14 px buttons sit 16 px in */
+  background: var(--mq-frost), var(--bb-panel-bg);
+  -webkit-backdrop-filter: blur(28px) saturate(1.5); backdrop-filter: blur(28px) saturate(1.5);
+  box-shadow: inset 0 0 0 1px var(--bb-panel-rim), var(--mq-hi), 0 24px 56px rgba(6, 4, 14, 0.4);
+}
+[data-variant="marquee"] .home-billboard .bb-hero__panel::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--mq-sheen);
+  transform: translateX(-100%);
+  animation: mq-sheen 9s var(--ease-out) 1.2s infinite;
+}
+[data-variant="marquee"] .home-billboard .bb-hero__title { letter-spacing: -0.035em; text-shadow: 0 2px 24px rgba(10, 7, 20, 0.5); }
+/* Phones: a billboard title, 48/48, so the first screen is unmistakably this look and not the rows hero */
+@media (max-width: 767px) {
+  [data-variant="marquee"] .home-billboard .bb-hero__title { font-size: 48px; line-height: 48px; }
+}
+[data-variant="marquee"] .home-billboard .bb-hero__tagline { color: var(--text-1); }
+[data-variant="marquee"] .home-billboard .bb-hero__meta { color: var(--text-2); }
+/* System Red, lifted so it keeps 4.5:1 on the glass over any trailer frame */
+[data-variant="marquee"] .home-billboard .bb-hero__panel .trend-tag--exclusive { color: #FF8A98; }
+
+/* The one main action: a slow red halo breathes around it (outside the button, so its label keeps 4.58:1 or better) */
+[data-variant="marquee"] .home-billboard .bb-hero__watch::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  box-shadow: 0 0 32px 6px rgba(227, 36, 59, 0.5);
+  opacity: 0;
+  animation: mq-breathe 4.8s ease-in-out 0.6s infinite;
+}
+
+/* The Top 10: neon-outlined marquee numerals, a slow light chasing along them.
+   Billboard-sized: the digits stand about two thirds of the poster's height (200 px type beside a 220 px poster, 290 px beside 315 px),
+   and each card covers the right edge of its numeral (about a quarter of a 2, a third of the 0 in 10), as a billboard ranking does */
+[data-variant="marquee"] .home-billboard .bb-top__item { --num-size: 200px; padding-left: calc(var(--num-size) * 0.38); }
+[data-variant="marquee"] .home-billboard .bb-top__item--two { padding-left: calc(var(--num-size) * 0.86); }
+[data-variant="marquee"] .home-billboard .bb-top__num {
+  color: transparent;
+  background: linear-gradient(180deg, rgba(220, 210, 255, 0.30) 0%, rgba(203, 190, 255, 0.08) 52%, rgba(203, 190, 255, 0) 88%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-stroke: 3px rgba(203, 190, 255, 0.8);
+  filter: drop-shadow(0 0 6px rgba(176, 156, 255, 0.25));
+  animation: mq-bulb 7s linear infinite;
+  animation-delay: calc(var(--mq-i, 0) * 0.5s);
+}
+[data-variant="marquee"] .home-billboard .bb-top__item:nth-child(2) { --mq-i: 1; }
+[data-variant="marquee"] .home-billboard .bb-top__item:nth-child(3) { --mq-i: 2; }
+[data-variant="marquee"] .home-billboard .bb-top__item:nth-child(4) { --mq-i: 3; }
+[data-variant="marquee"] .home-billboard .bb-top__item:nth-child(5) { --mq-i: 4; }
+[data-variant="marquee"] .home-billboard .bb-top__item:nth-child(6) { --mq-i: 5; }
+[data-variant="marquee"] .home-billboard .bb-top__item:nth-child(7) { --mq-i: 6; }
+[data-variant="marquee"] .home-billboard .bb-top__item:nth-child(8) { --mq-i: 7; }
+[data-variant="marquee"] .home-billboard .bb-top__item:nth-child(9) { --mq-i: 8; }
+[data-variant="marquee"] .home-billboard .bb-top__item:nth-child(10) { --mq-i: 9; }
+
+/* The Top 10 sits on a lit glass band with a row of marquee bulbs along each edge */
+[data-variant="marquee"] .home-billboard .bb-top {
+  position: relative; padding-block: var(--space-4);
+  background: linear-gradient(180deg, rgba(203, 190, 255, 0.07) 0%, rgba(203, 190, 255, 0.02) 100%);
+  box-shadow: inset 0 1px 0 var(--mq-rim), inset 0 -1px 0 var(--mq-rim);
+}
+[data-variant="marquee"] .home-billboard .bb-top::before,
+[data-variant="marquee"] .home-billboard .bb-top::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 8px; pointer-events: none;
+  background: radial-gradient(circle, rgba(240, 234, 255, 0.8) 0 1.5px, rgba(203, 190, 255, 0.28) 2.5px, rgba(203, 190, 255, 0) 4px) 0 50% / 16px 8px repeat-x;
+  animation: mq-chase 2.4s linear infinite;
+}
+[data-variant="marquee"] .home-billboard .bb-top::before { top: -4px; }
+[data-variant="marquee"] .home-billboard .bb-top::after { bottom: -4px; animation-direction: reverse; }
+
+/* Rows under the Top 10 */
+[data-variant="marquee"] .home-billboard .card--fig .card__eps { background: rgba(18, 15, 25, 0.62); }
+
+@media (min-width: 768px) {
+  [data-variant="marquee"] .home-billboard .bb-hero__backdrop { filter: blur(48px) saturate(1.35) brightness(0.46) hue-rotate(-8deg); }
+  [data-variant="marquee"] .home-billboard .bb-hero__stage::after {
+    background:
+      radial-gradient(40% 70% at 56% 46%, rgba(96, 72, 200, 0.30), rgba(96, 72, 200, 0) 70%),
+      radial-gradient(70% 90% at 20% 50%, rgba(120, 96, 230, 0.14), rgba(120, 96, 230, 0) 70%),
+      linear-gradient(90deg, var(--bg) 0, color-mix(in srgb, var(--bg) 56%, transparent) 34%, rgba(18, 15, 25, 0) 60%),
+      linear-gradient(to bottom, rgba(10, 7, 20, 0.5) 0, rgba(10, 7, 20, 0) 14%, rgba(18, 15, 25, 0) 72%, var(--bg) 100%);
+  }
+  [data-variant="marquee"] .home-billboard .bb-hero__body { padding-bottom: var(--space-7); }
+  /* the whole 9:16 trailer frame (home-alt.css) in this look's lilac rim and glow */
+  [data-variant="marquee"] .home-billboard .bb-hero__frame { box-shadow: 0 0 0 1px var(--mq-rim-2), 0 24px 64px rgba(6, 4, 14, 0.5), var(--mq-glow); }
+  [data-variant="marquee"] .home-billboard .bb-hero__panel { padding: var(--space-5); max-width: 620px; border-radius: calc(14px + var(--space-5)); }
+  [data-variant="marquee"] .home-billboard .bb-hero__title { letter-spacing: -0.04em; }
+  [data-variant="marquee"] .home-billboard .bb-top__item { --num-size: 290px; }
+  [data-variant="marquee"] .home-billboard .bb-top__num { -webkit-text-stroke-width: 3.5px; }
+}
+
+/* ---------- Home: rows (presenter override #/?home=rows, and the billboard's rows) ---------- */
+[data-variant="marquee"] .home-rows .hero__media { background: var(--mq-ink); }
+[data-variant="marquee"] .home-rows .hero__chips .chip { background: var(--mq-dark-glass); box-shadow: inset 0 0 0 1px var(--mq-rim); }
+[data-variant="marquee"] .home-rows .hero__pick-dash { background: rgba(214, 204, 255, 0.42); }
+[data-variant="marquee"] .home-rows .hero__toggle { background: var(--mq-dark-glass); box-shadow: inset 0 0 0 1px var(--mq-rim); }
+@media (min-width: 768px) {
+  [data-variant="marquee"] .home-rows .hero__pick[aria-selected="true"] { box-shadow: 0 0 0 2px var(--mq-lilac-200), 0 8px 24px rgba(94, 72, 210, 0.4); }
+  [data-variant="marquee"] .home-rows .hero__poster { box-shadow: 0 0 0 1px var(--mq-rim-2), 0 24px 64px rgba(6, 4, 14, 0.55), var(--mq-glow); }
+}
+
+/* ==========================================================================
+   5. Series page
+   ========================================================================== */
+[data-variant="marquee"] .series__backdrop img { filter: blur(40px) saturate(1.3) brightness(0.46); }
+[data-variant="marquee"] .series__poster { box-shadow: 0 0 0 1px var(--mq-rim-2), 0 20px 56px rgba(6, 4, 14, 0.5), var(--mq-glow); }
+[data-variant="marquee"] .series__title { letter-spacing: -0.03em; }
+[data-variant="marquee"] .series__genres .chip {
+  color: var(--text-1); background: var(--mq-tint-2); box-shadow: inset 0 0 0 1px var(--mq-rim);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+/* Phones: the fixed watch button sits on a frosted dock, so what scrolls under it blurs away instead of showing through a fade (0.92, so nothing reads through where the blur does not apply) */
+@media (max-width: 767px) {
+  [data-variant="marquee"] .series__cta {
+    padding-top: var(--space-3);
+    background: rgba(18, 15, 25, 0.92);
+    -webkit-backdrop-filter: var(--mq-blur); backdrop-filter: var(--mq-blur);
+    box-shadow: inset 0 1px 0 var(--mq-rim);
+  }
+}
+[data-variant="marquee"] .series__episodes {
+  padding: var(--space-3); border-radius: calc(var(--radius-m) + var(--space-3)); /* nested corners around the 12 px season rows */
+  background: var(--mq-frost); box-shadow: inset 0 0 0 1px var(--mq-rim), var(--mq-hi);
+}
+@media (min-width: 768px) {
+  [data-variant="marquee"] .series__episodes { padding: var(--space-4); border-radius: calc(var(--radius-m) + var(--space-4)); }
+}
+
+/* ==========================================================================
+   6. Episode cells (both lock marks) and the season accordion
+   Fills stay opaque: the MAX mark draws its gold border under the fill.
+   ========================================================================== */
+[data-variant="marquee"] .ep-grid,
+[data-variant="marquee"] .ep-strip {
+  --ep-default-bg: #191524;
+  --ep-default-fg: var(--text-2);   /* #DCD6EE, 12.69:1: a free episode not yet watched reads playable, not dimmer than the gold-rimmed MAX cells; watched keeps the lighter fill and a white number */
+  --ep-default-line: rgba(214, 204, 255, 0.12);
+  --ep-watched-bg: #262038;
+  --ep-watched-fg: var(--text-1);
+  --ep-current-bg: #3B3354;
+}
+[data-variant="marquee"] .ep-grid .ep-cell[data-current="true"] { box-shadow: inset 0 0 0 1px var(--mq-lilac-100), 0 0 12px rgba(176, 156, 255, 0.42); }
+/* the strip scrolls inside its own box, so a glow there would be clipped: the ring only */
+[data-variant="marquee"] .ep-strip .ep-cell[data-current="true"] { box-shadow: inset 0 0 0 1.5px var(--mq-lilac-100); }
+[data-variant="marquee"] .ep-grid .ep-season__head:hover { background: var(--mq-tint); }
+[data-variant="marquee"] .ep-grid .ep-cell__pad,
+[data-variant="marquee"] .ep-strip .ep-cell__pad { background: rgba(18, 15, 25, 0.78); box-shadow: inset 1px -1px 0 rgba(214, 204, 255, 0.18); }
+@media (hover: hover) {
+  [data-variant="marquee"] .ep-grid .ep-cell:hover,
+  [data-variant="marquee"] .ep-strip .ep-cell:hover { filter: brightness(1.18); }
+}
+
+/* ==========================================================================
+   7. Player. This look's defaults first: immersive on phones, column on desktop;
+   then page and split, so a panel override still looks right.
+   ========================================================================== */
+[data-variant="marquee"] .player { --pl-scrim: 18, 15, 25; }
+[data-variant="marquee"] .player .pl-glass,
+[data-variant="marquee"] .player .pl-center { box-shadow: inset 0 0 0 1px var(--mq-rim-2), inset 0 1px 0 rgba(255, 255, 255, 0.16); }
+[data-variant="marquee"] .player .pl-sound__in { background: var(--mq-dark-glass); box-shadow: inset 0 0 0 1px var(--mq-rim-2); }
+[data-variant="marquee"] .player .pl-2x { background: rgba(66, 54, 112, 0.6); }
+
+/* Immersive rail: each control on its own dark glass disc, the count on a glass tag, so they read over any frame */
+[data-variant="marquee"] .player--immersive .pl-rail__icon {
+  border-radius: 50%; background: var(--mq-dark-glass); filter: none;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  box-shadow: inset 0 0 0 1px var(--mq-rim);
+}
+[data-variant="marquee"] .player--immersive .pl-rail__icon .icon { width: 24px; height: 24px; }
+[data-variant="marquee"] .player--immersive .pl-rail__count {
+  margin-top: var(--space-1); padding: 2px var(--space-2); border-radius: var(--radius-pill);
+  background: var(--mq-dark-glass); text-shadow: none;
+}
+[data-variant="marquee"] .player--immersive .pl-rail__like[aria-pressed="true"] .pl-rail__icon { box-shadow: inset 0 0 0 1px rgba(255, 0, 59, 0.5); }
+
+/* Upgrade: a lilac glass pill holding the gold MAX badge */
+[data-variant="marquee"] .player .pl-upgrade__in {
+  background: linear-gradient(180deg, rgba(120, 102, 204, 0.62) 0%, rgba(40, 32, 70, 0.82) 100%);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  box-shadow: inset 0 0 0 1px var(--mq-rim-2), 0 4px 16px rgba(94, 72, 210, 0.35);
+}
+
+/* The scrubber in lilac light (red belongs to the main action in this look) */
+[data-variant="marquee"] .player .pl-bar__track { background: rgba(214, 204, 255, 0.2); }
+[data-variant="marquee"] .player .pl-bar__buf { background: rgba(214, 204, 255, 0.34); }
+[data-variant="marquee"] .player .pl-bar__played { background: linear-gradient(90deg, var(--mq-lilac-400) 0%, var(--mq-lilac-200) 70%, var(--mq-lilac-50) 100%); }
+[data-variant="marquee"] .player .pl-bar__thumb { background: var(--white); box-shadow: 0 0 0 3px rgba(203, 190, 255, 0.4), 0 0 12px rgba(203, 190, 255, 0.7); }
+[data-variant="marquee"] .player .pl-time { color: var(--text-2); }
+
+/* The lock gate: the lilac star on a frosted card */
+[data-variant="marquee"] .player .pl-gate { background: var(--mq-ink); }
+[data-variant="marquee"] .player .pl-gate__shade {
+  background:
+    radial-gradient(60% 40% at 50% 34%, rgba(150, 128, 250, 0.22), rgba(150, 128, 250, 0) 70%),
+    linear-gradient(rgba(var(--pl-scrim), 0.46), rgba(var(--pl-scrim), 0.80));
+}
+[data-variant="marquee"] .player .pl-gate__body {
+  padding: var(--space-4) var(--space-3) var(--space-3);
+  border-radius: calc(14px + var(--space-3)); /* nested corners around the 14 px buttons */
+  background: var(--mq-frost), rgba(24, 20, 38, 0.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4);
+  box-shadow: inset 0 0 0 1px var(--mq-rim-2), var(--mq-hi), 0 24px 56px rgba(6, 4, 14, 0.45);
+}
+[data-variant="marquee"] .player .pl-gate__art { filter: drop-shadow(0 10px 32px rgba(160, 140, 255, 0.5)); }
+[data-variant="marquee"] .player .pl-gate__title { text-wrap: balance; }
+[data-variant="marquee"] .player .pl-gate__sub { color: var(--text-2); text-wrap: balance; }
+[data-variant="marquee"] .player .pl-end { background: rgba(var(--pl-scrim), 0.78); }
+
+/* After purchase: the app banner and the QR card in frosted glass */
+[data-variant="marquee"] .player .pl-banner {
+  background: var(--mq-frost), rgba(24, 20, 38, 0.86);
+  box-shadow: inset 0 0 0 1px var(--mq-rim-2), var(--shadow-2);
+}
+[data-variant="marquee"] .player .pl-qr,
+[data-variant="marquee"] .player .pl-qr-pill {
+  background: var(--mq-frost), rgba(24, 20, 38, 0.9);
+  -webkit-backdrop-filter: var(--mq-blur); backdrop-filter: var(--mq-blur);
+  box-shadow: inset 0 0 0 1px var(--mq-rim-2), var(--shadow-2), var(--mq-glow);
+}
+
+/* Column (desktop default): the screen glows lilac in a dim room */
+[data-variant="marquee"] .player--column .pl-backdrop { opacity: 0.32; filter: blur(56px) saturate(1.3) hue-rotate(-10deg); }
+[data-variant="marquee"] .player--column::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(46% 60% at 50% 50%, rgba(140, 118, 245, 0.16), rgba(140, 118, 245, 0) 72%),
+    linear-gradient(to bottom, rgba(18, 15, 25, 0.2), rgba(18, 15, 25, 0.5));
+}
+[data-variant="marquee"] .player--column .pl-box { box-shadow: 0 0 0 1px var(--mq-rim-2), 0 32px 96px rgba(94, 72, 210, 0.30), 0 0 160px rgba(120, 96, 230, 0.12); }
+[data-variant="marquee"] .player--column .pl-rail__icon {
+  background: var(--mq-frost), rgba(36, 30, 54, 0.56);
+  -webkit-backdrop-filter: var(--mq-blur); backdrop-filter: var(--mq-blur);
+  box-shadow: inset 0 0 0 1px var(--mq-rim);
+}
+[data-variant="marquee"] .player--column .pl-nav__btn {
+  background: var(--mq-frost), rgba(36, 30, 54, 0.56);
+  -webkit-backdrop-filter: var(--mq-blur); backdrop-filter: var(--mq-blur);
+  box-shadow: inset 0 0 0 1px var(--mq-rim), var(--mq-hi);
+}
+[data-variant="marquee"] .player--column .pl-nav__btn:not(:disabled):hover { background: var(--mq-frost), rgba(56, 46, 86, 0.7); }
+[data-variant="marquee"] .player--column .pl-info__title { letter-spacing: -0.02em; }
+
+/* Page (phone override) and split (other looks' desktop): glass details on the same roles */
+[data-variant="marquee"] .player--page .pl-frame { background: #0A0810; }
+[data-variant="marquee"] .player--page .pl-actions,
+[data-variant="marquee"] .player--split .pl-actions { border-color: var(--hairline); }
+[data-variant="marquee"] .player--split .pl-box { box-shadow: 0 0 0 1px var(--mq-rim-2), var(--mq-glow); }
+[data-variant="marquee"] .player .pl-hdr { background: rgba(18, 15, 25, 0.8); border-bottom-color: var(--hairline); }
+[data-variant="marquee"] .player .pl-hdr--clear { background: transparent; border-bottom-color: transparent; }
+
+/* The player's sheets */
+[data-variant="marquee"] .pl-sheet .pl-sheet__note { background: var(--mq-tint); box-shadow: inset 0 0 0 1px var(--hairline); }
+[data-variant="marquee"] .pl-sheet .pl-speed__btn { background: var(--mq-tint); }
+[data-variant="marquee"] .pl-sheet .pl-speed__btn[aria-pressed="true"] { background: var(--mq-tint-2); box-shadow: inset 0 0 0 2px var(--mq-lilac-200); }
+
+/* ==========================================================================
+   8. Paywall: frosted sheet, glass plan cards, gold for MAX, lilac for the saving
+   ========================================================================== */
+[data-variant="marquee"] .paywall .pw-head__art { filter: drop-shadow(0 8px 24px rgba(160, 140, 255, 0.45)); }
+/* The billboard carried into the paywall: the head is a lit band across the whole sheet, its foot edged by the Top 10's marquee bulbs.
+   Behind it a lilac stage light; when paywall-sheet.js sets --pw-frame: url(...) on .paywall (the gate's still), the series' own frame, blurred and veiled.
+   Both layers bleed past the body's padding and are clipped by its scroll box, so the band spans the sheet.
+   With a frame: brightness 0.75 under a 0.5 veil keeps the kicker (text-3) over 4.5:1 on the brightest blurred pixel of every clip still we ship.
+   The url() must be absolute: a relative one resolves against this stylesheet's folder, not the page. */
+[data-variant="marquee"] .paywall .pw-head { position: relative; isolation: isolate; padding-bottom: var(--space-4); }
+[data-variant="marquee"] .paywall .pw-head::before,
+[data-variant="marquee"] .paywall .pw-head::after {
+  content: ""; position: absolute; inset: calc(-1 * var(--space-3)) -64px 0; pointer-events: none; /* top: the body's padding (paywall.css), so the band starts at the body's edge */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 32px); mask-image: linear-gradient(to bottom, transparent 0, #000 32px); /* fades in from the sheet: no hard top edge */
+}
+@media (min-width: 768px) {
+  [data-variant="marquee"] .paywall .pw-head::before,
+  [data-variant="marquee"] .paywall .pw-head::after { top: calc(-1 * var(--space-5)); }
+}
+[data-variant="marquee"] .paywall .pw-head::before {
+  z-index: -2;
+  background:
+    radial-gradient(60% 90% at 22% 18%, rgba(150, 128, 250, 0.30), rgba(150, 128, 250, 0) 72%),
+    radial-gradient(50% 80% at 92% 0%, rgba(227, 36, 59, 0.10), rgba(227, 36, 59, 0) 70%);
+}
+[data-variant="marquee"] .paywall .pw-head::after {
+  z-index: -1; bottom: -4px; /* the bulb row sits centered on the band's foot, as on the Top 10 band */
+  background:
+    radial-gradient(circle, rgba(240, 234, 255, 0.8) 0 1.5px, rgba(203, 190, 255, 0.28) 2.5px, rgba(203, 190, 255, 0) 4px) 0 100% / 16px 8px repeat-x,
+    linear-gradient(to bottom, rgba(203, 190, 255, 0) 0, rgba(203, 190, 255, 0) calc(100% - 4.5px), var(--mq-rim) calc(100% - 4.5px), var(--mq-rim) calc(100% - 3.5px), rgba(203, 190, 255, 0) calc(100% - 3.5px));
+}
+[data-variant="marquee"] .paywall[style*="--pw-frame"] .pw-head::before {
+  background: var(--pw-frame) center 30% / cover no-repeat, var(--mq-ink);
+  filter: blur(28px) saturate(1.3) brightness(0.75);
+}
+[data-variant="marquee"] .paywall[style*="--pw-frame"] .pw-head::after {
+  background:
+    radial-gradient(circle, rgba(240, 234, 255, 0.8) 0 1.5px, rgba(203, 190, 255, 0.28) 2.5px, rgba(203, 190, 255, 0) 4px) 0 100% / 16px 8px repeat-x,
+    linear-gradient(to bottom, rgba(18, 15, 25, 0.5) 0%, rgba(18, 15, 25, 0.62) 60%, rgba(24, 20, 36, 0.86) calc(100% - 4.5px), var(--mq-rim) calc(100% - 4.5px), var(--mq-rim) calc(100% - 3.5px), rgba(24, 20, 36, 0) calc(100% - 3.5px));
+}
+[data-variant="marquee"] .paywall .pw-plan {
+  background: var(--mq-card-solid);
+  border-color: var(--hairline-strong);
+  box-shadow: var(--mq-hi);
+}
+[data-variant="marquee"] .paywall .pw-plan:not([aria-disabled="true"]):hover { border-color: var(--mq-lilac-300); filter: brightness(1.08); }
+[data-variant="marquee"] .paywall .pw-plan--anchor {
+  overflow: hidden; isolation: isolate;
+  border-color: transparent;
+  background: var(--mq-card-solid) padding-box, var(--grad-max) border-box;
+  box-shadow: var(--mq-hi), 0 12px 32px rgba(242, 190, 75, 0.12);
+}
+[data-variant="marquee"] .paywall .pw-plan--anchor::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--mq-sheen);
+  transform: translateX(-100%);
+  animation: mq-sheen 9s var(--ease-out) 0.8s infinite;
+}
+[data-variant="marquee"] .paywall .pw-plan--anchor:not([aria-disabled="true"]):hover { border-color: transparent; }
+[data-variant="marquee"] .paywall .pw-plan[aria-disabled="true"] { background: transparent; border-color: var(--hairline-strong); box-shadow: none; }
+[data-variant="marquee"] .paywall .pw-plan__badge { background: var(--mq-lilac-200); color: var(--mq-ink); }
+[data-variant="marquee"] .paywall .pw-plan__go { color: var(--mq-lilac-200); }
+[data-variant="marquee"] .paywall .pw-coins { background: var(--mq-tint); border-color: var(--hairline); }
+[data-variant="marquee"] .paywall .pw-link { color: var(--accent-text); }
+
+/* ==========================================================================
+   9. Checkout
+   ========================================================================== */
+[data-variant="marquee"] .checkout .co-summary { background: var(--mq-frost); border-color: var(--mq-rim); box-shadow: var(--mq-hi); }
+[data-variant="marquee"] .checkout .co-summary__poster { box-shadow: 0 0 0 1px var(--mq-rim); }
+[data-variant="marquee"] .checkout .co-method { background: var(--mq-tint); box-shadow: inset 0 0 0 1px var(--hairline-strong); }
+[data-variant="marquee"] .checkout .co-method:hover { background: var(--mq-tint-2); }
+[data-variant="marquee"] .checkout .co-method:has(.co-method__input:checked) { background: var(--mq-tint-2); box-shadow: inset 0 0 0 2px var(--mq-lilac-200), 0 8px 24px rgba(94, 72, 210, 0.22); }
+[data-variant="marquee"] .checkout .co-method:has(.co-method__input:checked) .co-method__radio { background: var(--mq-lilac-200); box-shadow: inset 0 0 0 2px var(--mq-lilac-200), inset 0 0 0 6px var(--surface-3); }
+[data-variant="marquee"] .checkout .co-card__box { border-color: var(--mq-rim-2); }
+/* The Pay bar: a frosted dock, so it sits on the ambient light without a hard box (0.92, so the legal lines never read through it) */
+[data-variant="marquee"] .checkout .co-paybar {
+  background: rgba(18, 15, 25, 0.92);
+  -webkit-backdrop-filter: var(--mq-blur); backdrop-filter: var(--mq-blur);
+  box-shadow: inset 0 1px 0 var(--mq-rim);
+}
+@media (min-width: 768px) {
+  [data-variant="marquee"] .checkout .co-paybar { border-radius: var(--radius-xl) var(--radius-xl) 0 0; box-shadow: inset 0 0 0 1px var(--mq-rim), 0 -12px 40px rgba(6, 4, 14, 0.4); }
+}
+
+/* ==========================================================================
+   10. Welcome (sheet and page)
+   ========================================================================== */
+[data-variant="marquee"] .welcome .wl-art { filter: drop-shadow(0 8px 24px rgba(160, 140, 255, 0.45)); }
+[data-variant="marquee"] .welcome .wl-access { border-top-color: var(--hairline); }
+[data-variant="marquee"] .welcome .wl-qr { background: var(--mq-frost); border-color: var(--mq-rim); box-shadow: var(--mq-hi); }
+@media (min-width: 768px) {
+  [data-variant="marquee"] .welcome-page .welcome--page {
+    background: var(--mq-frost), rgba(24, 20, 36, 0.6);
+    border-color: var(--mq-rim-2);
+    box-shadow: var(--mq-hi), var(--mq-glow);
+  }
+}
+
+/* ==========================================================================
+   11. Access email
+   ========================================================================== */
+[data-variant="marquee"] .mail { background: transparent; }
+/* 0.92, as the header, the series dock, and the Pay bar: where the blur does not apply, the email text scrolling under this sticky bar must not read through it */
+[data-variant="marquee"] .mail__bar { background: rgba(18, 15, 25, 0.92); -webkit-backdrop-filter: var(--mq-blur); backdrop-filter: var(--mq-blur); }
+[data-variant="marquee"] .mail__note { background: var(--mq-tint); }
+[data-variant="marquee"] .mail__avatar { background: var(--mq-tint-2); box-shadow: inset 0 0 0 1px var(--mq-rim); }
+[data-variant="marquee"] .em-resume { background: var(--mq-frost); box-shadow: inset 0 0 0 1px var(--mq-rim), var(--mq-hi); }
+[data-variant="marquee"] .em-resume:hover { background: var(--mq-frost), var(--mq-tint); }
+[data-variant="marquee"] .em-resume__poster { box-shadow: 0 0 0 1px var(--mq-rim); }
+[data-variant="marquee"] .em-resume__bar { background: rgba(214, 204, 255, 0.18); }
+[data-variant="marquee"] .em-resume__bar > span { background: linear-gradient(90deg, var(--mq-lilac-400), var(--mq-lilac-200)); }
+[data-variant="marquee"] .em-steps__n { background: var(--mq-tint-2); box-shadow: inset 0 0 0 1px var(--mq-rim); }
+[data-variant="marquee"] .em-status { box-shadow: inset 0 0 0 1px var(--mq-rim-2); background: var(--mq-tint); }
+@media (min-width: 768px) {
+  [data-variant="marquee"] .mail__window { background: var(--mq-frost), rgba(24, 20, 36, 0.66); box-shadow: inset 0 0 0 1px var(--mq-rim-2), var(--mq-hi), var(--mq-glow); }
+  [data-variant="marquee"] .em-body { background: rgba(18, 15, 25, 0.72); box-shadow: inset 0 0 0 1px var(--mq-rim); }
+}
+@media (min-width: 1024px) {
+  [data-variant="marquee"] .mail__row.is-selected { background: var(--mq-tint-2); box-shadow: inset 3px 0 0 var(--mq-lilac-200); }
+  [data-variant="marquee"] .mail__row.is-selected .mail__row-pre { color: var(--text-2); }
+  [data-variant="marquee"] .mail__ghost { background: var(--mq-tint-2); }
+}
+
+/* ==========================================================================
+   12. App handoff: the page in this look; inside the phone the app stays the app (Figma, Velvet roles)
+   ========================================================================== */
+[data-variant="marquee"] .handoff { background: transparent; }
+[data-variant="marquee"] .handoff__strip { background: rgba(18, 15, 25, 0.92); -webkit-backdrop-filter: var(--mq-blur); backdrop-filter: var(--mq-blur); } /* 0.92, as the mail bar and the other phone bars of this look */
+[data-variant="marquee"] .handoff__step,
+[data-variant="marquee"] .handoff__switch,
+[data-variant="marquee"] .handoff__seg-btn,
+[data-variant="marquee"] .handoff__note { background: var(--mq-tint); box-shadow: inset 0 0 0 1px var(--hairline); }
+[data-variant="marquee"] .handoff__step:hover { background: var(--mq-tint-2); }
+[data-variant="marquee"] .handoff__step[aria-current="step"],
+[data-variant="marquee"] .handoff__seg-btn[aria-pressed="true"] { background: var(--mq-tint-2); box-shadow: inset 0 0 0 2px var(--mq-lilac-200); }
+[data-variant="marquee"] .handoff__step-letter { background: var(--mq-tint-2); }
+[data-variant="marquee"] .handoff__step[aria-current="step"] .handoff__step-letter { background: var(--mq-lilac-200); color: var(--mq-ink); }
+@media (min-width: 768px) {
+  [data-variant="marquee"] .handoff__bar { background: rgba(18, 15, 25, 0.6); -webkit-backdrop-filter: var(--mq-blur); backdrop-filter: var(--mq-blur); }
+  [data-variant="marquee"] .handoff__phone { box-shadow: 0 0 0 1px var(--mq-rim-2), 0 32px 96px rgba(6, 4, 14, 0.6), 0 0 120px rgba(120, 96, 230, 0.22); }
+}
+/* The app inside the frame: the app's own (Velvet) roles, so the mock shows the real app in every look */
+[data-variant="marquee"] .handoff__phone {
+  --bg: #111111;
+  --surface-1: #1F1212;
+  --surface-2: #291C1C;
+  --surface-3: #322626;
+  --surface-4: #392D2D;
+  --text-1: #FFFFFF;
+  --text-2: #CECED0;
+  --text-3: #A3A3AB;
+  --text-4: #8A8A93;
+  --accent-text: #FF5C6F;
+  --hairline: rgba(255, 255, 255, 0.12);
+  --hairline-strong: rgba(255, 255, 255, 0.24);
+  --focus-ring: #FFFFFF;
+  --glass-bg: rgba(255, 255, 255, 0.16);
+  --grad-secondary: linear-gradient(135deg, #FFFFFF 0%, #CECED0 100%);
+}
+[data-variant="marquee"] .handoff__phone .btn--primary { box-shadow: none; }
+[data-variant="marquee"] .handoff__phone .input:focus { border-color: var(--drama-red-300); box-shadow: 0 0 0 3px rgba(255, 92, 111, 0.28); }
+
+/* ==========================================================================
+   13. Sign in and legal
+   ========================================================================== */
+[data-variant="marquee"] .signin,
+[data-variant="marquee"] .legal { background: transparent; }
+[data-variant="marquee"] .signin__art { filter: drop-shadow(0 8px 24px rgba(160, 140, 255, 0.4)); }
+[data-variant="marquee"] .signin__demo { background: var(--mq-tint); box-shadow: inset 0 0 0 1px var(--mq-rim); }
+@media (min-width: 768px) {
+  [data-variant="marquee"] .signin__panel {
+    background: var(--mq-frost), rgba(24, 20, 36, 0.6);
+    box-shadow: inset 0 0 0 1px var(--mq-rim-2), var(--mq-hi), var(--mq-glow);
+  }
+  [data-variant="marquee"] .signin__demo { background: rgba(18, 15, 25, 0.5); }
+}
+[data-variant="marquee"] .legal__tab { background: var(--mq-tint); box-shadow: inset 0 0 0 1px var(--hairline); }
+[data-variant="marquee"] .legal__tab.is-current { background: var(--mq-tint-2); box-shadow: inset 0 0 0 2px var(--mq-lilac-200); }
+
+/* ==========================================================================
+   14. Motion: one shimmer and one chasing light, both off under reduced motion
+   ========================================================================== */
+@keyframes mq-sheen {
+  0% { transform: translateX(-100%); opacity: 1; }
+  16% { transform: translateX(100%); opacity: 1; }
+  17%, 100% { transform: translateX(100%); opacity: 0; }
+}
+@keyframes mq-chase {
+  from { background-position-x: 0; }
+  to { background-position-x: 16px; }
+}
+@keyframes mq-breathe {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+@keyframes mq-bulb {
+  0%, 62%, 100% { -webkit-text-stroke-color: rgba(203, 190, 255, 0.8); filter: drop-shadow(0 0 6px rgba(176, 156, 255, 0.25)); }
+  72% { -webkit-text-stroke-color: #F6F3FF; filter: drop-shadow(0 0 14px rgba(203, 190, 255, 0.85)); }
+  84% { -webkit-text-stroke-color: rgba(220, 210, 255, 0.8); filter: drop-shadow(0 0 8px rgba(176, 156, 255, 0.4)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-variant="marquee"] .home-billboard .bb-hero__panel::after,
+  [data-variant="marquee"] .home-billboard .bb-hero__watch::after,
+  [data-variant="marquee"] .paywall .pw-plan--anchor::after { animation: none; opacity: 0; }
+  [data-variant="marquee"] .home-billboard .bb-top__num,
+  [data-variant="marquee"] .home-billboard .bb-top::before,
+  [data-variant="marquee"] .home-billboard .bb-top::after { animation: none; }
+  [data-variant="marquee"] .card--fig .card__poster { transition: none; }
+}

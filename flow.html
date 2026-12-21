@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<!-- Presenter page for the web-funnel discussion: the funnel map with links into every step per look, the backend sequence, open questions by role, the placeholders, the event list, and the links to share. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111111">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex">
+  <title>Drama web funnel</title>
+  <meta name="claude:search" content="A presenter map of a short-drama site's web-to-app funnel, from the ad to the app. Open any step in one of four looks, and read the purchase's backend sequence, the open questions, the placeholders, and the event names beside it. A dark page of step cards in four lanes with red accents; also called a funnel map, a user-flow diagram, or a customer journey map.">
+  <link rel="icon" href="assets/brand/logo-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/flow.css">
+  <script type="module" src="flow.js"></script>
+</head>
+<body class="fl" data-page="flow">
+  <header class="fl-top">
+    <div class="fl-top__in">
+      <a class="fl-top__brand" href="flow.html" aria-label="Drama web funnel, top of the page">
+        <img src="assets/brand/logo.svg" alt="Drama" width="96" height="34">
+      </a>
+      <h1 class="fl-top__title">Web funnel</h1>
+      <nav class="fl-nav" aria-label="Sections">
+        <a href="#funnel">Funnel</a>
+        <a href="#backend">Behind the purchase</a>
+        <a href="#questions">Open questions</a>
+        <a href="#placeholders">Placeholders</a>
+        <a href="#events">Events</a>
+        <a href="#share">Links to share</a>
+      </nav>
+      <div class="fl-top__actions">
+        <a class="btn btn--tertiary btn--m" href="compare.html">Compare the four looks</a>
+        <a class="btn btn--primary btn--m" data-start="velvet" href="index.html?v=velvet#/">Start as an ad visitor</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="fl-main">
+    <section class="fl-sec" id="funnel" aria-labelledby="funnel-h">
+      <div class="fl-sec__head">
+        <h2 class="fl-sec__title" id="funnel-h">The funnel</h2>
+        <ul class="fl-legend" data-slot="looks" aria-label="The four looks"></ul>
+      </div>
+      <p class="fl-sec__lede">Each look link sets the visitor state the step needs, then opens it.</p>
+      <ol class="fl-lanes" data-slot="lanes" aria-label="Ad path, in order"></ol>
+
+      <div class="fl-organic">
+        <h3 class="fl-lane__title"><span class="fl-lane__n">O</span>Organic entry: someone types drama.com</h3>
+        <ol class="fl-steps fl-steps--row" data-slot="organic" aria-label="Organic path, in order"></ol>
+      </div>
+
+      <div class="fl-organic fl-other">
+        <h3 class="fl-lane__title"><span class="fl-lane__n">P</span>Other pages</h3>
+        <ul class="fl-steps fl-steps--row fl-steps--loose" data-slot="other" aria-label="Other pages"></ul>
+      </div>
+    </section>
+
+    <section class="fl-sec" id="backend" aria-labelledby="backend-h">
+      <div class="fl-sec__head">
+        <h2 class="fl-sec__title" id="backend-h">Behind the purchase</h2>
+      </div>
+      <div class="seq" role="group" aria-label="Sequence from the ad landing to the app">
+        <div class="seq__lanes" aria-hidden="true">
+          <span>Web</span><span>Stripe</span><span>Backend</span><span>Email</span><span>Store</span><span>App</span>
+        </div>
+        <div class="seq__life" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <ol class="seq__rows">
+          <li class="seq__row seq__row--self" style="grid-column:1/2;--span:1">
+            <div class="seq__msg"><span class="seq__who">Ad to Web</span><b><span class="seq__n">1</span>Keep the ad's ids</b><span>The landing brings the campaign, the ad, and the click ids; the web keeps them with the visitor id until purchase.</span></div>
+          </li>
+          <li class="seq__row" style="grid-column:1/4;--span:3">
+            <div class="seq__msg"><span class="seq__who">Web to Backend</span><b><span class="seq__n">2</span>Save progress</b><span>The series, the episode, and the position, saved as they watch, before and after purchase.</span></div>
+          </li>
+          <li class="seq__row" style="grid-column:1/3;--span:2">
+            <div class="seq__msg"><span class="seq__who">Web to Stripe</span><b><span class="seq__n">3</span>Pay</b><span>The plan, the email, and the click ids. A mock here; Stripe on the real build.</span></div>
+          </li>
+          <li class="seq__row" style="grid-column:2/4;--span:2">
+            <div class="seq__msg"><span class="seq__who">Stripe to Backend</span><b><span class="seq__n">4</span>Payment succeeded</b><span>A webhook to our backend.</span></div>
+          </li>
+          <li class="seq__row seq__row--self" style="grid-column:3/4;--span:1">
+            <div class="seq__msg"><span class="seq__who">Backend</span><b><span class="seq__n">5</span>Create the user and the subscription</b><span>One unique id; the AppsFlyer attribution from the click ids is attached, and the visitor's progress joins the account.</span></div>
+          </li>
+          <li class="seq__row seq__row--rev" style="grid-column:1/4;--span:3">
+            <div class="seq__msg"><span class="seq__who">Backend to Web</span><b><span class="seq__n">6</span>MAX is active</b><span>The locked episode plays on the web at once.</span></div>
+          </li>
+          <li class="seq__row" style="grid-column:3/5;--span:2">
+            <div class="seq__msg"><span class="seq__who">Backend to Email</span><b><span class="seq__n">7</span>Send the access email</b><span>Only after the user exists: the link and a QR code.</span></div>
+          </li>
+          <li class="seq__row" style="grid-column:4/6;--span:2">
+            <div class="seq__msg"><span class="seq__who">Email to Store</span><b><span class="seq__n">8</span>Open the link</b><span>App Store or Google Play; the deep link survives the install.</span></div>
+          </li>
+          <li class="seq__row" style="grid-column:5/7;--span:2">
+            <div class="seq__msg"><span class="seq__who">Store to App</span><b><span class="seq__n">9</span>Install and open</b><span>The first launch reads the deep link.</span></div>
+          </li>
+          <li class="seq__row seq__row--self" style="grid-column:6/7;--span:1">
+            <div class="seq__msg"><span class="seq__who">App</span><b><span class="seq__n">10</span>Sign in</b><span>Apple, Google, or email with a 6-digit code. A valid token skips this screen.</span></div>
+          </li>
+          <li class="seq__row seq__row--rev" style="grid-column:3/7;--span:4">
+            <div class="seq__msg"><span class="seq__who">App to Backend</span><b><span class="seq__n">11</span>Token or sign-in</b><span>The one-time token from the link, or the account just signed in.</span></div>
+          </li>
+          <li class="seq__row seq__row--self" style="grid-column:3/4;--span:1">
+            <div class="seq__msg"><span class="seq__who">Backend</span><b><span class="seq__n">12</span>Find the purchase</b><span>The subscription on this account, whichever store sold it.</span></div>
+          </li>
+          <li class="seq__row" style="grid-column:3/7;--span:4">
+            <div class="seq__msg"><span class="seq__who">Backend to App</span><b><span class="seq__n">13</span>MAX active, resume here</b><span>The account's latest progress: the series, the episode, and the position. The link's episode is only the fallback.</span></div>
+          </li>
+          <li class="seq__row seq__row--self" style="grid-column:6/7;--span:1">
+            <div class="seq__msg"><span class="seq__who">App</span><b><span class="seq__n">14</span>Open the episode</b><span>Where the visitor stopped on the web.</span></div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="fl-payload">
+        <h3 class="fl-payload__title">The deep link carries</h3>
+        <ul class="fl-payload__list">
+          <li><code>series</code> the series id</li>
+          <li><code>episode</code> the episode at purchase, only a fallback: the app resumes from the account's latest progress</li>
+          <li><code>position</code> seconds into that episode</li>
+          <li><code>placement</code> which button or email block sent it</li>
+          <li><code>token</code> a one-time sign-in token: single use, short expiry, bound to the account</li>
+        </ul>
+        <p class="fl-payload__never">Never the email, in clear or encoded.</p>
+      </div>
+    </section>
+
+    <section class="fl-sec" id="questions" aria-labelledby="questions-h">
+      <div class="fl-sec__head">
+        <h2 class="fl-sec__title" id="questions-h">Open questions</h2>
+      </div>
+      <div class="fl-roles">
+        <article class="fl-role">
+          <h3 class="fl-role__title">Product</h3>
+          <ul class="fl-qs">
+            <li><b>The lock mark shared by app and web</b><span>The prototype uses the gold MAX corner tag from the design system; the padlock is a switch in the prototype panel.</span></li>
+            <li><b>The app option at the lock</b><span>"Watch in the app" beside "Unlock with MAX" is off here, because an app purchase pays the store.</span></li>
+            <li><b>Guest skip in the app</b><span>Whether a new install can skip sign-in and watch as a guest.</span></li>
+            <li><b>What Download and Save do on the web</b><span>Before purchase the web shows no app prompts, so Download answers "Downloads are part of MAX" and Save answers "My List is not part of the web player". After purchase both say they come with the app.</span></li>
+            <li><b>Episode cell states</b><span>Velvet and Premiere draw a watched episode dim and one not yet watched lit, as the Figma does; Midnight and Marquee draw watched episodes lit and the ones not yet watched dimmer. Which of the two becomes the rule for all four looks and the app.</span></li>
+            <li><b>App-download QR on the site before purchase</b><span>Asked for on the planning sync; the prototype shows it only after purchase, because an app purchase pays the store.</span></li>
+            <li><b>Event names aligned with the app</b><span>The web sends <code>episode_start</code> and <code>episode_complete</code>; the app plans <code>play_start</code>, <code>complete</code>, and <code>episodes_open</code>.</span></li>
+          </ul>
+        </article>
+        <article class="fl-role">
+          <h3 class="fl-role__title">Engineering</h3>
+          <ul class="fl-qs">
+            <li><b>Sign in with Apple under a hidden email</b><span>Apple's relay address finds no purchase. Option: the link's token signs in first, then the Apple ID joins the paid account.</span><div class="fl-qs__looks" data-slot="step-looks" data-step="edge-apple"></div></li>
+            <li><b>A visitor who forgets the email</b><span>Finding the purchase by order id, and changing the email from the welcome screen with a resend. The prototype shows a typo in the email.</span><div class="fl-qs__looks" data-slot="step-looks" data-step="edge-typo"></div></li>
+            <li><b>An email that already has MAX from another device or the app</b><span>Option: before the charge, the checkout looks the email up and shows "This email already has MAX" with "Send me a sign-in link" instead of Pay. Needs a lookup by email before the payment intent. On this device the prototype already shows "MAX is active" and no Pay.</span></li>
+          </ul>
+        </article>
+        <article class="fl-role">
+          <h3 class="fl-role__title">Leadership</h3>
+          <ul class="fl-qs">
+            <li><b>Who creates the store products</b><span>The App Store and Google Play subscriptions the app sells.</span></li>
+            <li><b>Who owns AppsFlyer and the login-link emails</b><span>The attribution links with a placement per button, and the sender of the access email.</span></li>
+            <li><b>The monthly price</b><span data-slot="monthly">Price to be set.</span></li>
+            <li><b>Coin packs</b><span data-slot="coins">Prices to be set.</span></li>
+            <li><b>Payment methods at launch</b><span>The prototype shows Apple Pay or Google Pay first, then card and PayPal.</span></li>
+          </ul>
+        </article>
+        <article class="fl-role">
+          <h3 class="fl-role__title">Legal</h3>
+          <ul class="fl-qs">
+            <li><b>The Terms rewritten for Drama</b><span>The Terms, Privacy, and Refund pages say the Drama texts are being written.</span></li>
+            <li><b>The company name and US address for Stripe</b><span>Needed for the payment account and the receipts.</span></li>
+          </ul>
+        </article>
+        <article class="fl-role">
+          <h3 class="fl-role__title">Support</h3>
+          <ul class="fl-qs">
+            <li><b>The support email and phone</b><span>For the access email, the receipts, and the Terms.</span></li>
+            <li><b>Where a web buyer cancels and gets help</b><span>The prototype puts "Cancel MAX" on a web account page reached by signing in, and a help page whose support contact is to be set.</span><div class="fl-qs__looks" data-slot="step-looks" data-step="account"></div></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="fl-sec" id="placeholders" aria-labelledby="placeholders-h">
+      <div class="fl-sec__head">
+        <h2 class="fl-sec__title" id="placeholders-h">Placeholders in this prototype</h2>
+      </div>
+      <ul class="fl-ph">
+        <li><b>The clips</b><span>Episodes are slow pans over our own posters, not footage.</span></li>
+        <li><b>Their sound</b><span>Synthetic, made for the prototype.</span></li>
+        <li><b>The font</b><span>The system font stands in for Mazzard, which is not installed here.</span></li>
+        <li><b>Prices to be set</b><span data-slot="unset">The monthly plan says "Price to be set" and the coins row says "Packs and prices to be set"; every price on screen comes from one prices file.</span></li>
+        <li><b>The payment</b><span>A mock: checkout takes no card data and charges nothing.</span></li>
+        <li><b>The email, store, and app</b><span>Drawn for the prototype; nothing is sent or installed.</span></li>
+        <li><b>Like and view counts</b><span>Set by us: views come from the series file, and likes are the views divided by 40.</span></li>
+        <li><b>The renewal wording</b><span>Ours until the Drama Terms exist.</span></li>
+        <li><b>Legal pages, the company, the address, and support</b><span>To be set; each legal page says the Drama text is being written.</span></li>
+        <li><b>QR codes</b><span>They point to fixed drama.com links and carry no series, episode, or token; scanning one leaves the prototype.</span></li>
+      </ul>
+    </section>
+
+    <section class="fl-sec" id="events" aria-labelledby="events-h">
+      <div class="fl-sec__head">
+        <h2 class="fl-sec__title" id="events-h">Events</h2>
+      </div>
+      <table class="fl-events">
+        <thead><tr><th scope="col">Event</th><th scope="col">Sent when</th></tr></thead>
+        <tbody>
+          <tr><td><code>landing_view</code></td><td>An ad visitor lands, with the campaign, the ad, and the landing route; once per visit.</td></tr>
+          <tr><td><code>episode_start</code></td><td>An episode starts playing.</td></tr>
+          <tr><td><code>episode_complete</code></td><td>An episode plays to its end.</td></tr>
+          <tr><td><code>episode_locked_view</code></td><td>The lock gate shows for an episode past the free ones.</td></tr>
+          <tr><td><code>paywall_view</code></td><td>The plans open over the lock.</td></tr>
+          <tr><td><code>plan_select</code></td><td>A plan is chosen, which goes to checkout.</td></tr>
+          <tr><td><code>checkout_view</code></td><td>The checkout page opens.</td></tr>
+          <tr><td><code>email_submit</code></td><td>The email for the app access link is given.</td></tr>
+          <tr><td><code>purchase_success</code></td><td>The payment goes through and MAX is active.</td></tr>
+          <tr><td><code>keep_watching_web</code></td><td>"Keep watching" is chosen after purchase.</td></tr>
+          <tr><td><code>app_banner_click</code></td><td>"Continue watching in the app", "Get the app", or "Watch in the app" at the lock (when that option is on) is chosen, with <code>series</code> and <code>ep</code>; <code>placement</code> says which (<code>player_banner</code>, <code>welcome_sheet</code>, <code>welcome_page</code>, or <code>lock_gate</code>).</td></tr>
+          <tr><td><code>qr_view</code></td><td>The QR code shows on desktop after purchase.</td></tr>
+          <tr><td><code>email_link_open</code></td><td>A link in the access email, or the web sign-in link, is opened; <code>placement</code> says which (<code>signin_link</code> for the sign-in link), with <code>series</code>, <code>ep</code>, and <code>member</code>.</td></tr>
+          <tr><td><code>store_click</code></td><td>A store badge (the footer, or the welcome QR card) or the store page's Get or Open is chosen; <code>store</code> is <code>app_store</code> or <code>google_play</code>.</td></tr>
+          <tr><td><code>app_signin</code></td><td>Sign-in in the app succeeds with Apple, Google, or email.</td></tr>
+          <tr><td><code>deeplink_resume</code></td><td>The app opens the episode where the visitor stopped, with <code>pos</code>, the saved second.</td></tr>
+          <tr><td><code>subscription_cancel</code></td><td>MAX is cancelled on the web account page (<code>plan</code>, <code>placement</code>).</td></tr>
+        </tbody>
+      </table>
+      <p class="fl-events__note">The app's list uses <code>play_start</code>, <code>complete</code>, and <code>episodes_open</code>; the names can be aligned later.</p>
+    </section>
+
+    <section class="fl-sec" id="share" aria-labelledby="share-h">
+      <div class="fl-sec__head">
+        <h2 class="fl-sec__title" id="share-h">Links to share</h2>
+      </div>
+      <p class="fl-sec__lede">A shared claude.ai link passes on only a plain #name, so add one of these to the end of the prototype's link.</p>
+      <ul class="fl-share">
+        <li><a class="fl-share__name" href="index.html#velvet"><code>#velvet</code></a><span>The Velvet look, home</span></li>
+        <li><a class="fl-share__name" href="index.html#premiere"><code>#premiere</code></a><span>The Premiere look, home</span></li>
+        <li><a class="fl-share__name" href="index.html#midnight"><code>#midnight</code></a><span>The Midnight look, home</span></li>
+        <li><a class="fl-share__name" href="index.html#marquee"><code>#marquee</code></a><span>The Marquee look, home</span></li>
+        <li><a class="fl-share__name" href="index.html#ad"><code>#ad</code></a><span>The ad entry: episode 1 as an ad visitor</span></li>
+        <li><a class="fl-share__name" href="index.html#flow"><code>#flow</code></a><span>This funnel map</span></li>
+        <li><a class="fl-share__name" href="index.html#compare"><code>#compare</code></a><span>The four looks side by side</span></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

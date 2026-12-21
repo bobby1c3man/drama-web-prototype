@@ -1,0 +1,485 @@
+[
+  {
+    "id": "the-boardroom",
+    "title": "The Boardroom",
+    "tagline": "She built the empire. Now they want it.",
+    "synopsis": "Eleanor Vale spent thirty years turning a small firm into a global empire, and her board just voted her out. With one loyal intern and a secret ledger, she has ninety days to take back every seat at the table.",
+    "genres": [
+      "Billionaire",
+      "Drama"
+    ],
+    "views": 3100000,
+    "seasons": [
+      {
+        "n": 1,
+        "episodes": 40
+      },
+      {
+        "n": 2,
+        "episodes": 20
+      }
+    ],
+    "freeEpisodes": 8,
+    "poster": "assets/posters/the-boardroom.webp",
+    "clips": [
+      "assets/video/the-boardroom-1.mp4",
+      "assets/video/the-boardroom-2.mp4",
+      "assets/video/the-boardroom-3.mp4"
+    ],
+    "featured": true,
+    "likes": 77500,
+    "tags": [
+      "popular",
+      "exclusive"
+    ]
+  },
+  {
+    "id": "kiss-me-never",
+    "title": "Kiss Me Never",
+    "tagline": "One rule: never fall for the client.",
+    "synopsis": "Ava takes a job pretending to be a billionaire's fiancée for one month, on one condition: no kissing, ever. Then his rival shows up at the engagement party, and the rule becomes impossible to keep.",
+    "genres": [
+      "Romance",
+      "Billionaire"
+    ],
+    "views": 4800000,
+    "seasons": [
+      {
+        "n": 1,
+        "episodes": 40
+      },
+      {
+        "n": 2,
+        "episodes": 20
+      }
+    ],
+    "freeEpisodes": 8,
+    "poster": "assets/posters/kiss-me-never.webp",
+    "clips": [
+      "assets/video/kiss-me-never-1.mp4",
+      "assets/video/kiss-me-never-2.mp4"
+    ],
+    "featured": true,
+    "likes": 120000,
+    "tags": [
+      "popular",
+      "exclusive"
+    ]
+  },
+  {
+    "id": "whiteout",
+    "title": "Whiteout",
+    "tagline": "Six scientists. One storm. Someone is lying.",
+    "synopsis": "A blizzard cuts off a polar research station just as its lead scientist vanishes into the snow. With the radio dead and supplies running low, the survivors realize the killer is still inside.",
+    "genres": [
+      "Thriller",
+      "Drama"
+    ],
+    "views": 612000,
+    "seasons": [
+      {
+        "n": 1,
+        "episodes": 48
+      }
+    ],
+    "freeEpisodes": 8,
+    "poster": "assets/posters/whiteout.webp",
+    "clips": [
+      "assets/video/whiteout-1.mp4"
+    ],
+    "featured": false,
+    "likes": 15300,
+    "tags": [
+      "for-you"
+    ]
+  },
+  {
+    "id": "the-other-side",
+    "title": "The Other Side",
+    "tagline": "Two cities, one love, and a secret.",
+    "synopsis": "Mira moves to a harbor city to bury her past and meets the one man who knows exactly what she is running from. Every night he waits on the other side of the bridge, and every night she gets a little closer.",
+    "genres": [
+      "Romance",
+      "Drama"
+    ],
+    "views": 437000,
+    "seasons": [
+      {
+        "n": 1,
+        "episodes": 36
+      }
+    ],
+    "freeEpisodes": 8,
+    "poster": "assets/posters/the-other-side.webp",
+    "clips": [
+      "assets/video/the-other-side-1.mp4"
+    ],
+    "featured": false,
+    "likes": 10925,
+    "tags": [
+      "for-you"
+    ]
+  },
+  {
+    "id": "night-shift",
+    "title": "Night Shift",
+    "tagline": "Partners by night. Strangers by morning.",
+    "synopsis": "Detective Marcus Hale has never lost a suspect, until his new partner lets one walk on her first night. Now the city's most wanted is calling her by name, and Marcus has to decide whose side she is really on.",
+    "genres": [
+      "Thriller",
+      "Drama"
+    ],
+    "views": 2200000,
+    "seasons": [
+      {
+        "n": 1,
+        "episodes": 40
+      },
+      {
+        "n": 2,
+        "episodes": 20
+      }
+    ],
+    "freeEpisodes": 8,
+    "poster": "assets/posters/night-shift.webp",
+    "clips": [
+      "assets/video/night-shift-1.mp4",
+      "assets/video/night-shift-2.mp4",
+      "assets/video/night-shift-3.mp4"
+    ],
+    "featured": true,
+    "likes": 55000,
+    "tags": [
+      "popular",
+      "exclusive"
+    ]
+  },
+  {
+    "id": "the-last-departure",
+    "title": "The Last Departure",
+    "tagline": "The last train out. The first real goodbye.",
+    "synopsis": "On the final night train before the line closes forever, a stranger sits down across from Julian with a letter addressed to him. By the last stop he will learn who wrote it, and why she never sent it.",
+    "genres": [
+      "Romance",
+      "Drama"
+    ],
+    "views": 258000,
+    "seasons": [
+      {
+        "n": 1,
+        "episodes": 24
+      }
+    ],
+    "freeEpisodes": 8,
+    "poster": "assets/posters/the-last-departure.webp",
+    "clips": [
+      "assets/video/the-last-departure-1.mp4"
+    ],
+    "featured": false,
+    "likes": 6450,
+    "tags": [
+      "for-you"
+    ]
+  },
+  {
+    "id": "moonbound",
+    "title": "Moonbound",
+    "tagline": "Bound by blood. Freed by the moon.",
+    "synopsis": "Lyra was born under a blood moon, and every pack in the valley wants to claim her. When the alpha's two sons both mark her as their mate, she has until the next full moon to choose, or lose herself.",
+    "genres": [
+      "Werewolf and Vampire",
+      "Fantasy",
+      "Romance"
+    ],
+    "views": 980000,
+    "seasons": [
+      {
+        "n": 1,
+        "episodes": 80
+      }
+    ],
+    "freeEpisodes": 8,
+    "poster": "assets/posters/moonbound.webp",
+    "clips": [
+      "assets/video/moonbound-1.mp4"
+    ],
+    "featured": false,
+    "likes": 24500,
+    "tags": [
+      "popular"
+    ]
+  },
+  {
+    "id": "the-lightkeepers-daughter",
+    "title": "The Lightkeeper's Daughter",
+    "tagline": "A storm, a stranger, and a lighthouse secret.",
+    "synopsis": "Clara keeps her late father's lighthouse burning on a cliff no ship can reach. When a shipwrecked sailor washes ashore with her father's compass, she starts to wonder whether the sea sent him for a reason.",
+    "genres": [
+      "Historical",
+      "Romance"
+    ],
+    "views": 341000,
+    "seasons": [
+      {
+        "n": 1,
+        "episodes": 30
+      }
+    ],
+    "freeEpisodes": 8,
+    "poster": "assets/posters/the-lightkeepers-daughter.webp",
+    "clips": [
+      "assets/video/the-lightkeepers-daughter-1.mp4"
+    ],
+    "featured": false,
+    "likes": 8525,
+    "tags": [
+      "for-you"
+    ]
+  },
+  {
+    "id": "midnight-in-shanghai",
+    "title": "Midnight in Shanghai",
+    "tagline": "Jazz, gangsters, and one dangerous dance.",
+    "synopsis": "In 1930s Shanghai, singer Mei Lin performs for the city's most feared crime boss every night at midnight. When an undercover agent asks her for one dance, she has to choose between her safety and the only man who truly sees her.",
+    "genres": [
+      "Historical",
+      "Mafia",
+      "Romance"
+    ],
+    "views": 1400000,
+    "seasons": [
+      {
+        "n": 1,
+        "episodes": 40
+      },
+      {
+        "n": 2,
+        "episodes": 20
+      }
+    ],
+    "freeEpisodes": 8,
+    "poster": "assets/posters/midnight-in-shanghai.webp",
+    "clips": [
+      "assets/video/midnight-in-shanghai-1.mp4",
+      "assets/video/midnight-in-shanghai-2.mp4",
+      "assets/video/midnight-in-shanghai-3.mp4"
+    ],
+    "featured": true,
+    "likes": 35000,
+    "tags": [
+      "new",
+      "popular",
+      "exclusive"
+    ]
+  },
+  {
+    "id": "roommates-by-accident",
+    "title": "Roommates by Accident",
+    "tagline": "One apartment. Two leases. Zero chill.",
+    "synopsis": "A rental mix-up leaves Sophie and Kai holding keys to the same tiny apartment, and neither one is moving out. House rules, petty pranks, and late-night talks turn a war into something much harder to name.",
+    "genres": [
+      "Romance",
+      "Comedy"
+    ],
+    "views": 726000,
+    "seasons": [
+      {
+        "n": 1,
+        "episodes": 56
+      }
+    ],
+    "freeEpisodes": 8,
+    "poster": "assets/posters/roommates-by-accident.webp",
+    "clips": [
+      "assets/video/roommates-by-accident-1.mp4"
+    ],
+    "featured": false,
+    "likes": 18150,
+    "tags": [
+      "new",
+      "for-you"
+    ]
+  },
+  {
+    "id": "crown-of-ashes",
+    "title": "Crown of Ashes",
+    "tagline": "She burned her kingdom to save it.",
+    "synopsis": "Queen Isolde made a bargain with the last dragon to save her people, and the price was her crown. Now the realm calls her a traitor, and only she knows what is coming over the mountains.",
+    "genres": [
+      "Fantasy",
+      "Drama"
+    ],
+    "views": 1900000,
+    "seasons": [
+      {
+        "n": 1,
+        "episodes": 40
+      },
+      {
+        "n": 2,
+        "episodes": 20
+      }
+    ],
+    "freeEpisodes": 8,
+    "poster": "assets/posters/crown-of-ashes.webp",
+    "clips": [
+      "assets/video/crown-of-ashes-1.mp4",
+      "assets/video/crown-of-ashes-2.mp4",
+      "assets/video/crown-of-ashes-3.mp4"
+    ],
+    "featured": true,
+    "likes": 47500,
+    "tags": [
+      "new",
+      "popular",
+      "exclusive"
+    ]
+  },
+  {
+    "id": "between-friends",
+    "title": "Between Friends",
+    "tagline": "Three friends. One summer. No going back.",
+    "synopsis": "Nora, Leo, and Sam have spent every summer together since they were kids, until this one. One kiss on the last night of July changes everything, and only two of them can walk away happy.",
+    "genres": [
+      "Romance",
+      "Drama"
+    ],
+    "views": 504000,
+    "seasons": [
+      {
+        "n": 1,
+        "episodes": 40
+      }
+    ],
+    "freeEpisodes": 8,
+    "poster": "assets/posters/between-friends.webp",
+    "clips": [
+      "assets/video/between-friends-1.mp4"
+    ],
+    "featured": false,
+    "likes": 12600,
+    "tags": [
+      "new",
+      "for-you"
+    ]
+  },
+  {
+    "id": "mafias-daughter",
+    "title": "Mafia's Daughter",
+    "tagline": "Her father rules the city. She wants out.",
+    "synopsis": "Hana grew up behind bulletproof glass as the only daughter of the city's most feared boss. When she falls for the detective sent to bring her family down, loyalty becomes the most dangerous word she knows.",
+    "genres": [
+      "Mafia",
+      "Romance"
+    ],
+    "views": 2700000,
+    "seasons": [
+      {
+        "n": 1,
+        "episodes": 40
+      },
+      {
+        "n": 2,
+        "episodes": 20
+      }
+    ],
+    "freeEpisodes": 8,
+    "poster": "assets/posters/mafias-daughter.webp",
+    "clips": [
+      "assets/video/mafias-daughter-1.mp4",
+      "assets/video/mafias-daughter-2.mp4",
+      "assets/video/mafias-daughter-3.mp4"
+    ],
+    "featured": true,
+    "likes": 67500,
+    "tags": [
+      "new",
+      "popular",
+      "exclusive"
+    ]
+  },
+  {
+    "id": "the-verano-family",
+    "title": "The Verano Family",
+    "tagline": "Family first. Even when family kills.",
+    "synopsis": "When Rafael Verano names a son nobody knew about as his heir, his three children declare war over the family fortune. Lucia, caught between her brothers and the man she loves, holds the one secret that could end them all.",
+    "genres": [
+      "Mafia",
+      "Drama"
+    ],
+    "views": 865000,
+    "seasons": [
+      {
+        "n": 1,
+        "episodes": 72
+      }
+    ],
+    "freeEpisodes": 8,
+    "poster": "assets/posters/the-verano-family.webp",
+    "clips": [
+      "assets/video/the-verano-family-1.mp4"
+    ],
+    "featured": false,
+    "likes": 21625,
+    "tags": [
+      "new",
+      "popular"
+    ]
+  },
+  {
+    "id": "the-last-horizon",
+    "title": "The Last Horizon",
+    "tagline": "Earth's last signal. One man answers.",
+    "synopsis": "Two hundred years after the fall, a lone scout finds a city still lit on the far side of the wasteland. Its people say they have been waiting for him, and they already know his name.",
+    "genres": [
+      "Sci-fi",
+      "Thriller"
+    ],
+    "views": 389000,
+    "seasons": [
+      {
+        "n": 1,
+        "episodes": 28
+      }
+    ],
+    "freeEpisodes": 8,
+    "poster": "assets/posters/the-last-horizon.webp",
+    "clips": [
+      "assets/video/the-last-horizon-1.mp4"
+    ],
+    "featured": false,
+    "likes": 9725,
+    "tags": [
+      "new",
+      "for-you"
+    ]
+  },
+  {
+    "id": "the-watcher",
+    "title": "The Watcher",
+    "tagline": "He sees every sin in the city.",
+    "synopsis": "Every night a masked figure watches the city from the rooftops, and every morning one more crime boss disappears. Reporter Elena Cruz is about to learn that the Watcher has been watching her too.",
+    "genres": [
+      "Thriller",
+      "Fantasy"
+    ],
+    "views": 693000,
+    "seasons": [
+      {
+        "n": 1,
+        "episodes": 64
+      }
+    ],
+    "freeEpisodes": 8,
+    "poster": "assets/posters/the-watcher.webp",
+    "clips": [
+      "assets/video/the-watcher-1.mp4"
+    ],
+    "featured": false,
+    "likes": 17325,
+    "tags": [
+      "new",
+      "for-you"
+    ]
+  }
+]

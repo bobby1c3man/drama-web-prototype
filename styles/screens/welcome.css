@@ -1,0 +1,84 @@
+/* Post-purchase welcome (screens/welcome-sheet.js and screens/welcome.js): the sheet over the player (a 720 px modal with the QR card on desktop) and the /welcome page; the order number, the folded manual sign-in, and the QR card's badges and Copy link. */
+
+@media (min-width: 768px) {
+  .sheet.sheet--welcome { width: min(720px, calc(100vw - 2 * var(--space-5))); }
+}
+
+.welcome { display: grid; gap: var(--space-4); }
+.welcome .wl-main { display: grid; gap: var(--space-4); align-content: start; }
+.welcome .wl-art { width: 72px; height: 72px; object-fit: contain; }
+@media (max-width: 767px) {
+  .welcome--sheet .wl-main { gap: var(--space-3); }
+  .welcome--sheet .wl-art { width: 56px; height: 56px; }
+}
+.welcome .wl-copy { display: grid; gap: var(--space-2); }
+.welcome .wl-title { font-family: var(--font-display); font-size: var(--fs-title-2); line-height: var(--lh-title-2); font-weight: var(--fw-bold); letter-spacing: -0.01em; }
+.welcome .wl-title:focus { outline: none; }
+.welcome .wl-title .badge-max { vertical-align: 3px; }
+.welcome .wl-unlocked { font-size: var(--fs-callout); line-height: var(--lh-callout); color: var(--text-2); text-wrap: balance; }
+.welcome .wl-actions { display: grid; gap: var(--space-2); }
+
+/* Access line: where the link went, with Change */
+.welcome .wl-access { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--hairline); }
+.welcome .wl-access__line { display: flex; align-items: center; gap: var(--space-2); min-width: 0; font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); color: var(--text-2); }
+.welcome .wl-access__icon { width: 20px; height: 20px; flex: none; color: var(--text-3); }
+.welcome .wl-access__email { color: var(--text-1); font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.welcome .wl-access__change { flex: none; color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+.welcome .wl-edit { display: grid; gap: var(--space-2); width: 100%; }
+.welcome .wl-edit .input { font-size: 16px; }
+.welcome .wl-edit__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); padding-top: var(--space-1); }
+
+/* The order number (an example) with Copy */
+.welcome .wl-order { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: calc(-1 * var(--space-2)); }
+.welcome .wl-order__line { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-1) var(--space-2); min-width: 0; font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); color: var(--text-2); }
+.welcome .wl-order__id { color: var(--text-1); font-weight: var(--fw-semibold); letter-spacing: 0.02em; }
+.welcome .wl-order__example { padding: 0 var(--space-2); border-radius: var(--radius-pill); box-shadow: inset 0 0 0 1px var(--hairline-strong); font-size: var(--fs-caption-1); line-height: 20px; color: var(--text-3); }
+.welcome .wl-order__copy, .welcome .wl-qr__copy { flex: none; color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+
+/* "Or sign in yourself": folded; three steps and Copy email */
+.welcome .wl-byhand { display: grid; gap: var(--space-3); padding-top: var(--space-2); border-top: 1px solid var(--hairline); }
+.welcome .wl-byhand__toggle {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); width: 100%; min-height: var(--tap);
+  padding: 0; background: none; border: 0; color: var(--text-1); text-align: left; cursor: pointer;
+  font-size: var(--fs-callout); line-height: var(--lh-callout); font-weight: var(--fw-semibold);
+}
+.welcome .wl-byhand__toggle:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-s); }
+.welcome .wl-byhand__chev { width: 20px; height: 20px; color: var(--text-2); transition: transform var(--dur-1) var(--ease-out); }
+.welcome .wl-byhand__toggle[aria-expanded="true"] .wl-byhand__chev { transform: rotate(180deg); }
+.welcome .wl-byhand__panel { display: grid; gap: var(--space-3); justify-items: start; }
+.welcome .wl-byhand__panel[hidden] { display: none; }
+.welcome .wl-steps { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.welcome .wl-steps li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--space-2); align-items: start; font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); color: var(--text-2); }
+.welcome .wl-steps__n { display: grid; place-items: center; width: 24px; height: 24px; margin-top: -2px; border-radius: 50%; background: var(--surface-3); color: var(--text-1); font-size: var(--fs-caption-1); font-weight: var(--fw-bold); }
+
+/* Desktop QR card */
+.welcome .wl-qr {
+  display: grid; justify-items: center; align-content: start; gap: var(--space-2);
+  padding: var(--space-4) var(--space-3); border-radius: var(--radius-l);
+  background: var(--surface-2); border: 1px solid var(--hairline); text-align: center;
+}
+.welcome .wl-qr__code { --qr-size: 176px; position: relative; margin-bottom: var(--space-2); }
+/* The Drama mark in the QR's centre (about 7 of 37 modules, inside what level M corrects; checked with tools/decode_qr.swift) */
+.welcome .wl-qr__mark {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: #fff;
+}
+.welcome .wl-qr__mark img { width: 22px; height: 18px; image-rendering: auto; }
+.welcome .wl-qr__stores { display: grid; justify-items: center; gap: var(--space-2); padding-top: var(--space-2); }
+.welcome .wl-qr__store { display: block; padding: 1px 0; border-radius: 8px; } /* 44 px tall with the 42 px badge */
+.welcome .wl-qr__store img { display: block; height: 42px; width: auto; }
+.welcome .wl-qr__store:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.welcome .wl-qr__title { font-size: var(--fs-headline); line-height: var(--lh-headline); font-weight: var(--fw-semibold); text-wrap: balance; }
+.welcome .wl-qr__sub { font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--text-3); text-wrap: balance; }
+@media (min-width: 768px) {
+  .welcome.welcome--qr { grid-template-columns: minmax(0, 1fr) 232px; gap: var(--space-5); align-items: start; }
+}
+
+/* The /welcome page */
+.welcome-page { min-height: 100dvh; display: flex; flex-direction: column; }
+.welcome-page .welcome-page__main { flex: 1 0 auto; width: 100%; max-width: 800px; margin: 0 auto; padding: var(--space-4) var(--gutter) var(--space-7); }
+@media (min-width: 768px) {
+  .welcome-page .welcome-page__main { padding-top: var(--space-7); }
+  .welcome-page .welcome--page { padding: var(--space-5); border-radius: var(--radius-xl); background: var(--surface-1); border: 1px solid var(--hairline); }
+}
+.welcome-page .pw-fallback-header { display: flex; align-items: center; gap: var(--space-2); height: 56px; padding: 0 var(--gutter); border-bottom: 1px solid var(--hairline); }

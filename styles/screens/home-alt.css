@@ -1,0 +1,417 @@
+/* Styles for the three alternative home layouts: the vertical feed (.home-feed), the editorial poster wall (.home-wall), and the billboard (.home-billboard), plus the shared preview controls they use. Trailers show as a whole 9:16 frame on a blurred copy of it, below the header, so a poster's own title art is never cut or covered. */
+
+/* ---------- Shared: the preview video and its controls (feed and billboard) ---------- */
+:is(.home-feed, .home-billboard) {
+  /* Skins may override: the control glass, kept dark enough for white text over any frame. */
+  --ha-glass: rgba(17, 17, 17, 0.62);
+  --ha-rim: rgba(255, 255, 255, 0.2);
+}
+:is(.home-feed, .home-billboard) .ha-video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center 30%;
+  opacity: 0; transition: opacity var(--dur-3) var(--ease-out);
+}
+:is(.home-feed, .home-billboard) .ha-video.is-ready { opacity: 1; }
+:is(.home-feed, .home-billboard) .ha-ctrls { display: flex; align-items: center; gap: var(--space-2); }
+:is(.home-feed, .home-billboard) .ha-sound,
+:is(.home-feed, .home-billboard) .ha-pause {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: var(--tap); border-radius: var(--radius-pill);
+  color: var(--white); background: var(--ha-glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+  box-shadow: inset 0 0 0 1px var(--ha-rim);
+  -webkit-tap-highlight-color: transparent;
+}
+:is(.home-feed, .home-billboard) .ha-sound {
+  gap: var(--space-2); padding: 0 var(--space-4) 0 var(--space-3);
+  font-size: var(--fs-subheadline); line-height: 1; font-weight: var(--fw-semibold);
+}
+:is(.home-feed, .home-billboard) .ha-pause { width: var(--tap); flex: none; }
+:is(.home-feed, .home-billboard) .ha-sound[hidden] { display: none; } /* until a preview plays (reduced motion: only Play shows) */
+:is(.home-feed, .home-billboard) .ha-ctrls .icon { width: 20px; height: 20px; }
+:is(.home-feed, .home-billboard) .ha-sound .icon--volume,
+:is(.home-feed, .home-billboard) .ha-sound.is-on .icon--mute,
+:is(.home-feed, .home-billboard) .ha-pause .icon--play,
+:is(.home-feed, .home-billboard) .ha-pause.is-paused .icon--pause { display: none; }
+:is(.home-feed, .home-billboard) .ha-sound.is-on .icon--volume,
+:is(.home-feed, .home-billboard) .ha-pause.is-paused .icon--play { display: block; }
+@media (hover: hover) {
+  :is(.home-feed, .home-billboard) .ha-sound:hover,
+  :is(.home-feed, .home-billboard) .ha-pause:hover { background: rgba(17, 17, 17, 0.78); }
+}
+
+/* ---------- Feed (midnight, phones): one series per screen, scroll snap ---------- */
+.home-feed {
+  --feed-h: 100vh;
+  --feed-h: 100dvh;
+  --feed-head: 56px;
+  position: relative; height: var(--feed-h); overflow: hidden;
+  background: var(--bg);
+}
+.home-feed .chrome-header__inner { height: var(--feed-head); }
+/* The Sound and pause controls ride in the showing series' bottom row (feed.js moves them), clear of the frame */
+.home-feed .feed__ctrls { flex: none; transition: opacity var(--dur-2) var(--ease-out), visibility 0s linear 0s; }
+.home-feed .feed__ctrls.is-off { opacity: 0; visibility: hidden; transition: opacity var(--dur-2) var(--ease-out), visibility 0s linear var(--dur-2); }
+
+.home-feed .feed__scroller {
+  position: relative; height: var(--feed-h);
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain;
+  scroll-snap-type: y mandatory; scrollbar-width: none;
+}
+.home-feed .feed__scroller::-webkit-scrollbar { display: none; }
+
+.home-feed .feed__item {
+  position: relative; isolation: isolate; overflow: hidden;
+  height: var(--feed-h);
+  scroll-snap-align: start; scroll-snap-stop: always;
+  background: var(--surface-1);
+}
+.home-feed .feed__item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -4px; border-radius: 0; }
+.home-feed .feed__media { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.home-feed .feed__backdrop {
+  position: absolute; inset: -48px; width: calc(100% + 96px); height: calc(100% + 96px); max-width: none;
+  object-fit: cover; filter: blur(40px) saturate(1.2) brightness(0.45);
+}
+/* The whole 9:16 frame under the header: as wide as the screen on phones, centered on wider panes */
+.home-feed .feed__frame {
+  position: absolute; top: calc(var(--safe-top) + var(--feed-head)); left: 50%;
+  width: min(100%, calc((var(--feed-h) - var(--safe-top) - var(--feed-head)) * 9 / 16)); aspect-ratio: 9 / 16;
+  transform: translateX(-50%); overflow: hidden; background: var(--surface-1);
+}
+.home-feed .feed__still { width: 100%; height: 100%; object-fit: cover; }
+.home-feed .ha-video { object-position: center; }
+.home-feed .feed__media::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0, rgba(0, 0, 0, 0) 16%),
+    linear-gradient(to bottom,
+      rgba(0, 0, 0, 0) 34%,
+      color-mix(in srgb, var(--bg) 78%, transparent) 54%,
+      color-mix(in srgb, var(--bg) 94%, transparent) 70%,
+      var(--bg) 100%);
+}
+
+.home-feed .feed__body {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: grid; gap: var(--space-4);
+  /* on phones the prototype pill is the compact circle at mid-height (core/panel.js), so the bottom band only needs breathing room */
+  padding: 0 calc(var(--gutter) + var(--safe-right)) calc(var(--space-5) + var(--safe-bottom)) calc(var(--gutter) + var(--safe-left));
+}
+.home-feed .feed__info { display: grid; gap: var(--space-2); justify-items: start; }
+.home-feed .feed__meta { font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.home-feed .feed__title {
+  font-family: var(--font-display); font-weight: var(--fw-bold);
+  font-size: 34px; line-height: 38px; letter-spacing: -0.02em;
+  color: var(--white); text-wrap: balance;
+}
+.home-feed .feed__tagline { font-size: var(--fs-callout); line-height: var(--lh-callout); color: var(--text-2); max-width: 40ch; }
+.home-feed .feed__chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.home-feed .feed__chips .chip {
+  height: 28px; padding: 0 var(--space-3); font-size: var(--fs-footnote);
+  background: var(--ha-glass); box-shadow: inset 0 0 0 1px var(--ha-rim);
+}
+.home-feed .feed__actions { display: grid; gap: var(--space-2); }
+.home-feed .feed__row { display: flex; align-items: center; gap: var(--space-2); }
+.home-feed .feed__more { flex: 1 1 auto; min-width: 0; }
+.home-feed .feed__next {
+  flex: none; display: inline-grid; place-items: center;
+  width: var(--tap); height: var(--tap); border-radius: 50%;
+  color: var(--text-1); background: var(--surface-4); box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.home-feed .feed__next .icon { width: 22px; height: 22px; }
+@media (hover: hover) { .home-feed .feed__next:hover { filter: brightness(1.15); } }
+
+/* The last screen: every series, then the footer */
+.home-feed .feed__end {
+  scroll-snap-align: start;
+  max-width: calc(1200px + 2 * var(--gutter)); margin-inline: auto;
+  padding: calc(var(--safe-top) + var(--feed-head) + var(--space-4)) var(--gutter) 0;
+}
+.home-feed .feed__end:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -4px; }
+.home-feed .feed__end-title {
+  margin-bottom: var(--space-4);
+  font-family: var(--font-display); font-weight: var(--fw-bold);
+  font-size: var(--fs-title-1); line-height: var(--lh-title-1); letter-spacing: -0.015em;
+}
+.home-feed .feed__grid { --card-fill: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4) var(--space-2); }
+.home-feed .chrome-footer { scroll-snap-align: end; }
+.home-feed .feed__end .max-band { margin-inline: calc(-1 * var(--gutter)); } /* the tail is padded already: bleed so the band's text lines up with the grid */
+
+@media (min-width: 768px) {
+  /* Reached on desktop only by #/?home=feed: a centered 9:16 column on the blurred frame, the text to its left. */
+  .home-feed {
+    --feed-head: 72px;
+    --feed-col: calc((var(--feed-h) - var(--feed-head) - var(--space-3) - var(--space-5)) * 9 / 16);
+  }
+  .home-feed .feed__backdrop { filter: blur(48px) saturate(1.2) brightness(0.45); }
+  .home-feed .feed__frame {
+    top: calc(var(--feed-head) + var(--space-3)); bottom: auto;
+    width: var(--feed-col);
+    border-radius: var(--radius-l); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--hairline);
+  }
+  .home-feed .feed__media::after { background: linear-gradient(to bottom, rgba(0, 0, 0, 0.45) 0, rgba(0, 0, 0, 0) 12%); }
+  .home-feed .feed__body {
+    /* lined up with the logo; the bottom band stays free for the prototype pill */
+    --feed-left: max(var(--gutter), calc((100% - 1200px) / 2));
+    left: var(--feed-left); right: auto; bottom: calc(var(--space-7) + var(--space-3) + var(--safe-bottom));
+    width: min(400px, calc((100% - var(--feed-col)) / 2 - var(--feed-left) - var(--space-5)));
+    padding: 0;
+  }
+  .home-feed .feed__title { font-size: 40px; line-height: 44px; }
+  .home-feed .feed__grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-5) var(--space-3); }
+}
+
+/* ---------- Wall (midnight, desktop): editorial poster wall ---------- */
+.home-wall {
+  --wall-max: 1200px;
+  /* resolves against each full-width block, so content lines up with a 1200 px column */
+  --wall-pad: max(var(--gutter), calc((100% - var(--wall-max)) / 2));
+}
+.home-wall .wall-mast,
+.home-wall .wall-bar,
+.home-wall .wall-grid { padding-inline: var(--wall-pad); }
+
+.home-wall .wall-mast { display: grid; gap: var(--space-3); padding-top: var(--space-6); padding-bottom: var(--space-4); }
+.home-wall .wall-mast__title {
+  max-width: 14ch;
+  font-family: var(--font-display); font-weight: var(--fw-bold);
+  font-size: clamp(34px, 4.6vw, 64px); line-height: 1; letter-spacing: -0.035em;
+  color: var(--text-1); text-wrap: balance;
+}
+.home-wall .wall-mast__line { font-size: var(--fs-callout); line-height: var(--lh-callout); color: var(--text-2); max-width: 52ch; }
+
+.home-wall .wall-bar {
+  display: grid; gap: var(--space-2);
+  padding-block: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+.home-wall .wall-filters {
+  display: flex; gap: var(--space-2);
+  overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+  margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter);
+}
+.home-wall .wall-filters::-webkit-scrollbar { display: none; }
+.home-wall .wall-chip {
+  flex: none; min-height: var(--tap); padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  color: var(--text-1); background: transparent; box-shadow: inset 0 0 0 1px var(--hairline-strong);
+  font-size: var(--fs-subheadline); line-height: 1; font-weight: var(--fw-semibold); white-space: nowrap;
+  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+}
+@media (hover: hover) { .home-wall .wall-chip:hover { background: var(--surface-3); } }
+.home-wall .wall-chip[aria-pressed="true"] { background: var(--text-1); color: var(--bg); box-shadow: none; }
+.home-wall .wall-count { font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+.home-wall .wall-grid { display: grid; gap: var(--space-6); }
+.home-wall .wall-grid.is-fresh { animation: home-wall-in var(--dur-3) var(--ease-out); }
+@keyframes home-wall-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.home-wall .wall-band {
+  --card-fill: 100%;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-2);
+}
+.home-wall .wall-cell { min-width: 0; }
+.home-wall .wall-cell .card__title { font-family: var(--font-display); font-size: 17px; line-height: 22px; letter-spacing: -0.01em; }
+
+.home-wall .wall-tile {
+  position: relative; display: block; min-width: 0;
+  color: inherit; text-decoration: none; border-radius: 12px;
+  -webkit-tap-highlight-color: transparent;
+}
+.home-wall .wall-tile:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; }
+.home-wall .wall-tile__poster {
+  position: relative; display: block; overflow: hidden;
+  aspect-ratio: 7 / 11; border-radius: 10px; background: var(--surface-2);
+}
+.home-wall .wall-tile__poster img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--dur-3) var(--ease-out); }
+.home-wall .wall-tile__title {
+  display: block;
+  font-family: var(--font-display); font-weight: var(--fw-bold); letter-spacing: -0.025em;
+  color: var(--text-1); text-wrap: balance; overflow-wrap: break-word;
+}
+.home-wall .wall-tile__tagline { display: block; color: var(--text-2); }
+.home-wall .wall-tile__meta { font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--text-3); font-variant-numeric: tabular-nums; }
+.home-wall .wall-tile__synopsis { display: none; max-width: 52ch; font-size: var(--fs-callout); line-height: 1.5; color: var(--text-2); }
+.home-wall .wall-tile__genres { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.home-wall .wall-tile__genres .chip {
+  height: 28px; padding: 0 var(--space-3); font-size: var(--fs-footnote);
+  color: var(--text-1); background: var(--surface-3); -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+@media (hover: hover) {
+  .home-wall .wall-tile:hover .wall-tile__poster img { transform: scale(1.03); }
+  .home-wall .wall-tile:hover .wall-tile__title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.12em; }
+}
+
+/* Lead: the poster beside the title set very large */
+.home-wall .wall-tile--lead {
+  grid-column: 1 / -1;
+  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-4); align-items: end;
+}
+.home-wall .wall-tile--lead .wall-tile__text { display: grid; gap: var(--space-2); justify-items: start; }
+.home-wall .wall-tile__heading { font: inherit; margin: 0; }
+.home-wall .wall-tile--lead .wall-tile__title { font-size: 28px; line-height: 30px; text-decoration: none; }
+.home-wall .wall-tile--lead .wall-tile__title:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; border-radius: 4px; }
+.home-wall .wall-tile__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.home-wall .wall-tile--lead .wall-tile__tagline { font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); }
+
+/* Big: a scene still with the title over its foot */
+.home-wall .wall-tile--big { grid-column: 1 / -1; }
+.home-wall .wall-tile--big .wall-tile__poster { aspect-ratio: 4 / 5; }
+.home-wall .wall-tile--big .wall-tile__poster::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom,
+    rgba(0, 0, 0, 0) 36%,
+    color-mix(in srgb, var(--bg) 76%, transparent) 64%,
+    color-mix(in srgb, var(--bg) 94%, transparent) 100%);
+}
+.home-wall .wall-tile__over { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: var(--space-2); justify-items: start; padding: var(--space-4); }
+.home-wall .wall-tile--big .wall-tile__title { font-size: 30px; line-height: 34px; color: var(--white); }
+.home-wall .wall-tile--big .wall-tile__tagline { font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); }
+.home-wall .wall-tile--big .wall-tile__meta { color: var(--text-2); }
+
+@media (min-width: 768px) {
+  .home-wall .wall-mast { padding-top: var(--space-6); padding-bottom: var(--space-3); gap: var(--space-3); }
+  .home-wall .wall-mast__line { font-size: var(--fs-title-3); line-height: var(--lh-title-3); }
+  .home-wall .wall-bar {
+    grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-5);
+    margin-bottom: var(--space-6);
+  }
+  .home-wall .wall-filters { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
+  .home-wall .wall-grid { gap: var(--space-7); }
+  .home-wall .wall-band { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-5) var(--space-4); }
+  .home-wall .wall-cell .card__title { font-size: 20px; line-height: 25px; }
+
+  .home-wall .wall-tile--lead { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--space-4); align-items: center; }
+  .home-wall .wall-tile--lead .wall-tile__poster { grid-column: 1 / span 4; grid-row: 1; }
+  .home-wall .wall-tile--lead .wall-tile__text { grid-column: 6 / -1; grid-row: 1; gap: var(--space-3); padding-bottom: var(--space-3); }
+  .home-wall .wall-tile--lead.is-flipped .wall-tile__poster { grid-column: 9 / -1; }
+  .home-wall .wall-tile--lead.is-flipped .wall-tile__text { grid-column: 1 / span 7; }
+  /* at most 64 px, so the masthead stays the one display headline in the first fold */
+  .home-wall .wall-tile--lead .wall-tile__title { font-size: clamp(40px, 4.4vw, 64px); line-height: 1; letter-spacing: -0.035em; }
+  .home-wall .wall-tile--lead .wall-tile__tagline { font-size: var(--fs-title-3); line-height: var(--lh-title-3); max-width: 34ch; }
+  .home-wall .wall-tile__synopsis { display: block; }
+
+  .home-wall .wall-band--quad { grid-auto-flow: row dense; }
+  .home-wall .wall-band--quad > .wall-tile--big { grid-column: 1 / span 6; grid-row: 1 / span 2; }
+  .home-wall .wall-band--quad.is-flipped > .wall-tile--big { grid-column: 7 / span 6; }
+  .home-wall .wall-band--quad > .wall-cell,
+  .home-wall .wall-band--strip > .wall-cell { grid-column: span 3; }
+  .home-wall .wall-tile--big .wall-tile__poster { aspect-ratio: auto; height: 100%; }
+  .home-wall .wall-tile__over { padding: var(--space-5); gap: var(--space-3); }
+  .home-wall .wall-tile--big .wall-tile__title { font-size: clamp(36px, 3.9vw, 56px); line-height: 1.02; letter-spacing: -0.03em; }
+  .home-wall .wall-tile--big .wall-tile__tagline { font-size: var(--fs-title-3); line-height: var(--lh-title-3); }
+}
+
+/* ---------- Billboard (marquee): the trailer in a whole 9:16 frame, Top 10, the rows, and the MAX band ---------- */
+.home-billboard {
+  --bb-pad: max(var(--gutter), calc((100% - 1200px) / 2));
+  --bb-head: 56px;
+  /* short enough on phones that the Top 10 heading and the tops of its first numerals show on the first screen */
+  --bb-hero-h: clamp(520px, 72svh, 640px);
+  /* Skins may override: the numeral outline and the frosted panel behind the hero text (desktop). */
+  --bb-numeral: var(--text-3);
+  --bb-panel-bg: color-mix(in srgb, var(--surface-2) 42%, transparent);
+  --bb-panel-rim: var(--hairline);
+}
+.home-billboard .bb-hero { position: relative; isolation: isolate; display: flex; min-height: var(--bb-hero-h); overflow: hidden; }
+.home-billboard .bb-hero__stage { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: var(--surface-1); }
+.home-billboard .bb-hero__backdrop {
+  position: absolute; inset: -48px; width: calc(100% + 96px); height: calc(100% + 96px); max-width: none;
+  object-fit: cover; filter: blur(40px) saturate(1.3) brightness(0.5);
+}
+/* Phones: the frame starts under the header, as wide as the screen (at most 440 px, centered), so its title art shows whole; the panel covers its foot */
+.home-billboard .bb-hero__frame {
+  position: absolute; top: calc(var(--safe-top) + var(--bb-head)); left: 50%; transform: translateX(-50%);
+  width: min(100%, 440px); aspect-ratio: 9 / 16; overflow: hidden; background: var(--surface-1);
+}
+.home-billboard .bb-hero__still { width: 100%; height: 100%; object-fit: cover; }
+.home-billboard .ha-video { object-position: center; }
+.home-billboard .bb-hero__stage::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0, rgba(0, 0, 0, 0) 16%),
+    linear-gradient(to bottom,
+      rgba(0, 0, 0, 0) 36%,
+      color-mix(in srgb, var(--bg) 76%, transparent) 58%,
+      color-mix(in srgb, var(--bg) 94%, transparent) 76%,
+      var(--bg) 100%);
+}
+.home-billboard .bb-hero__body {
+  position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end;
+  padding: calc(56px + var(--safe-top) + var(--space-4)) var(--gutter) var(--space-5);
+}
+.home-billboard .bb-hero__panel { display: grid; gap: var(--space-2); justify-items: start; }
+.home-billboard .bb-hero__panel .trend-tag { font-size: 17px; line-height: 22px; }
+.home-billboard .bb-hero__panel .trend-tag__glyph { width: 18px; height: 18px; }
+/* Over the trailer System Red falls to 4:1, so the tag takes Red 300 there (PLAN 7.14: red text is Red 300). */
+.home-billboard .bb-hero__panel .trend-tag--exclusive { color: var(--drama-red-300); }
+.home-billboard .bb-hero__title {
+  font-family: var(--font-display); font-weight: var(--fw-bold);
+  font-size: 40px; line-height: 42px; letter-spacing: -0.03em;
+  color: var(--white); text-wrap: balance;
+}
+.home-billboard .bb-hero__tagline { font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-2); max-width: 36ch; }
+.home-billboard .bb-hero__meta { font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.home-billboard .bb-hero__actions { display: flex; gap: var(--space-2); width: 100%; margin-top: var(--space-2); }
+.home-billboard .bb-hero__watch { flex: 1 1 auto; }
+.home-billboard .bb-hero__more { flex: none; }
+/* Phones: just above the panel, right-aligned, clear of the title art at the frame's top */
+.home-billboard .bb-hero__ctrls { align-self: flex-end; margin-bottom: var(--space-3); }
+
+/* Top 10: big outlined numerals behind each card's left edge */
+.home-billboard .bb-rows { margin-top: var(--space-4); }
+.home-billboard .bb-top__title { display: inline-flex; align-items: center; }
+.home-billboard .bb-top__item {
+  --num-size: 120px;
+  position: relative; display: flex; align-items: flex-start;
+  padding-left: calc(var(--num-size) * 0.46);
+}
+.home-billboard .bb-top__item--two { padding-left: calc(var(--num-size) * 0.86); }
+.home-billboard .bb-top__num {
+  position: absolute; left: 0; z-index: 0; pointer-events: none;
+  top: calc(var(--card-fill, 140px) * 11 / 7 - var(--num-size) * 0.9); /* the digits' foot meets the poster's foot */
+  /* a static face: the variable system font draws its overlapping contours inside an outline */
+  font-family: "Mazzard", "Mazzard H", "Helvetica Neue", Arial, sans-serif; font-weight: 700; font-size: var(--num-size); line-height: 1; letter-spacing: -0.06em;
+  color: transparent; -webkit-text-stroke: 2px var(--bb-numeral); paint-order: stroke;
+  font-variant-numeric: lining-nums;
+}
+.home-billboard .bb-top__item > .card { position: relative; z-index: 1; }
+
+@media (min-width: 768px) {
+  .home-billboard {
+    --bb-head: 72px;
+    --bb-hero-h: clamp(600px, 84vh, 800px);
+    /* the whole frame under the header, at most 36% of the width so the panel keeps room on tablets */
+    --bb-frame-w: min(calc((var(--bb-hero-h) - var(--bb-head) - var(--space-6)) * 9 / 16), 36vw);
+  }
+  .home-billboard .bb-hero__backdrop { filter: blur(48px) saturate(1.3) brightness(0.5); }
+  .home-billboard .bb-hero__frame {
+    /* the whole trailer, inset into the 1200 px column under the header, its right edge on Sign in's edge */
+    top: var(--bb-head); left: auto; right: var(--bb-pad); transform: none;
+    width: var(--bb-frame-w);
+    border-radius: var(--radius-xl); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--hairline);
+  }
+  .home-billboard .bb-hero__stage::after {
+    background:
+      linear-gradient(90deg, var(--bg) 0, color-mix(in srgb, var(--bg) 60%, transparent) 36%, rgba(0, 0, 0, 0) 62%),
+      linear-gradient(to bottom, rgba(0, 0, 0, 0.45) 0, rgba(0, 0, 0, 0) 14%, rgba(0, 0, 0, 0) 72%, var(--bg) 100%);
+  }
+  /* the right padding keeps the panel off the frame at every width */
+  .home-billboard .bb-hero__body { padding: calc(72px + var(--space-6)) calc(var(--bb-pad) + var(--bb-frame-w) + var(--space-6)) var(--space-7) var(--bb-pad); justify-content: center; }
+  .home-billboard .bb-hero__panel {
+    max-width: 600px; gap: var(--space-3);
+    padding: var(--space-5); border-radius: var(--radius-xl);
+    background: var(--bb-panel-bg); box-shadow: inset 0 0 0 1px var(--bb-panel-rim);
+    -webkit-backdrop-filter: blur(24px) saturate(1.2); backdrop-filter: blur(24px) saturate(1.2);
+  }
+  .home-billboard .bb-hero__title { font-size: clamp(44px, 5.2vw, 80px); line-height: 1; }
+  .home-billboard .bb-hero__tagline { font-size: var(--fs-title-3); line-height: var(--lh-title-3); }
+  .home-billboard .bb-hero__actions { width: auto; flex-wrap: wrap; margin-top: var(--space-3); }
+  .home-billboard .bb-hero__watch { flex: none; }
+  /* beside the frame's foot, on its left */
+  .home-billboard .bb-hero__ctrls { position: absolute; bottom: var(--space-6); right: calc(var(--bb-pad) + var(--bb-frame-w) + var(--space-4)); margin: 0; }
+  .home-billboard .bb-rows { margin-top: var(--space-5); }
+  .home-billboard .bb-top__item { --num-size: 180px; }
+  .home-billboard .bb-top__title .trend-tag { font-size: 28px; line-height: 32px; }
+  .home-billboard .bb-top__title .trend-tag__glyph { width: 28px; height: 28px; }
+}

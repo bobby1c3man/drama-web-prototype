@@ -1,0 +1,145 @@
+/* Styles for the shared chrome in screens/chrome.js: the header, the footer, the Figma Series Card (.card--fig), and the Figma Trending tag. */
+
+/* Header */
+.chrome-header {
+  --chrome-max: 1200px;
+  position: sticky; top: 0; z-index: var(--z-header);
+  padding-top: var(--safe-top);
+  background: var(--bg);
+  border-bottom: 1px solid var(--hairline);
+}
+.chrome-header--transparent {
+  position: fixed; left: 0; right: 0;
+  background-color: transparent;
+  background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0));
+  background-origin: border-box; background-repeat: no-repeat;
+  border-bottom-color: transparent;
+  transition: background-color var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out);
+}
+.chrome-header--transparent.is-scrolled {
+  background-image: none;
+  background-color: color-mix(in srgb, var(--bg) 90%, transparent);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border-bottom-color: var(--hairline);
+}
+.chrome-header__inner {
+  display: flex; align-items: center; gap: var(--space-2);
+  height: 56px; max-width: calc(var(--chrome-max) + 2 * var(--gutter)); margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.chrome-header__logo {
+  display: inline-flex; align-items: center; min-height: var(--tap); min-width: var(--tap);
+  border-radius: var(--radius-s);
+}
+.chrome-header__logo img { height: 28px; width: auto; }
+.chrome-header__back {
+  display: inline-grid; place-items: center; width: var(--tap); height: var(--tap); flex: none;
+  margin-left: calc(-1 * var(--space-2));
+  border-radius: 50%; color: var(--text-1);
+  background: transparent;
+}
+.chrome-header__back:hover { background: var(--surface-3); }
+.chrome-header--transparent .chrome-header__back { background: var(--glass-bg); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); margin-left: 0; }
+.chrome-header__right { margin-left: auto; display: flex; align-items: center; gap: var(--space-2); }
+.chrome-header__signin { text-decoration: none; }
+.chrome-header__max {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  min-height: var(--tap); padding: 0 var(--space-3) 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--hairline);
+  color: var(--text-1); text-decoration: none;
+  font-size: var(--fs-footnote); line-height: 1; font-weight: var(--fw-semibold);
+}
+@media (min-width: 768px) {
+  .chrome-header__inner { height: 72px; }
+  .chrome-header__logo img { height: 32px; }
+}
+
+/* Footer */
+.chrome-footer {
+  --chrome-max: 1200px;
+  margin-top: var(--space-7);
+  border-top: 1px solid var(--hairline);
+  background: var(--surface-1);
+  /* room at the bottom for the prototype pill, so the last line is never under it */
+  padding-bottom: calc(var(--space-7) + var(--safe-bottom));
+}
+.chrome-footer__inner {
+  display: grid; gap: var(--space-4);
+  max-width: calc(var(--chrome-max) + 2 * var(--gutter)); margin-inline: auto;
+  padding: var(--space-5) var(--gutter) 0;
+}
+.chrome-footer__logo { display: inline-flex; align-items: center; min-height: var(--tap); border-radius: var(--radius-s); }
+.chrome-footer__logo img { height: 28px; width: auto; }
+.chrome-footer__legal { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+.chrome-footer__link {
+  display: inline-flex; align-items: center; min-height: var(--tap);
+  font-size: var(--fs-callout); line-height: var(--lh-callout);
+  color: var(--text-2); text-decoration: underline; text-underline-offset: 3px;
+}
+.chrome-footer__link:hover { color: var(--text-1); }
+.chrome-footer__stores { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.chrome-footer__store { display: inline-flex; align-items: center; min-height: var(--tap); border-radius: var(--radius-s); }
+.chrome-footer__store img { height: 42px; width: auto; }
+.chrome-footer__help { display: grid; justify-items: start; }
+.chrome-footer__head { font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); font-weight: var(--fw-semibold); color: var(--text-1); }
+.chrome-footer__line { font-size: var(--fs-callout); line-height: var(--lh-callout); color: var(--text-2); }
+.chrome-footer__copy { font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--text-3); }
+@media (min-width: 768px) {
+  .chrome-footer__inner { grid-template-columns: 1fr auto auto; align-items: center; column-gap: var(--space-6); }
+  .chrome-footer__help { grid-column: 1 / -1; grid-template-columns: repeat(5, auto); justify-content: start; align-items: center; column-gap: var(--space-5); }
+  .chrome-footer__copy { grid-column: 1 / -1; }
+}
+
+/* Series card, Figma build: 7:11 poster, radius 10, the glass episode chip, the title, and a views caption. No MAX badge. */
+.card--fig {
+  --card-size: 140px;
+  width: var(--card-fill, var(--card-size));
+  min-width: 0;
+  align-content: start;
+  -webkit-tap-highlight-color: transparent;
+}
+.card--fig.card--s { --card-size: 108px; }
+.card--fig.card--l { --card-size: 200px; }
+.card--fig .card__poster { display: block; aspect-ratio: 7 / 11; border-radius: 10px; background: var(--surface-2); }
+/* The Figma's short inner shade under the chip: Velvet Black from 55% at the foot to clear 40 px up */
+.card--fig .card__poster::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40px;
+  background: linear-gradient(to top, rgba(17, 17, 17, 0.55), rgba(17, 17, 17, 0));
+  pointer-events: none;
+}
+.card--fig .card__eps {
+  z-index: 1; left: var(--space-1); bottom: var(--space-1);
+  height: 20px; gap: var(--space-1); padding: 0 var(--space-2) 0 6px;
+  font-size: 12px; line-height: 1; font-weight: var(--fw-medium); color: var(--white);
+  background: rgba(17, 17, 17, 0.55); /* darker than --glass-bg: the 12 px text keeps 4.5:1 over a light poster */
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  font-variant-numeric: tabular-nums;
+}
+.card--fig .card__eps .icon { width: 12px; height: 12px; } /* the Figma's grid glyph */
+.card--fig.card--l .card__eps { left: var(--space-2); bottom: var(--space-2); }
+.card--fig .card__title {
+  display: block; overflow: visible; -webkit-line-clamp: unset;
+  font-size: 15px; line-height: 20px; font-weight: var(--fw-bold); color: var(--text-1);
+  overflow-wrap: break-word;
+}
+.card--fig .card__meta { margin-top: calc(-1 * var(--space-1)); font-size: 13px; line-height: 18px; color: var(--text-3); }
+.card--fig:focus-visible { outline-offset: 4px; border-radius: 12px; }
+@media (hover: hover) {
+  .card--fig:hover .card__title { text-decoration: underline; text-underline-offset: 3px; }
+}
+
+/* Trending tag (Figma Trending.png): glyph plus a bold lowercase word, one color per tag */
+.trend-tag {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  font-family: var(--font-display); font-weight: var(--fw-bold);
+  font-size: 20px; line-height: 25px; letter-spacing: -0.01em;
+}
+/* 22 px: the glyphs are drawn on a 24 grid with a little air, so they match the Figma's size and its gap of about 6 px */
+.trend-tag__glyph { width: 22px; height: 22px; flex: none; }
+.trend-tag--new { color: var(--sys-green); }
+.trend-tag--popular { color: var(--sys-yellow); }
+.trend-tag--for-you { color: var(--sys-orange); }
+.trend-tag--exclusive { color: var(--sys-red); }
+.trend-tag--category { color: var(--silver-100); }

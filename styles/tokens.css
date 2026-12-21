@@ -1,0 +1,143 @@
+/* Drama design tokens from the Figma (PLAN.md section 3): colors, gradients, type scale, spacing, radii, shadows, motion, and layers, as custom properties on :root. */
+:root {
+  color-scheme: dark;
+
+  /* Brand */
+  --drama-red: #C20017;
+  --drama-maroon: #7A000F;
+  --drama-red-400: #E3243B;
+  --drama-red-300: #FF5C6F;
+
+  /* Base */
+  --velvet-black: #111111;
+  --velvet-800: #1F1212;
+  --velvet-700: #291C1C;
+  --velvet-600: #322626;
+  --velvet-500: #392D2D;
+  --midnight-grey: #2D3A4A;
+  --silver: #6B6B73;
+  --silver-500: #8A8A93;
+  --silver-300: #A3A3AB;
+  --silver-100: #CECED0;
+  --white: #FFFFFF;
+
+  /* System */
+  --sys-green: #00DA59;
+  --sys-yellow: #F0AB00;
+  --sys-red: #FF003B;
+  --sys-purple: #B465FA;
+  --sys-blue: #00A8FF;
+  --sys-orange: #FF3C01;
+
+  /* Semantic roles (themes override these first). Contrast on --bg #111: text-1 18.9, text-2 12.0, text-3 7.5, text-4 5.5 (4.8 on --surface-2). */
+  --bg: var(--velvet-black);
+  --surface-1: var(--velvet-800);
+  --surface-2: var(--velvet-700);
+  --surface-3: var(--velvet-600);
+  --surface-4: var(--velvet-500);
+  --text-1: var(--white);
+  --text-2: var(--silver-100);
+  --text-3: var(--silver-300);
+  --text-4: var(--silver-500); /* smallest allowed gray for text on --bg; never --silver for text */
+  --accent: var(--drama-red);
+  --accent-text: var(--drama-red-300); /* red text and links on dark: 6.3:1 on #111 */
+  --success: var(--sys-green);
+  --warning: var(--sys-yellow);
+  --danger: var(--sys-red);
+  --hairline: rgba(255, 255, 255, 0.12);
+  --hairline-strong: rgba(255, 255, 255, 0.24);
+  --scrim: rgba(0, 0, 0, 0.64);
+  --focus-ring: var(--white);
+
+  /* Gradients. White on the lighter stop #E3243B is 4.58:1, on #C20017 6.35:1, so primary text passes 4.5:1 at every point. */
+  --grad-primary: linear-gradient(135deg, var(--drama-red-400) 0%, var(--drama-red) 100%);
+  --grad-primary-pressed: linear-gradient(135deg, var(--drama-red) 0%, var(--drama-maroon) 100%);
+  --grad-secondary: linear-gradient(135deg, var(--white) 0%, var(--silver-100) 100%);
+  --grad-max: linear-gradient(135deg, #FFE08A 0%, #F2BE4B 55%, #D9962B 100%);
+  --grad-poster-fade: linear-gradient(180deg, rgba(17, 17, 17, 0) 0%, rgba(17, 17, 17, 0.72) 70%, var(--velvet-black) 100%);
+
+  /* Glass (player controls, chips over posters) */
+  --glass-bg: rgba(255, 255, 255, 0.16);
+  --glass-bg-strong: rgba(255, 255, 255, 0.24);
+  --glass-blur: 20px;
+
+  /* Type */
+  --font-display: "Mazzard", "Mazzard H", "Mazzard M", system-ui, -apple-system, "SF Pro Display", "Roboto", sans-serif;
+  --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Roboto", system-ui, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --fs-large-title: 34px;  --lh-large-title: 44px;
+  --fs-title-1: 28px;      --lh-title-1: 40px;
+  --fs-title-2: 22px;      --lh-title-2: 32px;
+  --fs-title-3: 20px;      --lh-title-3: 25px;
+  --fs-headline: 17px;     --lh-headline: 22px;
+  --fs-body: 17px;         --lh-body: 22px;
+  --fs-callout: 16px;      --lh-callout: 21px;
+  --fs-subheadline: 15px;  --lh-subheadline: 20px;
+  --fs-footnote: 13px;     --lh-footnote: 18px;
+  --fs-caption-1: 12px;    --lh-caption-1: 16px;
+  --fs-caption-2: 11px;    --lh-caption-2: 13px;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* Spacing scale: 4, 8, 16, 24, 32, 48, 64, 96 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --space-7: 64px;
+  --space-8: 96px;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-s: 8px;
+  --radius-card: 10px;
+  --radius-m: 12px;
+  --radius-l: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Sizes */
+  --tap: 44px;
+  --btn-h-l: 52px;
+  --btn-h-m: 44px;
+  --btn-h-s: 36px;
+  --input-h: 52px;
+  --content-max: 1200px;
+  --gutter: var(--space-3);
+
+  /* Shadows and glows (dark UI raises surfaces with lighter grays first; these are for floating layers) */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.48);
+  --shadow-sheet: 0 -8px 32px rgba(0, 0, 0, 0.56);
+  --glow-red: 0 8px 32px rgba(227, 36, 59, 0.40);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-1: 120ms;
+  --dur-2: 220ms;
+  --dur-3: 360ms;
+
+  /* Layers */
+  --z-header: 10;
+  --z-player-ui: 20;
+  --z-banner: 40;
+  --z-panel: 80;
+  --z-sheet: 100;
+  --z-toast: 120;
+
+  /* Safe areas (viewport-fit=cover) */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+@media (min-width: 768px) {
+  :root { --gutter: var(--space-5); }
+}

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!-- Presenter page: the four looks side by side as live frames of the prototype, with a step selector that sets the state once and reloads all four, and a phone or desktop size switch. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111111">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex">
+  <title>Drama: four looks</title>
+  <meta name="claude:search" content="Four looks of a short-drama streaming prototype side by side, one funnel step at a time. Choose a step and a phone or desktop size, and all four live frames reload at that step. A dark page of four framed screens with red accents, in a row or a two-by-two grid; also called a side-by-side design comparison.">
+  <link rel="icon" href="assets/brand/logo-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/flow.css">
+  <script type="module" src="flow.js"></script>
+</head>
+<body class="fl cmp" data-page="compare">
+  <header class="fl-top">
+    <div class="fl-top__in">
+      <a class="fl-top__brand" href="flow.html" aria-label="Back to the web funnel">
+        <img src="assets/brand/logo.svg" alt="Drama" width="96" height="34">
+      </a>
+      <h1 class="fl-top__title">Four looks</h1>
+      <div class="fl-top__actions">
+        <a class="btn btn--tertiary btn--m" href="flow.html">The funnel map</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="fl-main cmp-main">
+    <div class="cmp-controls">
+      <div class="cmp-control">
+        <h2 class="cmp-control__label" id="cmp-step-l">Step</h2>
+        <div class="cmp-seg" role="group" aria-labelledby="cmp-step-l" data-slot="steps"></div>
+      </div>
+      <div class="cmp-control">
+        <h2 class="cmp-control__label" id="cmp-mode-l">Size</h2>
+        <div class="cmp-seg" role="group" aria-labelledby="cmp-mode-l" data-slot="modes"></div>
+      </div>
+    </div>
+    <p class="cmp-note"><span data-slot="stepnote" aria-live="polite"></span> The frames share one browser storage, so each step sets the state once and reloads all four.</p>
+    <ul class="cmp-grid" data-slot="frames" data-mode="phone" aria-label="The four looks"></ul>
+  </main>
+</body>
+</html>

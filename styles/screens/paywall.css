@@ -1,0 +1,95 @@
+/* Paywall sheet (screens/paywall-sheet.js): the header with the glass star, three plan cards, the coins row, the renewal terms at 16 px, and sign-in; a bottom sheet on phones, an 880 px modal on desktop. Also the member's "MAX is active" state, in the sheet and on the checkout page. */
+
+.sheet--paywall .sheet__body { padding-top: var(--space-3); }
+@media (min-width: 768px) {
+  .sheet.sheet--paywall { width: min(880px, calc(100vw - 2 * var(--space-5))); }
+  .sheet--paywall .sheet__body { padding: var(--space-5); }
+}
+
+.paywall { display: grid; gap: var(--space-4); }
+
+/* Header. Phones: the star sits on its own row beside the close control, so the kicker, title, line, and plans share one left edge.
+   Desktop: illustration left, text right. Room on the right for the close control either way. */
+.paywall .pw-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); justify-items: start; padding-right: var(--space-6); }
+.paywall .pw-head__art { width: 56px; height: 56px; object-fit: contain; margin: calc(-1 * var(--space-1)) 0 0 calc(-1 * var(--space-1)); }
+.paywall .pw-head__text { display: grid; gap: var(--space-1); }
+.paywall .pw-head__context { font-size: var(--fs-footnote); line-height: var(--lh-footnote); font-weight: var(--fw-semibold); color: var(--text-3); }
+.paywall .pw-head__title { font-family: var(--font-display); font-size: var(--fs-title-3); line-height: var(--lh-title-3); font-weight: var(--fw-bold); letter-spacing: -0.01em; text-wrap: balance; }
+.paywall .pw-head__title:focus { outline: none; }
+.paywall .pw-head__keep { white-space: nowrap; } /* "with MAX" stays together, so the badge never sits alone on a line */
+.paywall .pw-head__title .badge-max { vertical-align: 2px; }
+.paywall .pw-head__sub { font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); color: var(--text-2); }
+@media (min-width: 768px) {
+  .paywall .pw-head { grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-4); align-items: center; }
+  .paywall .pw-head__art { width: 96px; height: 96px; margin: 0; }
+  .paywall .pw-head__title { font-size: var(--fs-title-2); line-height: var(--lh-title-2); }
+  .paywall .pw-head__sub { font-size: var(--fs-callout); line-height: var(--lh-callout); }
+}
+
+/* Plan cards: the whole card is the choice; nothing is preselected */
+.paywall .pw-plans { display: grid; gap: var(--space-2); }
+@media (min-width: 768px) { .paywall .pw-plans { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); } }
+.paywall .pw-plan {
+  position: relative; display: grid; gap: var(--space-1); align-content: start;
+  width: 100%; min-height: var(--tap);
+  padding: var(--space-3) calc(var(--space-3) + 24px + var(--space-2)) var(--space-3) var(--space-3);
+  text-align: left; color: var(--text-1);
+  background: var(--surface-2); border: 1px solid var(--hairline-strong); border-radius: var(--radius-l);
+  transition: border-color var(--dur-1) var(--ease-out), filter var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.paywall .pw-plan--anchor { border-color: transparent; background: linear-gradient(var(--surface-2), var(--surface-2)) padding-box, var(--grad-max) border-box; }
+.paywall .pw-plan:not([aria-disabled="true"]):hover { border-color: var(--text-3); filter: brightness(1.08); }
+.paywall .pw-plan--anchor:not([aria-disabled="true"]):hover { border-color: transparent; }
+.paywall .pw-plan:not([aria-disabled="true"]):active { transform: scale(0.99); }
+.paywall .pw-plan:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-l); }
+.paywall .pw-plan[aria-disabled="true"] { cursor: not-allowed; background: transparent; border-style: dashed; padding-right: var(--space-3); }
+
+.paywall .pw-plan__top { display: flex; align-items: center; min-height: 24px; }
+.paywall .pw-plan__label { font-size: var(--fs-headline); line-height: var(--lh-headline); font-weight: var(--fw-semibold); }
+.paywall .pw-plan__badge {
+  position: absolute; top: var(--space-3); right: var(--space-3);
+  display: inline-flex; align-items: center; height: 24px; padding: 0 var(--space-2);
+  border-radius: var(--radius-pill); background: var(--drama-red); color: var(--white);
+  font-size: var(--fs-caption-1); line-height: 1; font-weight: var(--fw-bold); white-space: nowrap;
+}
+.paywall .pw-plan__price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--space-2); }
+.paywall .pw-plan__amount { font-family: var(--font-display); font-size: var(--fs-title-1); line-height: var(--lh-title-1); font-weight: var(--fw-bold); letter-spacing: -0.01em; }
+.paywall .pw-plan__price--unset .pw-plan__amount { font-size: var(--fs-title-3); line-height: var(--lh-title-1); color: var(--text-2); }
+.paywall .pw-plan__struck { font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); color: var(--text-3); text-decoration-thickness: 1.5px; }
+.paywall .pw-plan__per { font-size: var(--fs-callout); line-height: var(--lh-callout); color: var(--text-2); }
+.paywall .pw-plan__sub { font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); color: var(--text-2); }
+.paywall .pw-plan[aria-disabled="true"] .pw-plan__label,
+.paywall .pw-plan[aria-disabled="true"] .pw-plan__sub { color: var(--text-3); }
+.paywall .pw-plan__go { position: absolute; right: var(--space-3); top: 50%; transform: translateY(-50%); display: grid; color: var(--text-2); }
+.paywall .pw-plan__go .icon { width: 24px; height: 24px; }
+
+/* Coins: one row, packs to come */
+.paywall .pw-coins {
+  display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--space-3); align-items: center;
+  padding: var(--space-3); border-radius: var(--radius-l); background: var(--surface-2); border: 1px solid var(--hairline);
+}
+.paywall .pw-coins__art { width: 48px; height: 48px; object-fit: contain; }
+.paywall .pw-coins__title { font-size: var(--fs-callout); line-height: var(--lh-callout); font-weight: var(--fw-semibold); }
+.paywall .pw-coins__note { font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--text-3); }
+
+/* Renewal terms in full at 16 px, never a fold; 33em (528 px) holds them to about 75 characters a line on desktop */
+.paywall .pw-terms { font-size: 16px; line-height: 1.5; color: var(--text-2); max-width: 33em; }
+
+.paywall .pw-signin { font-size: var(--fs-callout); line-height: var(--lh-callout); color: var(--text-2); max-width: 33em; }
+.paywall .pw-link { position: relative; font-weight: var(--fw-semibold); }
+.paywall .pw-link::after { content: ""; position: absolute; inset: -14px -8px; } /* 44 px hit area, same line height */
+
+/* A member: "MAX is active" instead of the plans (the paywall sheet) or the Pay button (the checkout page) */
+@media (min-width: 768px) { .sheet.sheet--member { width: min(560px, calc(100vw - 2 * var(--space-5))); } }
+.pw-active { display: grid; gap: var(--space-4); justify-items: start; }
+.pw-active__art { width: 64px; height: 64px; object-fit: contain; }
+.pw-active__copy { display: grid; gap: var(--space-2); max-width: 65ch; }
+.pw-active__title { font-family: var(--font-display); font-size: var(--fs-title-2); line-height: var(--lh-title-2); font-weight: var(--fw-bold); letter-spacing: -0.01em; }
+.pw-active__title:focus { outline: none; }
+.pw-active__title .badge-max { vertical-align: 3px; }
+.pw-active__plan { font-size: var(--fs-callout); line-height: var(--lh-callout); color: var(--text-1); }
+.pw-active__line { font-size: var(--fs-callout); line-height: var(--lh-callout); color: var(--text-2); }
+.pw-active__email { color: var(--text-1); font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.pw-active__keep { justify-self: stretch; }
+.pw-active--sheet .pw-active__copy { padding-right: var(--space-6); } /* room for the close control */

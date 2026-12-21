@@ -1,0 +1,318 @@
+/* App handoff screen: the phone frame (scaled on desktop, full screen on phones), the step list and edge-path switches, and every app screen inside the frame (store, sign-in, email and code, MAX found, restore, and the deep-linked player with its like count). */
+.handoff { min-height: 100dvh; background: var(--bg); color: var(--text-1); }
+
+/* ---------- page chrome ---------- */
+.handoff__strip {
+  position: relative; z-index: 2; display: flex; align-items: center; gap: var(--space-2);
+  min-height: calc(var(--tap) + var(--space-2)); padding: var(--safe-top) var(--space-3) 0;
+  background: var(--surface-1); border-bottom: 1px solid var(--hairline);
+}
+.handoff__strip-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--sys-purple); }
+.handoff__strip-label { flex: 1; min-width: 0; font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--text-2); } /* wraps to two lines inside the 52 px strip; never an ellipsis */
+.handoff__strip-btn { flex: none; }
+.handoff__bar { display: none; }
+.handoff__aside { display: none; }
+
+/* ---------- the phone ---------- */
+.handoff__device { position: relative; width: 100%; }
+.handoff__phone {
+  --ah-top: var(--space-3);
+  --ah-bottom: calc(var(--space-7) + var(--safe-bottom)); /* keeps the prototype pill's corner free on phones */
+  position: relative; width: 100%; height: calc(100dvh - var(--tap) - var(--space-2) - var(--safe-top));
+  min-height: 560px; overflow: hidden; background: var(--bg);
+}
+.handoff__status, .handoff__home { display: none; }
+.handoff__screen { position: absolute; inset: 0; overflow: hidden; background: var(--bg); }
+
+/* ---------- step list and switches (aside on desktop, sheet on phones) ---------- */
+.handoff__panel { display: grid; gap: var(--space-4); }
+.handoff__steps { display: grid; gap: var(--space-2); }
+.handoff__step {
+  width: 100%; min-height: 56px; display: grid; grid-template-columns: 32px 1fr; gap: var(--space-3); align-items: center;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2); text-align: left; border-radius: var(--radius-m);
+  background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--text-1);
+}
+.handoff__step:hover { background: var(--surface-2); }
+.handoff__step[aria-current="step"] { background: var(--surface-3); box-shadow: inset 0 0 0 2px var(--accent-text); }
+.handoff__step-letter { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface-3); font-weight: var(--fw-bold); font-size: var(--fs-subheadline); }
+.handoff__step[aria-current="step"] .handoff__step-letter { background: var(--white); color: var(--velvet-black); }
+.handoff__step-text { display: grid; gap: 2px; min-width: 0; }
+.handoff__step-label { font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); font-weight: var(--fw-semibold); }
+.handoff__step-sub { font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--text-3); }
+.handoff__group { display: grid; gap: var(--space-2); }
+.handoff__h3 { font-size: var(--fs-footnote); line-height: var(--lh-footnote); font-weight: var(--fw-semibold); color: var(--text-3); text-transform: uppercase; letter-spacing: 0.08em; }
+.handoff__seg { display: flex; gap: var(--space-2); }
+.handoff__seg-btn {
+  flex: 1 1 0; min-height: var(--tap); padding: 0 var(--space-3); border-radius: var(--radius-m);
+  background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--text-1);
+  font-size: var(--fs-subheadline); font-weight: var(--fw-semibold);
+}
+.handoff__seg-btn[aria-pressed="true"] { background: var(--surface-3); box-shadow: inset 0 0 0 2px var(--accent-text); }
+.handoff__switch {
+  width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  padding: var(--space-2) var(--space-3); text-align: left; border-radius: var(--radius-m);
+  background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--text-1);
+}
+.handoff__switch-text { display: grid; gap: 2px; }
+.handoff__switch-label { font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); font-weight: var(--fw-semibold); }
+.handoff__switch-desc { font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--text-3); }
+.handoff__switch-track { position: relative; flex: none; width: 48px; height: 28px; border-radius: 14px; background: var(--surface-4); box-shadow: inset 0 0 0 1px var(--hairline-strong); transition: background var(--dur-2) var(--ease-out); }
+.handoff__switch-thumb { position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: var(--text-3); transition: transform var(--dur-2) var(--ease-out), background var(--dur-2) var(--ease-out); }
+.handoff__switch[aria-checked="true"] .handoff__switch-track { background: var(--sys-green); box-shadow: none; }
+.handoff__switch[aria-checked="true"] .handoff__switch-thumb { transform: translateX(20px); background: var(--white); }
+.handoff__caption { font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--text-3); }
+.handoff__note {
+  display: flex; align-items: flex-start; gap: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-m);
+  background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--hairline); font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--text-2);
+}
+.handoff__note-dot { flex: none; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: var(--sys-purple); }
+
+/* ---------- desktop: bar, phone frame scaled to fit, the list beside it ---------- */
+@media (min-width: 768px) {
+  .handoff__strip { display: none; }
+  .handoff__bar {
+    display: flex; align-items: center; gap: var(--space-5); min-height: 64px; padding: 0 var(--gutter);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .handoff__backlink { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: var(--fw-semibold); font-size: var(--fs-subheadline); }
+  .handoff__title { display: flex; align-items: baseline; gap: var(--space-3); font-size: var(--fs-headline); line-height: var(--lh-headline); font-weight: var(--fw-semibold); }
+  .handoff__title-sub { font-size: var(--fs-subheadline); font-weight: var(--fw-regular, 400); color: var(--text-3); }
+  .handoff__stage { display: flex; justify-content: center; align-items: flex-start; gap: var(--space-6); padding: var(--space-3) var(--gutter) var(--space-5); }
+  .handoff__aside { display: block; flex: 0 1 360px; min-width: 280px; padding-top: var(--space-2); }
+  .handoff__device { flex: none; width: 413px; height: 872px; }
+  .handoff__phone {
+    --ah-top: 54px;
+    --ah-bottom: 34px;
+    position: absolute; top: 0; left: 0; width: 413px; height: 872px; min-height: 0;
+    transform-origin: 0 0; border: 10px solid #050505; border-radius: 58px;
+    box-shadow: 0 0 0 1px var(--hairline-strong), 0 24px 64px rgba(0, 0, 0, 0.5);
+  }
+  .handoff__screen { border-radius: 48px; }
+  .handoff__status { display: block; position: absolute; z-index: 5; top: 0; left: 0; width: 393px; height: 54px; pointer-events: none; }
+  .handoff__status-ios { width: 393px; height: 54px; }
+  .handoff__status-android { display: none; }
+  .handoff__home { display: block; position: absolute; z-index: 5; left: 50%; bottom: 8px; width: 134px; height: 5px; transform: translateX(-50%); pointer-events: none; }
+  .handoff--android .handoff__phone { border-radius: 44px; }
+  .handoff--android .handoff__screen { border-radius: 34px; }
+  .handoff--android .handoff__status-ios { display: none; }
+  .handoff--android .handoff__status-android {
+    display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 var(--space-5);
+    font-size: var(--fs-footnote); font-weight: var(--fw-semibold); color: var(--white);
+  }
+  .handoff__cam { width: 12px; height: 12px; border-radius: 50%; background: #050505; box-shadow: 0 0 0 2px #1a1a1a; }
+  .handoff__batt { width: 22px; height: 11px; border-radius: 3px; border: 1.5px solid var(--white); position: relative; }
+  .handoff__batt::after { content: ""; position: absolute; inset: 1.5px; right: 5px; border-radius: 1px; background: var(--white); }
+  .handoff--android .handoff__phone { --ah-top: 40px; --ah-bottom: 24px; }
+}
+
+/* ---------- inside the phone: shared ---------- */
+.handoff .ah-scr {
+  position: absolute; inset: 0; display: flex; flex-direction: column; gap: var(--space-4);
+  padding: calc(var(--ah-top) + var(--space-2)) var(--space-3) calc(var(--ah-bottom) + var(--space-3));
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; background: var(--bg);
+}
+.handoff .ah-scr::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .handoff .ah-scr.is-entering { animation: ah-in 260ms var(--ease-out) both; }
+}
+@keyframes ah-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.handoff .ah-title { font-family: var(--font-display); font-size: var(--fs-title-1); line-height: var(--lh-title-1); font-weight: var(--fw-bold); letter-spacing: -0.015em; outline: none; }
+.handoff .ah-title--2 { font-size: var(--fs-title-2); line-height: var(--lh-title-2); }
+.handoff .ah-lead { font-size: var(--fs-callout); line-height: 1.45; color: var(--text-2); }
+.handoff .ah-strong { color: var(--text-1); font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.handoff .ah-h2 { font-size: var(--fs-headline); line-height: var(--lh-headline); font-weight: var(--fw-semibold); }
+.handoff .ah-art { width: 112px; height: 112px; object-fit: contain; }
+.handoff .ah-art-clip { display: flex; }
+.handoff .ah-art-clip .ah-art { clip-path: inset(4% 0 0 0); } /* bag-red.webp carries a faint crop line in its top 6 pixel rows; the bag starts at row 35 */
+.handoff .ah-bottom { margin-top: auto; padding-top: var(--space-3); }
+.handoff .ah-spinner { width: 32px; height: 32px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.16); border-top-color: var(--text-1); animation: ah-spin 0.9s linear infinite; }
+@keyframes ah-spin { to { transform: rotate(360deg); } }
+.handoff .ah-opening { align-items: center; justify-content: center; gap: var(--space-3); }
+.handoff .ah-opening__text { font-size: var(--fs-callout); color: var(--text-2); }
+.handoff .ah-textbtn { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--accent-text); font-weight: var(--fw-semibold); text-decoration: underline; text-underline-offset: 2px; }
+.handoff .ah-textbtn--inline { display: inline; min-height: 0; position: relative; }
+.handoff .ah-textbtn--inline::after, .handoff .ah-link::after { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: var(--tap); transform: translateY(-50%); }
+.handoff .ah-link { position: relative; color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; } /* one line keeps the 44 px ::after */
+
+/* App icon: the Drama mark in white on the red gradient */
+.handoff .ah-appicon { flex: none; display: grid; place-items: center; width: 112px; height: 112px; border-radius: 26px; background: var(--grad-primary); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
+.handoff .ah-appicon__mark {
+  width: 62%; height: 54%; background: var(--white);
+  -webkit-mask: url("../../assets/brand/logo-mark.svg") center / contain no-repeat;
+  mask: url("../../assets/brand/logo-mark.svg") center / contain no-repeat;
+}
+.handoff .ah-appicon--play { width: 72px; height: 72px; border-radius: 18px; }
+
+/* ---------- A: store listing ---------- */
+.handoff .ah-store { gap: var(--space-4); }
+.handoff .ah-store__head { display: flex; gap: var(--space-3); align-items: flex-start; }
+.handoff .ah-store__id { display: grid; gap: 2px; min-width: 0; }
+.handoff .ah-store__name { font-family: var(--font-display); font-size: var(--fs-title-2); line-height: var(--lh-title-2); font-weight: var(--fw-bold); outline: none; }
+.handoff .ah-store__dev { font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); color: var(--text-3); }
+.handoff .ah-store__getrow { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
+.handoff .ah-store__iap { font-size: var(--fs-caption-1); line-height: var(--lh-caption-1); color: var(--text-3); }
+.handoff .ah-get {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-width: 76px; height: 32px; padding: 0 var(--space-4); border-radius: var(--radius-pill);
+  background: #0063D1; color: var(--white); font-size: var(--fs-subheadline); font-weight: var(--fw-bold);
+}
+.handoff .ah-get::before { content: ""; position: absolute; inset: -6px -4px; } /* 44 px hit area */
+.handoff .ah-get .ah-ring { display: none; width: 28px; height: 28px; }
+.handoff .ah-get.is-loading { background: transparent; min-width: 32px; padding: 0; }
+.handoff .ah-get.is-loading .ah-ring { display: block; }
+.handoff .ah-ring__track { fill: none; stroke: rgba(255, 255, 255, 0.2); stroke-width: 3; }
+.handoff .ah-ring__bar { fill: none; stroke: #5AA9FF; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 94.25; stroke-dashoffset: 94.25; transform: rotate(-90deg); transform-origin: 18px 18px; }
+.handoff .ah-get.is-loading .ah-ring__bar { animation: ah-fill 1.4s linear forwards; }
+@keyframes ah-fill { to { stroke-dashoffset: 0; } }
+.handoff .ah-get--android { width: 100%; height: 44px; border-radius: var(--radius-pill); background: #0B7A55; font-size: var(--fs-callout); }
+.handoff .ah-get--android::before { inset: 0; }
+.handoff .ah-get--android.is-loading { width: 100%; padding: 0 var(--space-4); background: var(--surface-3); }
+.handoff .ah-get--android .ah-ring { width: 24px; height: 24px; }
+.handoff .ah-store__cta { display: grid; }
+.handoff .ah-store--android .ah-store__dev { color: #6ED3A8; }
+.handoff .ah-facts { display: grid; grid-template-columns: repeat(4, 1fr); padding: var(--space-3) 0; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
+.handoff .ah-facts li { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 0 var(--space-1); text-align: center; }
+.handoff .ah-facts li + li { border-left: 1px solid var(--hairline); }
+.handoff .ah-facts__k { font-size: var(--fs-caption-2); line-height: var(--lh-caption-2); color: var(--text-4); text-transform: uppercase; letter-spacing: 0.06em; }
+.handoff .ah-facts__v { font-size: var(--fs-title-3); line-height: 28px; font-weight: var(--fw-bold); color: var(--text-2); }
+.handoff .ah-facts__v--small { font-size: var(--fs-footnote); line-height: 28px; }
+.handoff .ah-facts__s { font-size: var(--fs-caption-2); line-height: var(--lh-caption-2); color: var(--text-4); }
+.handoff .ah-shots { display: flex; gap: var(--space-2); margin: 0 calc(-1 * var(--space-3)); padding: 0 var(--space-3); scroll-padding-inline: var(--space-3); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; } /* scroll-padding: snapping keeps the 16 px gutter, so the first card opens in line with the icon */
+.handoff .ah-shots::-webkit-scrollbar { display: none; }
+/* A store screenshot: the caption on a solid band above the poster (never over the poster's own title art), then the poster whole */
+.handoff .ah-shot { display: flex; flex-direction: column; flex: 0 0 148px; margin: 0; border-radius: var(--radius-l); overflow: hidden; scroll-snap-align: start; background: var(--surface-3); }
+.handoff .ah-shot img { display: block; width: 100%; height: auto; aspect-ratio: 405 / 636; object-fit: cover; }
+.handoff .ah-shot figcaption {
+  order: -1; min-height: calc(2 * var(--lh-footnote) + 2 * var(--space-2)); padding: var(--space-2);
+  font-size: var(--fs-footnote); line-height: var(--lh-footnote); font-weight: var(--fw-bold); color: var(--white); text-wrap: balance;
+}
+.handoff .ah-about { display: grid; gap: var(--space-2); }
+.handoff .ah-about p { font-size: var(--fs-subheadline); line-height: 1.45; color: var(--text-2); }
+
+/* ---------- B: sign-in ---------- */
+.handoff .ah-signin { padding-left: 0; padding-right: 0; gap: 0; }
+.handoff .ah-wall {
+  position: absolute; top: 0; left: 0; right: 0; height: 56%;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-1); padding: var(--space-1); overflow: hidden;
+  opacity: 0.5;
+  -webkit-mask-image: linear-gradient(to bottom, #000 25%, transparent 82%);
+  mask-image: linear-gradient(to bottom, #000 25%, transparent 82%);
+}
+.handoff .ah-wall img { width: 100%; aspect-ratio: 405 / 636; object-fit: cover; border-radius: var(--radius-s); }
+.handoff .ah-signin::before { content: ""; position: absolute; z-index: 1; top: 0; left: 0; right: 0; height: calc(var(--ah-top) + var(--space-6)); background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0)); pointer-events: none; }
+.handoff .ah-signin__body { position: relative; margin-top: auto; display: grid; justify-items: center; gap: var(--space-2); padding: 0 var(--space-4); text-align: center; }
+.handoff .ah-wordmark { width: 132px; height: auto; margin-bottom: var(--space-2); }
+.handoff .ah-actions { position: relative; display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-3) 0; }
+.handoff .ah-btn {
+  display: flex; align-items: center; justify-content: center; gap: var(--space-2); width: 100%; height: 52px;
+  border-radius: 14px; font-size: var(--fs-headline); font-weight: var(--fw-semibold);
+}
+.handoff .ah-btn .icon { width: 20px; height: 20px; }
+.handoff .ah-btn--apple { background: var(--white); color: #000; }
+.handoff .ah-btn--apple:hover { background: var(--silver-100); }
+.handoff .ah-btn--quiet { background: var(--surface-4); color: var(--text-1); box-shadow: inset 0 0 0 1px var(--hairline-strong); }
+.handoff .ah-btn--quiet:hover { filter: brightness(1.15); }
+.handoff .ah-restore { justify-self: center; padding: 0 var(--space-3); font-size: var(--fs-callout); font-weight: var(--fw-medium, 500); color: var(--text-2); } /* quiet: secondary text, still underlined */
+/* Consent text: 16 px like every legal line (DESIGN.md: legal text is never small) */
+.handoff .ah-terms { text-align: center; font-size: var(--fs-callout); line-height: var(--lh-callout); color: var(--text-2); }
+
+/* ---------- C: email and code ---------- */
+.handoff .ah-nav { display: flex; margin-left: calc(-1 * var(--space-1)); }
+.handoff .ah-iconbtn { display: grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; background: var(--surface-2); color: var(--text-1); }
+.handoff .ah-form { flex: 1; display: flex; flex-direction: column; gap: var(--space-3); }
+.handoff .ah-field { display: grid; gap: var(--space-2); }
+.handoff .ah-label { font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); font-weight: var(--fw-semibold); color: var(--text-2); }
+.handoff .ah-input {
+  width: 100%; height: 52px; padding: 0 var(--space-3); font-size: 16px; color: var(--text-1);
+  background: var(--surface-2); border: 1px solid var(--hairline-strong); border-radius: var(--radius-m);
+}
+.handoff .ah-input:focus { outline: none; border-color: var(--drama-red-300); box-shadow: 0 0 0 3px rgba(255, 92, 111, 0.28); }
+.handoff .ah-input[aria-invalid="true"] { border-color: var(--drama-red-300); }
+.handoff .ah-hint { font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--text-3); }
+.handoff .ah-error { font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--drama-red-300); }
+.handoff .ah-suggest {
+  justify-self: start; min-height: var(--tap); padding: 0 var(--space-3); border-radius: var(--radius-pill);
+  background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--hairline-strong); color: var(--text-1);
+  font-size: var(--fs-subheadline); text-align: left;
+}
+.handoff .ah-code { position: relative; height: 56px; }
+.handoff .ah-code__boxes { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--space-2); height: 100%; pointer-events: none; }
+.handoff .ah-code__box {
+  display: grid; place-items: center; border-radius: var(--radius-m); background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--hairline-strong); font-size: var(--fs-title-2); font-weight: var(--fw-bold); font-variant-numeric: tabular-nums;
+}
+.handoff .ah-code__box.is-filled { background: var(--surface-3); }
+.handoff .ah-code__box.is-active { box-shadow: inset 0 0 0 2px var(--drama-red-300); }
+.handoff .ah-code__input {
+  position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; padding: 0;
+  border: 0; outline: none; background: transparent; color: transparent; caret-color: transparent;
+  font-size: 16px; letter-spacing: 1em; text-indent: -9999px;
+}
+.handoff .ah-code__input::selection { background: transparent; }
+.handoff .ah-code__input:focus-visible { outline: none; }
+.handoff .ah-resend { display: flex; align-items: center; min-height: var(--tap); font-size: var(--fs-subheadline); color: var(--text-3); }
+
+/* ---------- not found, and D: MAX is active ---------- */
+.handoff .ah-none { padding-top: calc(var(--ah-top) + var(--space-6)); }
+.handoff .ah-active { gap: var(--space-4); }
+.handoff .ah-active__top { display: grid; justify-items: start; gap: var(--space-2); padding-top: var(--space-4); }
+.handoff .ah-plan { display: grid; gap: var(--space-1); padding: var(--space-3); border-radius: var(--radius-l); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--hairline); }
+.handoff .ah-plan__name { font-size: var(--fs-headline); line-height: var(--lh-headline); font-weight: var(--fw-semibold); }
+.handoff .ah-plan__line { font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); color: var(--text-2); font-variant-numeric: tabular-nums; }
+.handoff .ah-plan__src { font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--text-3); }
+.handoff .ah-linked { display: flex; align-items: center; gap: var(--space-2); }
+.handoff .ah-linked .icon { width: 20px; height: 20px; color: var(--sys-green); }
+
+/* ---------- E: the deep-linked player (Figma player, compact) ---------- */
+.handoff .ah-player { padding: 0; gap: 0; background: #000; overflow: hidden; }
+.handoff .ah-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+.handoff .ah-player__scrim {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.5) 0, rgba(0, 0, 0, 0) 120px),
+    linear-gradient(to top, rgba(17, 17, 17, 1) 0, rgba(17, 17, 17, 0.6) 120px, rgba(17, 17, 17, 0) 240px);
+}
+.handoff .ah-player__top { position: absolute; top: calc(var(--ah-top) + var(--space-1)); left: var(--space-3); right: var(--space-3); display: flex; justify-content: space-between; }
+.handoff .ah-player__topright { display: flex; gap: var(--space-2); }
+.handoff .ah-glass, .handoff .ah-sound {
+  background: rgba(107, 107, 115, 0.45); -webkit-backdrop-filter: blur(24px) saturate(1.2); backdrop-filter: blur(24px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.22); color: var(--white);
+}
+.handoff .ah-glass { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; }
+.handoff .ah-glass .icon { width: 18px; height: 18px; }
+.handoff .ah-sound {
+  position: absolute; z-index: 2; top: calc(var(--ah-top) + var(--space-1)); left: 50%; transform: translateX(-50%);
+  display: inline-flex; align-items: center; gap: var(--space-2); height: 38px; padding: 0 var(--space-3); border-radius: var(--radius-pill);
+  font-size: var(--fs-footnote); font-weight: var(--fw-semibold); white-space: nowrap;
+}
+.handoff .ah-sound::before { content: ""; position: absolute; inset: -4px 0; } /* 44 px: 4 + 1 + 34 + 1 + 4 around the 38 px pill's padding box */
+.handoff .ah-sound .icon { width: 16px; height: 16px; }
+.handoff .ah-toast {
+  position: absolute; z-index: 3; left: var(--space-3); right: var(--space-3); top: calc(var(--ah-top) + var(--space-7));
+  display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3);
+  border-radius: var(--radius-l); background: var(--velvet-800); border: 2px solid var(--sys-green); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  transition: opacity 400ms var(--ease-out), visibility 400ms;
+}
+.handoff .ah-toast.is-gone { opacity: 0; visibility: hidden; }
+.handoff .ah-toast__icon { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--sys-green); color: var(--velvet-black); }
+.handoff .ah-toast__icon .icon { width: 14px; height: 14px; }
+.handoff .ah-toast__text { display: grid; gap: 2px; min-width: 0; }
+.handoff .ah-toast__title { font-size: var(--fs-callout); line-height: var(--lh-callout); font-weight: var(--fw-semibold); color: var(--white); }
+.handoff .ah-toast__sub { font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--silver-300); }
+.handoff .ah-rail { position: absolute; z-index: 2; right: var(--space-1); bottom: calc(var(--ah-bottom) + 128px); display: grid; gap: var(--space-1); justify-items: center; }
+.handoff .ah-rail__btn, .handoff .ah-rail__deco { display: grid; place-items: center; width: var(--tap); height: var(--tap); color: var(--white); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
+.handoff .ah-rail__btn .icon, .handoff .ah-rail__deco .icon { width: 28px; height: 28px; }
+.handoff .ah-rail__btn[aria-pressed="true"] { color: var(--sys-red); }
+.handoff .ah-rail__item { display: grid; justify-items: center; }
+.handoff .ah-rail__count { margin-top: -6px; font-size: var(--fs-caption-1); line-height: var(--lh-caption-1); font-weight: var(--fw-semibold); color: var(--white); font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.handoff .ah-player__bottom { position: absolute; z-index: 2; left: var(--space-3); right: var(--space-3); bottom: calc(var(--ah-bottom) + var(--space-3)); }
+.handoff .ah-player__ep { font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); color: var(--silver-100); }
+.handoff .ah-player__title { margin: var(--space-1) 0 var(--space-3); font-family: var(--font-display); font-size: var(--fs-title-3); line-height: var(--lh-title-3); font-weight: var(--fw-bold); color: var(--white); outline: none; }
+.handoff .ah-prog { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-2); align-items: center; }
+.handoff .ah-prog__t { font-size: var(--fs-caption-2); line-height: var(--lh-caption-2); color: var(--silver-100); font-variant-numeric: tabular-nums; }
+.handoff .ah-prog__track { position: relative; height: 5px; border-radius: 3px; background: #3A3A40; }
+.handoff .ah-prog__fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 3px; background: linear-gradient(90deg, var(--drama-red-400), var(--drama-red)); }
+.handoff .ah-prog__thumb { position: absolute; top: 50%; left: 0; width: 15px; height: 15px; border-radius: 50%; background: var(--drama-red); transform: translate(-50%, -50%); }
+
+/* ---------- the steps sheet on phones (rendered in ui.sheet, outside .handoff) ---------- */
+.handoff-sheet .handoff__panel { padding-bottom: var(--space-3); }

@@ -1,0 +1,5 @@
+<!-- Drama script D mark, one color through currentColor (default Drama Red) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 80 812 680" width="81" height="68" role="img" aria-label="Drama" style="color:#C20017">
+<title>Drama</title>
+<path d="M225 362C160 300 160 200 240 150C320 100 440 120 500 200C570 290 640 420 635 510C630 620 520 700 410 695C330 690 280 670 230 640C180 600 140 572 105 575C55 578 30 615 37 645C45 690 110 700 160 670C220 635 250 580 290 510C360 380 420 230 520 150C600 95 720 100 765 180C810 262 728 358 636 424C556 482 480 535 435 578" fill="none" stroke="currentColor" stroke-width="55" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

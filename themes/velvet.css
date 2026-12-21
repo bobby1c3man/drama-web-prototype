@@ -1,0 +1,238 @@
+/* Velvet skin (app-faithful): the Figma as drawn, role properties first, then scoped rules for every screen so a deep-linked visitor sees the app's own buttons, glass, gold MAX, cells, and cards. */
+
+/* ==========================================================================
+   1. Role properties: Velvet Black surfaces, the Figma gradients, and the glass
+   ========================================================================== */
+:root[data-variant="velvet"] {
+  color-scheme: dark;
+
+  /* Surfaces: Velvet Black and its 800 to 500 steps for raised layers */
+  --bg: #111111;
+  --surface-1: #1F1212;
+  --surface-2: #291C1C;
+  --surface-3: #322626;
+  --surface-4: #392D2D;
+
+  /* Text: white, then Silver 100, 300, and 500 (the lowest gray allowed for text) */
+  --text-1: #FFFFFF;
+  --text-2: #CECED0;
+  --text-3: #A3A3AB;
+  --text-4: #8A8A93;
+
+  /* Red: Drama Red for fills; Red 300 for red text and links (6.31:1 on Velvet Black) */
+  --accent: #C20017;
+  --accent-text: #FF5C6F;
+
+  /* Lines: a quiet hairline and the Figma tertiary hairline #656568 (3.2:1, so fields read as fields) */
+  --hairline: rgba(255, 255, 255, 0.12);
+  --hairline-strong: #656568;
+  --scrim: rgba(0, 0, 0, 0.64);
+  --focus-ring: #FFFFFF;
+
+  /* The Figma buttons are horizontal gradients. Primary starts at Red 400 (white text 4.58:1), not the export's #E52D43 (4.39:1). */
+  --grad-primary: linear-gradient(90deg, #E3243B 0%, #C20017 100%);
+  --grad-primary-pressed: linear-gradient(90deg, #C20017 0%, #A10014 100%);
+  --grad-secondary: linear-gradient(90deg, #FCFCFC 0%, #D1D1D3 100%);
+  /* The MAX gold runs top to bottom and reaches its dark end three quarters down */
+  --grad-max: linear-gradient(180deg, #F4DF90 0%, #D29D40 75%);
+
+  /* Glass as measured on the player: Silver at 45% over a strong blur, with a light rim */
+  --glass-bg: rgba(107, 107, 115, 0.45);
+  --glass-blur: 24px;
+  --glow-red: none; /* quiet: no glow behind actions in this look */
+
+  /* Headings: the Mazzard stack; Avenir Next is the nearest installed geometric face where Mazzard is missing */
+  --font-display: "Mazzard", "Mazzard H", "Mazzard M", "Avenir Next", "Avenir", system-ui, -apple-system, "SF Pro Display", "Roboto", sans-serif;
+
+  /* The Figma small button is 38 px tall (a 46 px hit area with the base's 4 px ring) */
+  --btn-h-s: 38px;
+
+  /* Figma component neutrals (graphite), used for controls; containers stay Velvet */
+  --vv-cell: #1C1C21;      /* episode cell fill */
+  --vv-track: #3A3A40;     /* progress track, now-playing cell */
+  --vv-ctl: #3D3D40;       /* tertiary button */
+  --vv-ctl-top: #37373B;   /* tertiary button, top of its faint shade */
+  --vv-ctl-line: #656568;  /* tertiary hairline */
+  --vv-chip: #47474C;      /* opaque chip */
+  --vv-gold-ink: #1D1717;  /* text on the MAX gold */
+  --vv-rim: rgba(255, 255, 255, 0.22); /* the glass rim */
+}
+
+/* ==========================================================================
+   2. Shared components
+   ========================================================================== */
+
+/* Buttons: the Figma radii (about 12 on Large and Medium), the graphite tertiary with its hairline */
+[data-variant="velvet"] .btn--l,
+[data-variant="velvet"] .btn--m { border-radius: 12px; }
+[data-variant="velvet"] .btn--tertiary {
+  background: linear-gradient(180deg, var(--vv-ctl-top) 0%, var(--vv-ctl) 100%);
+  box-shadow: inset 0 0 0 1px var(--vv-ctl-line);
+  color: var(--text-1);
+}
+[data-variant="velvet"] .btn--tertiary:hover { background: linear-gradient(180deg, #414146 0%, #47474B 100%); filter: none; }
+[data-variant="velvet"] .btn--tertiary:disabled,
+[data-variant="velvet"] .btn--tertiary[aria-disabled="true"] { background: transparent; color: var(--text-4); box-shadow: inset 0 0 0 1px var(--surface-2); }
+/* Enabled only: a disabled Secondary keeps base.css's Silver label, as the Figma draws it */
+[data-variant="velvet"] .btn--secondary:not(:disabled):not([aria-disabled="true"]) { color: var(--velvet-black); }
+[data-variant="velvet"] .btn--primary:hover { filter: brightness(1.05); }
+
+/* Inputs: Velvet 700 field, the tertiary hairline, Red 300 focus */
+[data-variant="velvet"] .input { border-color: var(--hairline-strong); }
+
+/* Chips: the opaque Figma chip is graphite #47474C; glass chips get the glass rim */
+[data-variant="velvet"] .chip--solid { background: var(--vv-chip); color: var(--white); }
+[data-variant="velvet"] .chip:not(.chip--solid):not(.chip--accent) { box-shadow: inset 0 0 0 1px var(--vv-rim); }
+
+/* MAX: the Figma badge is a 40 x 20 full pill in gold with #1D1717 text (base.css sets the 40 x 20 box) */
+[data-variant="velvet"] .badge-max {
+  height: 20px; border-radius: 10px;
+  font-size: 11px; font-weight: 800; letter-spacing: 0.03em;
+  color: var(--vv-gold-ink); background: var(--grad-max);
+}
+[data-variant="velvet"] .badge-max--l { min-width: 56px; height: 28px; border-radius: 14px; font-size: var(--fs-footnote); }
+
+/* Glass buttons over video: the measured fill plus the rim */
+[data-variant="velvet"] .glass,
+[data-variant="velvet"] .glass-btn { box-shadow: inset 0 0 0 1px var(--vv-rim); }
+
+/* Sheets: Velvet 800, a quiet top line, the graphite close button */
+[data-variant="velvet"] .sheet { background: var(--surface-1); border-top-color: var(--hairline); }
+[data-variant="velvet"] .sheet__handle { background: var(--vv-ctl-line); }
+@media (min-width: 768px) {
+  [data-variant="velvet"] .sheet { border-color: var(--hairline); }
+}
+
+/* Toast: the Figma in-app notification (343 wide, Velvet 800, radius 16, a 2 px status border, the informative blue mark).
+   343 is a floor, so a longer message still grows to base.css's one-line width instead of wrapping. */
+[data-variant="velvet"] .toast {
+  display: flex; align-items: center; gap: var(--space-2);
+  min-width: min(343px, calc(100vw - 2 * var(--space-4))); min-height: 56px; padding: var(--space-3);
+  border-radius: var(--radius-l); background: var(--surface-1);
+  border: 2px solid var(--sys-blue); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  font-size: var(--fs-callout); line-height: var(--lh-callout); font-weight: var(--fw-semibold); color: var(--text-1);
+}
+[data-variant="velvet"] .toast::before {
+  content: "i"; flex: none; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--sys-blue); color: var(--white);
+  font: 800 11px/1 var(--font-text);
+}
+
+/* ==========================================================================
+   3. Header, footer, cards, Trending tags (screens/chrome.js)
+   ========================================================================== */
+[data-variant="velvet"] .chrome-header__max { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--hairline); }
+/* Phones, over the hero: chrome.css's light header gradient left the red logo at a 2.1 to 3.1:1 median over light posters.
+   A deeper scrim 104 px tall plus a soft dark pool behind the logo hold it at about 3.2:1 on every hero slide, near the 3.3:1 ceiling Drama Red has on pure black (2.97:1 on Velvet Black). */
+@media (max-width: 767.98px) {
+  [data-variant="velvet"] .chrome-header--transparent { background-image: none; }
+  [data-variant="velvet"] .chrome-header--transparent::before {
+    content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: calc(104px + var(--safe-top)); pointer-events: none;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.6) 50%, rgba(0, 0, 0, 0) 100%);
+    transition: opacity var(--dur-2) var(--ease-out);
+  }
+  [data-variant="velvet"] .chrome-header--transparent .chrome-header__logo { position: relative; }
+  [data-variant="velvet"] .chrome-header--transparent .chrome-header__logo::before {
+    content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: 132px; height: 72px; transform: translate(-50%, -50%); pointer-events: none;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.7) 50%, rgba(0, 0, 0, 0));
+    transition: opacity var(--dur-2) var(--ease-out);
+  }
+  /* Once scrolled, chrome.css's solid header takes over */
+  [data-variant="velvet"] .chrome-header--transparent.is-scrolled::before,
+  [data-variant="velvet"] .chrome-header--transparent.is-scrolled .chrome-header__logo::before { opacity: 0; }
+}
+
+/* The Figma Series Card: the glass "60 ep." chip with its rim; a darker glass so the label keeps 4.5:1 on light posters */
+[data-variant="velvet"] .card--fig .card__eps {
+  background: rgba(58, 58, 64, 0.62);
+  box-shadow: inset 0 0 0 1px var(--vv-rim);
+}
+[data-variant="velvet"] .card--fig .card__title { font-family: var(--font-text); }
+
+/* ==========================================================================
+   4. Home, rows layout (screens/home/rows.js)
+   ========================================================================== */
+[data-variant="velvet"] .home-rows .hero__chips .chip { background: var(--glass-bg); box-shadow: inset 0 0 0 1px var(--vv-rim); }
+[data-variant="velvet"] .home-rows .hero__toggle { box-shadow: inset 0 0 0 1px var(--vv-rim); }
+
+/* ==========================================================================
+   5. Series page (screens/series.js)
+   ========================================================================== */
+[data-variant="velvet"] .series__genres .chip { background: var(--vv-chip); box-shadow: none; }
+
+/* ==========================================================================
+   6. Episode cells (screens/episodes.js): the Figma Episode Cell, both lock marks
+   ========================================================================== */
+/* The Figma cell read with the skeleton legend (research/drama-alignment.md A2): an episode not yet watched is the lit cell, a watched one is the dim cell, so free episodes never look disabled */
+[data-variant="velvet"] .ep-grid,
+[data-variant="velvet"] .ep-strip {
+  --ep-default-bg: var(--vv-cell);        /* not yet watched: the #1C1C21 lit cell */
+  --ep-default-fg: #F2F2F2;
+  --ep-default-line: var(--vv-cell);      /* no edge beyond the fill, as drawn */
+  --ep-watched-bg: var(--velvet-black);   /* watched: the dim cell */
+  --ep-watched-fg: var(--text-4);         /* #8A8A93, the lowest gray allowed for text, 5.5:1 */
+  --ep-current-bg: var(--vv-track);       /* #3A3A40 */
+  --ep-gold: linear-gradient(180deg, #F4E092 0%, #D29D41 100%);
+}
+/* The dim cell keeps its #1C1C21 hairline, so a watched tile still reads as a tile on Velvet Black */
+[data-variant="velvet"] .ep-grid .ep-cell[data-watched="true"]:not([data-current="true"]),
+[data-variant="velvet"] .ep-strip .ep-cell[data-watched="true"]:not([data-current="true"]) { box-shadow: inset 0 0 0 1px var(--vv-cell); }
+/* The MAX cell is the lit cell with the gold edge, as drawn: episodes.css keeps the default tile on a locked cell, so the default values above give it */
+[data-variant="velvet"] .ep-grid .ep-cell__max,
+[data-variant="velvet"] .ep-strip .ep-cell__max { color: var(--vv-gold-ink); background: var(--grad-max); }
+/* Padlock mark (panel switch): on near-black tiles a black tab vanishes, so the tab is the graphite chip with the white padlock */
+[data-variant="velvet"] .ep-grid .ep-cell__pad,
+[data-variant="velvet"] .ep-strip .ep-cell__pad { background: var(--vv-chip); }
+
+/* ==========================================================================
+   7. Player (screens/player/*): immersive and split first, then page and column
+   ========================================================================== */
+[data-variant="velvet"] .player .pl-glass,
+[data-variant="velvet"] .player .pl-center { background: var(--glass-bg); box-shadow: inset 0 0 0 1px var(--vv-rim); }
+[data-variant="velvet"] .player .pl-bar__track { background: var(--vv-track); }
+[data-variant="velvet"] .player .pl-upgrade__max { color: var(--vv-gold-ink); background: var(--grad-max); }
+[data-variant="velvet"] .player .pl-banner__open { background: var(--grad-primary); }
+/* The immersive rail sits on the video with no circles, as drawn; on top of player.css's soft rail scrim, a tight dark halo plus a soft one keeps the count and the glyphs readable over any frame, white title art included */
+[data-variant="velvet"] .player--immersive .pl-rail__count { text-shadow: 0 0 2px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.55); }
+[data-variant="velvet"] .player--immersive .pl-rail__icon { filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 6px rgba(0, 0, 0, 0.45)); }
+
+/* Split (desktop default): the panel reads as the app's series sheet */
+[data-variant="velvet"] .player--split .pl-box { box-shadow: 0 0 0 1px var(--hairline); }
+
+/* Column (reachable in other looks; kept consistent here) */
+[data-variant="velvet"] .player--column .pl-nav__btn {
+  background: linear-gradient(180deg, var(--vv-ctl-top) 0%, var(--vv-ctl) 100%);
+  box-shadow: inset 0 0 0 1px var(--vv-ctl-line);
+}
+
+/* ==========================================================================
+   8. Paywall (screens/paywall-sheet.js)
+   ========================================================================== */
+/* The saving badge speaks MAX: gold with dark ink, so red stays for the main action */
+[data-variant="velvet"] .paywall .pw-plan__badge { background: var(--grad-max); color: var(--vv-gold-ink); }
+
+/* ==========================================================================
+   9. Checkout, welcome, email, app handoff, sign-in, legal
+   ========================================================================== */
+/* Checkout: the Figma radio (off: a Silver 300 ring; on: a Silver 300 disc with a dark center) */
+[data-variant="velvet"] .checkout .co-method { background: var(--surface-2); }
+[data-variant="velvet"] .checkout .co-method__radio { box-shadow: inset 0 0 0 2px var(--text-3); background: transparent; }
+[data-variant="velvet"] .checkout .co-method:has(.co-method__input:checked) .co-method__radio {
+  box-shadow: none;
+  background: radial-gradient(circle, var(--surface-3) 0 4px, var(--text-3) 4.5px);
+}
+
+/* App handoff: the screens inside the phone are the app, so they take the app's own controls */
+[data-variant="velvet"] .handoff .ah-btn { border-radius: 12px; }
+[data-variant="velvet"] .handoff .ah-btn--quiet {
+  background: linear-gradient(180deg, var(--vv-ctl-top) 0%, var(--vv-ctl) 100%);
+  box-shadow: inset 0 0 0 1px var(--vv-ctl-line);
+}
+[data-variant="velvet"] .handoff .ah-btn--quiet:hover { filter: brightness(1.12); }
+[data-variant="velvet"] .handoff .ah-iconbtn { background: var(--vv-ctl); box-shadow: inset 0 0 0 1px var(--vv-ctl-line); }
+[data-variant="velvet"] .handoff .ah-glass,
+[data-variant="velvet"] .handoff .ah-sound { background: var(--glass-bg); border-color: var(--vv-rim); }
+[data-variant="velvet"] .handoff .ah-prog__track { background: var(--vv-track); }
+[data-variant="velvet"] .handoff .ah-code__box { background: var(--vv-cell); box-shadow: inset 0 0 0 1px var(--vv-ctl-line); }
+[data-variant="velvet"] .handoff .ah-code__box.is-filled { background: var(--vv-track); }
+[data-variant="velvet"] .handoff .ah-code__box.is-active { box-shadow: inset 0 0 0 2px var(--accent-text); }

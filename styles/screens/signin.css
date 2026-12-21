@@ -1,0 +1,42 @@
+/* Web sign-in page: one narrow column between the shared header and footer (email form, check-your-email state with the demo link, no-MAX state, and the account with its Change and Cancel sheets). */
+.signin { min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); }
+.signin__main { flex: 1; display: flex; justify-content: center; padding-top: var(--space-6); padding-bottom: var(--space-7); }
+.signin__panel { width: 100%; max-width: 400px; display: grid; gap: var(--space-4); align-content: start; }
+.signin__panel h1 { outline: none; }
+.signin__lead { color: var(--text-2); }
+.signin__email { color: var(--text-1); font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.signin__form { display: grid; gap: var(--space-4); margin-top: var(--space-2); }
+.signin__aside { color: var(--text-3); }
+.signin__link { display: inline-flex; align-items: center; min-height: var(--tap); }
+.signin__art { width: 120px; height: 120px; object-fit: contain; }
+.signin__demo {
+  display: grid; gap: var(--space-3); padding: var(--space-4);
+  border-radius: var(--radius-l); background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.signin__demo-label { color: var(--text-3); text-transform: uppercase; letter-spacing: 0.08em; font-weight: var(--fw-semibold); }
+.signin__resend { color: var(--text-3); min-height: var(--tap); display: flex; align-items: center; }
+.signin__textbtn { justify-self: start; padding-inline: 0; color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+.signin__textbtn:hover { color: var(--accent-text); filter: brightness(1.1); }
+.signin__actions { display: grid; gap: var(--space-3); margin-top: var(--space-2); }
+
+/* The account: plan, price, renewal, email, help; then Keep watching and Cancel MAX */
+.account__plan { display: flex; align-items: center; gap: var(--space-3); }
+.account__list { display: grid; gap: var(--space-3); padding: var(--space-4) 0; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
+.account__row { display: grid; grid-template-columns: 120px 1fr; gap: var(--space-3); align-items: baseline; }
+.account__row dt { font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); color: var(--text-3); }
+.account__row dd { margin: 0; font-size: var(--fs-callout); line-height: var(--lh-callout); color: var(--text-1); overflow-wrap: anywhere; text-wrap: pretty; }
+/* The help link keeps the row's line height and gets a 44 px hit area from ::after (the row gap above is 12 px, so it stays off the Change button) */
+.account__row .signin__link { min-height: 0; position: relative; }
+.account__row .signin__link::after { content: ""; position: absolute; inset: -12px -4px; }
+.account__change { min-height: var(--tap); height: auto; vertical-align: baseline; }
+@media (max-width: 380px) {
+  .account__row { grid-template-columns: 1fr; gap: var(--space-1); }
+}
+/* The Change and Cancel sheets (rendered in ui.sheet, outside .signin) */
+.signin-sheet { display: grid; gap: var(--space-4); max-width: 448px; margin-inline: auto; padding-top: var(--space-2); }
+.signin-sheet__lead { color: var(--text-2); }
+@media (min-width: 768px) {
+  .signin__main { align-items: flex-start; padding-top: var(--space-7); padding-bottom: var(--space-8); }
+  .signin__panel { padding: var(--space-6); border-radius: var(--radius-xl); background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--hairline); max-width: 448px; }
+  .signin__demo { background: var(--surface-2); }
+}

@@ -1,0 +1,917 @@
+/* Premiere skin: the spectacular ad-landing look (premiere night): velvet maroon roles, a theatre stage behind every page, an animated red gradient with a light sweep on the main action, a red-graded cinematic hero with searchlights and scroll parallax, large glass illustrations, a red stage frame and a curtain intro on the ad landing's player, a spotlit paywall with a star medal, and every motion inside prefers-reduced-motion: no-preference. */
+
+/* ==========================================================================
+   1. Roles: the role custom properties first, so every screen restyles itself
+   ========================================================================== */
+html[data-variant="premiere"] {
+  /* Velvet maroon surfaces (Drama Maroon family), lightest last; text pairs measured at 5:1 or better */
+  --bg: #0D0608;
+  --surface-1: #190A0D;
+  --surface-2: #241015;
+  --surface-3: #30161C;
+  --surface-4: #3C1C23;
+  --text-1: #FFFFFF;
+  --text-2: #E8DCDE;
+  --text-3: #BBAAAE;
+  --text-4: #A0939A;           /* the lowest gray for text: 5.2:1 on surface-4, 6.8:1 on bg */
+  --accent: #E3243B;
+  --accent-text: #FF5C6F;      /* Red 300: 5.1:1 on surface-4, 6.7:1 on bg */
+  --hairline: rgba(255, 150, 165, 0.14);
+  --hairline-strong: rgba(255, 150, 165, 0.30);
+  --scrim: rgba(6, 2, 4, 0.76);
+  --focus-ring: #FFD98A;       /* gold, so it reads on the red buttons too */
+
+  /* The main action: Drama Red into Maroon; white text keeps 5.5:1 or better on every stop */
+  --grad-primary: linear-gradient(135deg, #CC0F27 0%, #B80018 45%, #8A0012 100%);
+  --grad-primary-pressed: linear-gradient(135deg, #A3001A 0%, #6E000D 100%);
+  --grad-max: linear-gradient(135deg, #FFF1B8 0%, #F6CB5C 45%, #D9962B 100%);
+  --glass-bg: rgba(38, 10, 16, 0.62);   /* dark velvet glass: white text keeps 5:1 even over a white poster */
+  --glass-bg-strong: rgba(38, 10, 16, 0.8);
+  --glow-red: 0 12px 40px rgba(227, 36, 59, 0.5);
+  --shadow-2: 0 12px 32px rgba(0, 0, 0, 0.56);
+  --shadow-sheet: 0 -16px 48px rgba(0, 0, 0, 0.6), 0 -32px 96px -24px rgba(194, 0, 23, 0.5);
+
+  /* Premiere-only helpers */
+  --pm-velvet-hi: #4A0C18;
+  --pm-velvet: #2A0A10;
+  --pm-velvet-lo: #170709;
+  --pm-gold: #FFD98A;
+  --pm-gold-rim: rgba(255, 217, 138, 0.42);
+  --pm-light: 255, 232, 222;            /* warm stage light, as an rgb triple */
+  --pm-red-glow: 194, 0, 23;
+  background: var(--bg);
+}
+
+/* ==========================================================================
+   2. The stage: a fixed theatre backdrop (curtain tones at the sides, a house light from above) behind every page
+   ========================================================================== */
+html[data-variant="premiere"] body { background: transparent; }
+html[data-variant="premiere"]::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(70% 45% at 50% -8%, rgba(var(--pm-red-glow), 0.20), transparent 70%),
+    radial-gradient(38% 90% at -6% 55%, rgba(122, 0, 15, 0.42), transparent 72%),
+    radial-gradient(38% 90% at 106% 55%, rgba(122, 0, 15, 0.42), transparent 72%),
+    radial-gradient(90% 40% at 50% 110%, rgba(74, 12, 24, 0.55), transparent 70%),
+    var(--bg);
+}
+/* Screens that paint their own flat page background let the stage show through */
+[data-variant="premiere"] .signin,
+[data-variant="premiere"] .legal,
+[data-variant="premiere"] .handoff { background: transparent; }
+
+/* ==========================================================================
+   3. Buttons
+   ========================================================================== */
+/* Primary: a deep red gradient that drifts (one wide layer moved by transform) and a light sweep; glow under it */
+[data-variant="premiere"] .btn--primary {
+  isolation: isolate; overflow: hidden;
+  background: var(--grad-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 140, 155, 0.22), 0 10px 32px -8px rgba(227, 36, 59, 0.7);
+  text-shadow: 0 1px 2px rgba(60, 0, 8, 0.45);
+  font-weight: var(--fw-bold);
+}
+[data-variant="premiere"] .btn--primary::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 200%; z-index: -1; pointer-events: none;
+  /* one period is half the layer, so moving it by -50% loops without a seam */
+  background: linear-gradient(90deg, #8A0012 0%, #B80018 12.5%, #CC0F27 25%, #B80018 37.5%, #8A0012 50%, #B80018 62.5%, #CC0F27 75%, #B80018 87.5%, #8A0012 100%);
+}
+[data-variant="premiere"] .btn--primary:active:not(:disabled):not([aria-disabled="true"])::before { opacity: 0.6; }
+[data-variant="premiere"] .btn--primary:disabled,
+[data-variant="premiere"] .btn--primary[aria-disabled="true"] { background: var(--velvet-700); color: var(--text-4); box-shadow: none; text-shadow: none; } /* the base dimmed state; the gradient above would otherwise win. Text #A0939A on #291C1C = 5.6:1 */
+/* Inside the app mock the base grays return, so the dimmed label takes Silver 300 (#A3A3AB on #291C1C = 6.6:1) */
+[data-variant="premiere"] :is(.handoff__screen, .handoff__phone) .btn--primary:is(:disabled, [aria-disabled="true"]) { color: var(--text-3); }
+[data-variant="premiere"] .btn--primary:disabled::before,
+[data-variant="premiere"] .btn--primary[aria-disabled="true"]::before { display: none; }
+
+/* Secondary keeps the white gradient; tertiary becomes velvet glass with a rose rim */
+[data-variant="premiere"] .btn--tertiary {
+  background: rgba(58, 18, 26, 0.72); color: var(--text-1);
+  box-shadow: inset 0 0 0 1px var(--hairline-strong), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+[data-variant="premiere"] .btn--tertiary:hover { background: rgba(78, 24, 34, 0.82); filter: none; }
+[data-variant="premiere"] .btn--tertiary:disabled,
+[data-variant="premiere"] .btn--tertiary[aria-disabled="true"] { background: transparent; color: var(--text-4); box-shadow: inset 0 0 0 1px var(--hairline); -webkit-backdrop-filter: none; backdrop-filter: none; } /* dimmed, so it never reads as a live outline button: #A0939A on the stage = 6.8:1 */
+[data-variant="premiere"] .btn--text:hover { color: var(--accent-text); }
+
+/* ==========================================================================
+   4. Small parts: chips, the MAX badge, inputs, sheets, toast
+   ========================================================================== */
+[data-variant="premiere"] .chip { background: var(--glass-bg); box-shadow: inset 0 0 0 1px rgba(255, 170, 180, 0.18); }
+[data-variant="premiere"] .chip--solid { background: var(--surface-4); -webkit-backdrop-filter: none; backdrop-filter: none; }
+[data-variant="premiere"] .badge-max { color: #1D1717; box-shadow: 0 0 14px rgba(246, 203, 92, 0.35); }
+[data-variant="premiere"] .badge-max--l,
+[data-variant="premiere"] .chrome-header__max .badge-max { position: relative; overflow: hidden; }
+[data-variant="premiere"] .input { background: var(--surface-2); }
+[data-variant="premiere"] .input:focus { border-color: var(--accent-text); box-shadow: 0 0 0 3px rgba(255, 92, 111, 0.3), 0 0 24px rgba(255, 92, 111, 0.18); }
+
+/* Every sheet: velvet, with a gold hairline along its top edge */
+[data-variant="premiere"] .sheet {
+  background: linear-gradient(180deg, var(--pm-velvet) 0%, var(--surface-1) 220px, var(--pm-velvet-lo) 100%);
+  border-top-color: var(--pm-gold-rim);
+}
+[data-variant="premiere"] .sheet__backdrop {
+  background: radial-gradient(80% 55% at 50% 0%, rgba(74, 0, 10, 0.45), transparent 70%), rgba(6, 2, 4, 0.78);
+}
+@media (min-width: 768px) {
+  [data-variant="premiere"] .sheet { border-color: var(--hairline-strong); border-top-color: var(--pm-gold-rim); }
+}
+[data-variant="premiere"] .toast { background: var(--surface-3); border-color: var(--hairline-strong); box-shadow: var(--shadow-2), 0 0 32px rgba(var(--pm-red-glow), 0.25); }
+
+/* ==========================================================================
+   5. Header and footer (screens/chrome.js)
+   ========================================================================== */
+/* Nearly opaque, so headings scrolled under it do not read through behind the logo */
+[data-variant="premiere"] .chrome-header--solid,
+[data-variant="premiere"] .chrome-header:not(.chrome-header--transparent) {
+  background: color-mix(in srgb, var(--bg) 96%, transparent);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border-bottom-color: rgba(255, 92, 111, 0.18);
+}
+/* Over the hero: a deep scrim 120 px tall (wider than the header itself) and a dark pool behind the red logo, so it holds over a light poster */
+[data-variant="premiere"] .chrome-header--transparent { background-image: none; }
+[data-variant="premiere"] .chrome-header--transparent::before {
+  content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: calc(120px + var(--safe-top)); pointer-events: none;
+  background: linear-gradient(to bottom, rgba(13, 6, 8, 0.92) 0%, rgba(13, 6, 8, 0.86) 40%, rgba(13, 6, 8, 0) 100%);
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+[data-variant="premiere"] .chrome-header--transparent .chrome-header__logo { position: relative; }
+[data-variant="premiere"] .chrome-header--transparent .chrome-header__logo::before {
+  content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: 140px; height: 80px; transform: translate(-50%, -50%); pointer-events: none;
+  background: radial-gradient(closest-side, rgba(13, 6, 8, 0.6) 55%, rgba(13, 6, 8, 0));
+}
+[data-variant="premiere"] .chrome-header--transparent.is-scrolled { background-color: color-mix(in srgb, var(--bg) 96%, transparent); border-bottom-color: rgba(255, 92, 111, 0.18); }
+[data-variant="premiere"] .chrome-header--transparent.is-scrolled::before { opacity: 0; }
+/* The logo glows on solid headers only: over a light poster the glow lowers its edge contrast */
+[data-variant="premiere"] .chrome-header:not(.chrome-header--transparent) .chrome-header__logo img { filter: drop-shadow(0 0 12px rgba(227, 36, 59, 0.55)); }
+[data-variant="premiere"] .chrome-header__max { background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--pm-gold-rim), 0 0 18px rgba(246, 203, 92, 0.18); }
+
+/* Footer: a red light line on top and a glass "D" in the corner. Backgrounds only: a positioned footer would paint over
+   the series page's fixed watch button, which lives inside an isolated stacking context.
+   Phones: 128 px, low in the bottom padding, level with the copyright line and right of the store badges.
+   Desktop: 200 px inside the footer's height, and the links and badges keep 200 px clear of it. */
+[data-variant="premiere"] .chrome-footer {
+  border-top: 1px solid transparent;
+  border-image: linear-gradient(90deg, rgba(255, 92, 111, 0), rgba(255, 92, 111, 0.9) 50%, rgba(255, 92, 111, 0)) 1;
+  background:
+    url("../assets/illustrations/logo-d-red.webp") right -40px bottom calc(var(--safe-bottom) + var(--space-2)) / 128px 128px no-repeat,
+    radial-gradient(50% 56px at 50% 0%, rgba(255, 60, 85, 0.28), transparent),
+    linear-gradient(180deg, rgba(74, 12, 24, 0.55) 0%, var(--surface-1) 55%);
+}
+@media (max-width: 1023px) {
+  [data-variant="premiere"] .chrome-footer__copy { padding-right: 80px; } /* the copyright line wraps before the D */
+}
+/* Tablets: the copyright line is a single line there, so the D drops lower and smaller to stay under the support row */
+@media (min-width: 768px) and (max-width: 1023px) {
+  [data-variant="premiere"] .chrome-footer { background-position: right -36px bottom var(--safe-bottom), 0 0, 0 0; background-size: 112px 112px, auto, auto; }
+}
+@media (min-width: 1024px) {
+  [data-variant="premiere"] .chrome-footer {
+    background:
+      url("../assets/illustrations/logo-d-red.webp") right max(-24px, calc((100% - 1200px) / 2 - 220px)) bottom -8px / 200px 200px no-repeat,
+      radial-gradient(40% 64px at 50% 0%, rgba(255, 60, 85, 0.28), transparent),
+      linear-gradient(180deg, rgba(74, 12, 24, 0.55) 0%, var(--surface-1) 55%);
+  }
+  [data-variant="premiere"] .chrome-footer__inner { padding-right: 200px; }
+}
+
+/* Card (Figma Series Card): a lift and a rose ring on hover and focus; the episode chip on dark velvet glass */
+[data-variant="premiere"] .card--fig { transition: transform var(--dur-2) var(--ease-out); }
+[data-variant="premiere"] .card--fig .card__poster { box-shadow: 0 0 0 1px rgba(255, 150, 165, 0.12), 0 10px 24px -10px rgba(0, 0, 0, 0.7); }
+[data-variant="premiere"] .card--fig .card__poster::before {
+  content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 2px rgba(255, 110, 128, 0.95), inset 0 0 28px rgba(255, 60, 85, 0.35);
+  opacity: 0; transition: opacity var(--dur-2) var(--ease-out);
+}
+[data-variant="premiere"] .card--fig:focus-visible .card__poster::before { opacity: 1; }
+[data-variant="premiere"] .card--fig .card__eps { background: rgba(26, 8, 12, 0.7); box-shadow: inset 0 0 0 1px rgba(255, 190, 200, 0.22); }
+@media (hover: hover) {
+  [data-variant="premiere"] .card--fig:hover { transform: translateY(-6px); }
+  [data-variant="premiere"] .card--fig:hover .card__poster::before { opacity: 1; }
+}
+
+/* ==========================================================================
+   6. Home, rows layout: the premiere hero
+   ========================================================================== */
+[data-variant="premiere"] .home-rows .hero__slides {
+  /* the parallax and the searchlights stay inside the hero: nothing paints over the first row or widens the page */
+  overflow: clip;
+}
+[data-variant="premiere"] .home-rows .hero__media {
+  background: var(--pm-velvet-lo);
+  -webkit-mask-image: linear-gradient(to bottom, #000 86%, transparent);
+  mask-image: linear-gradient(to bottom, #000 86%, transparent);
+}
+[data-variant="premiere"] .home-rows .hero__bg { scale: 1.04; transform-origin: 50% 0%; }
+[data-variant="premiere"] .home-rows .hero__media::after {
+  background:
+    radial-gradient(90% 34% at 50% 96%, rgba(var(--pm-red-glow), 0.30), transparent 70%),
+    linear-gradient(to bottom,
+      rgba(13, 6, 8, 0) 24%,
+      color-mix(in srgb, var(--bg) 82%, transparent) 50%,
+      color-mix(in srgb, var(--bg) 96%, transparent) 64%,
+      var(--bg) 100%);
+}
+/* A light sweep across the poster (phones), drawn between the image and the scrim */
+[data-variant="premiere"] .home-rows .hero__media::before {
+  content: ""; position: absolute; top: -10%; bottom: -10%; left: 0; width: 70%; z-index: 1; pointer-events: none;
+  background: linear-gradient(100deg, rgba(var(--pm-light), 0) 20%, rgba(var(--pm-light), 0.18) 50%, rgba(var(--pm-light), 0) 80%);
+  transform: translateX(-120%) skewX(-12deg);
+  opacity: 0;
+}
+[data-variant="premiere"] .home-rows .hero__slide::after,
+[data-variant="premiere"] .home-rows .hero__slide::before { content: none; }
+
+[data-variant="premiere"] .home-rows .hero__text { gap: var(--space-2); }
+[data-variant="premiere"] .home-rows .hero__text .trend-tag { text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7); }
+[data-variant="premiere"] .home-rows .hero__text .trend-tag--exclusive { color: var(--drama-red-300); } /* System Red falls under 4.5:1 over the red glow */
+[data-variant="premiere"] .home-rows .hero__title {
+  font-size: 40px; line-height: 44px; letter-spacing: -0.03em;
+  text-shadow: 0 0 28px rgba(255, 60, 85, 0.55), 0 2px 18px rgba(0, 0, 0, 0.7);
+}
+[data-variant="premiere"] .home-rows .hero__tagline { color: var(--text-2); }
+[data-variant="premiere"] .home-rows .hero__chips { display: none; } /* little text on the ad look: genres live on the series page */
+[data-variant="premiere"] .home-rows .hero__actions { margin-top: var(--space-3); }
+[data-variant="premiere"] .home-rows .hero__watch { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 140, 155, 0.22), 0 14px 44px -8px rgba(227, 36, 59, 0.85); }
+[data-variant="premiere"] .home-rows .hero__pick-dash { background: rgba(255, 210, 216, 0.4); }
+[data-variant="premiere"] .home-rows .hero__pick[aria-selected="true"] .hero__pick-dash::after { background: linear-gradient(90deg, var(--drama-red-300), var(--pm-gold)); }
+[data-variant="premiere"] .home-rows .hero__toggle { background: var(--glass-bg); box-shadow: inset 0 0 0 1px var(--hairline-strong); }
+/* One glass illustration per slide. Only the slide on screen and the next one carry the image, so a phone loads two, not six */
+[data-variant="premiere"] .home-rows .hero__slide { --pm-art: url("../assets/illustrations/film-red.webp"); }
+[data-variant="premiere"] .home-rows .hero__slide:nth-child(6n+2) { --pm-art: url("../assets/illustrations/star-red.webp"); }
+[data-variant="premiere"] .home-rows .hero__slide:nth-child(6n+3) { --pm-art: url("../assets/illustrations/logo-d-red.webp"); }
+[data-variant="premiere"] .home-rows .hero__slide:nth-child(6n+4) { --pm-art: url("../assets/illustrations/folder-heart-red.webp"); }
+[data-variant="premiere"] .home-rows .hero__slide:nth-child(6n+5) { --pm-art: url("../assets/illustrations/door-red.webp"); }
+[data-variant="premiere"] .home-rows .hero__slide:nth-child(6n+6) { --pm-art: url("../assets/illustrations/bell-red.webp"); }
+
+/* Phones: the desktop stage brought to the phone. The poster graded red, two searchlights behind the title,
+   a 48 px title in red glow, and a 160 px glass illustration breaking the poster's right edge */
+@media (max-width: 767px) {
+  [data-variant="premiere"] .home-rows .hero__bg { filter: sepia(0.75) hue-rotate(-42deg) saturate(2.6) brightness(0.7) contrast(1.08); } /* a red stage light on any poster */
+  [data-variant="premiere"] .home-rows .hero__media::after {
+    background:
+      radial-gradient(90% 34% at 50% 96%, rgba(var(--pm-red-glow), 0.30), transparent 70%),
+      linear-gradient(to bottom,
+        rgba(74, 0, 12, 0.10) 0%,
+        rgba(74, 0, 12, 0.18) 24%,
+        color-mix(in srgb, var(--bg) 82%, transparent) 50%,
+        color-mix(in srgb, var(--bg) 96%, transparent) 64%,
+        var(--bg) 100%);
+  }
+  /* Two searchlights from below the stage, behind the words; they swing only when motion is allowed.
+     Both sit after the poster in paint order: the body's ::before and the slide's ::after (positioned by the slide) */
+  [data-variant="premiere"] .home-rows .hero__body::before,
+  [data-variant="premiere"] .home-rows .hero__slide::after {
+    content: ""; position: absolute; z-index: -1; bottom: 0; width: 520px; height: 520px; pointer-events: none;
+    background: conic-gradient(from -13deg at 50% 100%, rgba(var(--pm-light), 0) 0deg, rgba(var(--pm-light), 0.14) 9deg, rgba(var(--pm-light), 0.2) 13deg, rgba(var(--pm-light), 0.14) 17deg, rgba(var(--pm-light), 0) 26deg, rgba(var(--pm-light), 0) 360deg);
+    -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 22%, #000 34%, transparent 92%);
+    mask-image: linear-gradient(to top, transparent 0%, #000 22%, #000 34%, transparent 92%);
+    transform-origin: 50% 100%;
+  }
+  [data-variant="premiere"] .home-rows .hero__body::before { left: calc(18% - 260px); transform: rotate(18deg); }
+  [data-variant="premiere"] .home-rows .hero__slide::after { left: calc(86% - 260px); transform: rotate(-20deg); }
+
+  [data-variant="premiere"] .home-rows .hero__title { font-size: 48px; line-height: 52px; letter-spacing: -0.03em; text-wrap: balance; text-shadow: 0 0 32px rgba(255, 60, 85, 0.6), 0 2px 18px rgba(0, 0, 0, 0.7); }
+  [data-variant="premiere"] .home-rows .hero__text { position: relative; }
+  [data-variant="premiere"] .home-rows .hero__text::before {
+    content: ""; position: absolute; right: -28px; top: -148px; width: 160px; height: 160px; pointer-events: none;
+    background: none center / contain no-repeat;
+    filter: drop-shadow(0 14px 32px rgba(227, 36, 59, 0.65));
+  }
+  [data-variant="premiere"] .home-rows .hero__slide.is-active .hero__text::before,
+  [data-variant="premiere"] .home-rows .hero__slide.is-active + .hero__slide .hero__text::before,
+  [data-variant="premiere"] .home-rows .hero__slides:has(> .hero__slide.is-active:last-child) > .hero__slide:first-child .hero__text::before { background-image: var(--pm-art); }
+}
+
+@media (min-width: 768px) {
+  [data-variant="premiere"] .home-rows { --hero-h: 660px; }
+  /* the blurred backdrop graded toward the brand red, so a light poster does not turn the stage gray-blue */
+  [data-variant="premiere"] .home-rows .hero__bg { filter: blur(44px) sepia(0.55) hue-rotate(-32deg) saturate(1.6) brightness(0.46); }
+  [data-variant="premiere"] .home-rows .hero__media::after {
+    background:
+      radial-gradient(40% 60% at 78% 70%, rgba(var(--pm-red-glow), 0.34), transparent 70%),
+      linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 74%, transparent) 36%, rgba(13, 6, 8, 0) 70%),
+      linear-gradient(to bottom, rgba(13, 6, 8, 0) 62%, var(--bg) 100%);
+  }
+  /* Two searchlights from below the stage, swinging across the backdrop */
+  [data-variant="premiere"] .home-rows .hero__media::before,
+  [data-variant="premiere"] .home-rows .hero__slide::after {
+    content: ""; position: absolute; top: auto; bottom: -6%; width: 900px; height: 130%; pointer-events: none;
+    background: conic-gradient(from -14deg at 50% 100%, rgba(var(--pm-light), 0) 0deg, rgba(var(--pm-light), 0.16) 10deg, rgba(var(--pm-light), 0.22) 14deg, rgba(var(--pm-light), 0.16) 18deg, rgba(var(--pm-light), 0) 28deg, rgba(var(--pm-light), 0) 360deg);
+    -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 92%);
+    mask-image: linear-gradient(to top, #000 10%, transparent 92%);
+    transform-origin: 50% 100%;
+    opacity: 1;
+  }
+  [data-variant="premiere"] .home-rows .hero__media::before { left: calc(54% - 450px); transform: rotate(-16deg); }
+  [data-variant="premiere"] .home-rows .hero__slide::after { z-index: -1; left: calc(88% - 450px); transform: rotate(14deg); }
+
+  [data-variant="premiere"] .home-rows .hero__text { gap: var(--space-3); max-width: 620px; }
+  [data-variant="premiere"] .home-rows .hero__title { font-size: clamp(44px, 4.4vw, 64px); line-height: 1.02; }
+  [data-variant="premiere"] .home-rows .hero__chips { display: flex; }
+  [data-variant="premiere"] .home-rows .hero__chips .chip { background: rgba(58, 18, 26, 0.8); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+  /* The poster as a lit 3D one-sheet: tilted, glowing, with a light sweep */
+  [data-variant="premiere"] .home-rows .hero__body { perspective: 1600px; }
+  [data-variant="premiere"] .home-rows .hero__poster {
+    position: relative; z-index: 1;
+    transform: rotateY(-14deg) rotateX(3deg); transform-origin: 70% 50%;
+    border-radius: 18px;
+    box-shadow: 0 0 0 1px rgba(255, 190, 200, 0.22), 0 0 64px rgba(var(--pm-red-glow), 0.5), -24px 24px 48px rgba(0, 0, 0, 0.6);
+  }
+  [data-variant="premiere"] .home-rows .hero__poster::after {
+    content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 60%; pointer-events: none;
+    background: linear-gradient(100deg, rgba(255, 255, 255, 0) 25%, rgba(255, 255, 255, 0.28) 50%, rgba(255, 255, 255, 0) 75%);
+    transform: translateX(-140%) skewX(-14deg); opacity: 0;
+  }
+  /* A large glass illustration in front of the poster's lower corner, one per slide */
+  [data-variant="premiere"] .home-rows .hero__slide::before {
+    content: ""; position: absolute; z-index: 2; pointer-events: none;
+    right: calc(var(--rows-pad) + clamp(220px, 22vw, 300px) - 96px); bottom: calc(var(--space-6) - 8px);
+    width: 196px; height: 196px;
+    background: none center / contain no-repeat;
+    filter: drop-shadow(0 18px 36px rgba(227, 36, 59, 0.5));
+  }
+  [data-variant="premiere"] .home-rows .hero__slide.is-active::before,
+  [data-variant="premiere"] .home-rows .hero__slide.is-active + .hero__slide::before,
+  [data-variant="premiere"] .home-rows .hero__slides:has(> .hero__slide.is-active:last-child) > .hero__slide:first-child::before { background-image: var(--pm-art); }
+
+  [data-variant="premiere"] .home-rows .hero__pick { box-shadow: 0 0 0 1px var(--hairline-strong); }
+  [data-variant="premiere"] .home-rows .hero__pick[aria-selected="true"] { box-shadow: 0 0 0 2px var(--pm-gold), 0 0 20px rgba(246, 203, 92, 0.45); }
+}
+
+/* Rows: the heads sit on a thin light line; the trend tags keep the Figma colors */
+[data-variant="premiere"] .home-rows .rail__head { position: relative; }
+[data-variant="premiere"] .home-rows .rail__title .trend-tag { font-size: 22px; line-height: 28px; text-shadow: 0 0 18px currentColor; }
+[data-variant="premiere"] .home-rows .rail__title .trend-tag--category { text-shadow: none; }
+[data-variant="premiere"] .home-rows .rail__title .trend-tag .trend-tag__glyph { filter: drop-shadow(0 0 8px currentColor); }
+[data-variant="premiere"] .home-rows .rail__nav { border-radius: 50%; }
+
+/* ==========================================================================
+   7. Series page
+   ========================================================================== */
+[data-variant="premiere"] .series__backdrop {
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+/* graded toward the brand red like the home hero, so a cool poster does not turn the stage gray-blue */
+[data-variant="premiere"] .series__backdrop img { filter: blur(40px) sepia(0.55) hue-rotate(-32deg) saturate(1.6) brightness(0.46); }
+[data-variant="premiere"] .series__backdrop::after {
+  background:
+    radial-gradient(60% 50% at 50% 0%, rgba(var(--pm-light), 0.10), transparent 70%),
+    linear-gradient(to bottom, color-mix(in srgb, var(--bg) 20%, transparent) 0%, color-mix(in srgb, var(--bg) 66%, transparent) 60%, color-mix(in srgb, var(--bg) 92%, transparent) 100%);
+}
+[data-variant="premiere"] .series__main { overflow-x: clip; } /* the spotlight is wider than a phone; clip keeps the sticky poster working */
+/* A spotlight cone from above onto the poster; its apex starts 160 px up, behind the header, so no bright wedge shows under the header line */
+[data-variant="premiere"] .series__main::after {
+  content: ""; position: absolute; z-index: -1; top: -160px; left: 50%; width: 560px; height: 680px; margin-left: -280px; pointer-events: none;
+  background: conic-gradient(from 158deg at 50% 0%, rgba(var(--pm-light), 0) 0deg, rgba(var(--pm-light), 0.16) 14deg, rgba(var(--pm-light), 0.24) 22deg, rgba(var(--pm-light), 0.16) 30deg, rgba(var(--pm-light), 0) 44deg, rgba(var(--pm-light), 0) 360deg);
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 95%);
+  mask-image: linear-gradient(to bottom, #000 30%, transparent 95%);
+}
+[data-variant="premiere"] .series__poster {
+  box-shadow: 0 0 0 1px rgba(255, 190, 200, 0.22), 0 0 56px rgba(var(--pm-red-glow), 0.45), 0 24px 48px rgba(0, 0, 0, 0.6);
+}
+@media (max-width: 767px) { [data-variant="premiere"] .series__poster { position: relative; } } /* desktop keeps the sticky poster, which is positioned already */
+[data-variant="premiere"] .series__poster::after {
+  content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 60%; pointer-events: none;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0) 25%, rgba(255, 255, 255, 0.26) 50%, rgba(255, 255, 255, 0) 75%);
+  transform: translateX(-140%) skewX(-14deg); opacity: 0;
+}
+[data-variant="premiere"] .series__title { text-shadow: 0 0 28px rgba(255, 60, 85, 0.45); letter-spacing: -0.025em; }
+[data-variant="premiere"] .series__genres .chip { background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--hairline-strong); }
+[data-variant="premiere"] .series__eps-title { letter-spacing: -0.01em; }
+[data-variant="premiere"] .series__cta { background: linear-gradient(to top, var(--bg) 0%, var(--bg) 60%, rgba(13, 6, 8, 0) 100%); }
+@media (min-width: 768px) {
+  [data-variant="premiere"] .series__main::after { left: calc(max(var(--gutter), (100% - 1200px) / 2) + 150px); width: 640px; height: 800px; margin-left: -320px; }
+  [data-variant="premiere"] .series__title { font-size: clamp(40px, 4vw, 60px); line-height: 1.04; }
+  [data-variant="premiere"] .series__cta { background: none; }
+}
+@media (min-width: 1024px) {
+  [data-variant="premiere"] .series__main::after { left: calc(max(var(--gutter), (100% - 1200px) / 2) + 180px); }
+}
+
+/* ==========================================================================
+   8. Episode cells (both lock marks)
+   ========================================================================== */
+/* The Figma cell read with the skeleton legend (research/drama-alignment.md A2), as Velvet draws it: an episode not yet watched
+   is the lit tile with a white number (a MAX cell is the same tile with the gold edge), a watched one the dim tile with a gray
+   number, so free episodes never look disabled and watched ones never stand out */
+[data-variant="premiere"] .ep-grid,
+[data-variant="premiere"] .ep-strip {
+  --ep-default-bg: var(--surface-3);   /* #30161C, white number 16.7:1 */
+  --ep-default-fg: var(--text-1);
+  --ep-default-line: var(--surface-3); /* no edge beyond the fill */
+  --ep-watched-bg: var(--surface-1);   /* #190A0D */
+  --ep-watched-fg: var(--text-4);      /* #A0939A, the lowest gray for text, 6.5:1 */
+  --ep-current-bg: #5A0D1C;
+}
+/* The dim tile keeps a rose hairline, so a watched tile still reads as a tile on the velvet sheet and the stage */
+[data-variant="premiere"] .ep-grid .ep-cell[data-watched="true"]:not([data-current="true"]),
+[data-variant="premiere"] .ep-strip .ep-cell[data-watched="true"]:not([data-current="true"]) { box-shadow: inset 0 0 0 1px var(--hairline); }
+[data-variant="premiere"] .ep-cell[data-current="true"] { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 18px rgba(255, 60, 85, 0.55); }
+[data-variant="premiere"] [data-lock-mark="max"] .ep-cell[data-locked="true"] { box-shadow: 0 0 10px rgba(246, 203, 92, 0.12); }
+[data-variant="premiere"] .ep-grid .ep-cell__max,
+[data-variant="premiere"] .ep-strip .ep-cell__max { box-shadow: 0 0 8px rgba(246, 203, 92, 0.45); }
+[data-variant="premiere"] .ep-grid .ep-cell__pad,
+[data-variant="premiere"] .ep-strip .ep-cell__pad { background: rgba(74, 12, 24, 0.92); box-shadow: inset 0 0 0 1px rgba(255, 150, 165, 0.3); }
+[data-variant="premiere"] .ep-grid .ep-season__head:hover { background: var(--surface-2); }
+
+/* ==========================================================================
+   9. Player: shared parts, immersive (phone default), column (desktop default), page, and split
+   ========================================================================== */
+[data-variant="premiere"] .player { --pl-scrim: 13, 6, 8; }
+[data-variant="premiere"] .player .pl-glass,
+[data-variant="premiere"] .player .pl-center { background: var(--glass-bg); box-shadow: inset 0 0 0 1px rgba(255, 180, 190, 0.26); }
+/* Sound off: a 48 px velvet pill with a gold rim and the main action's light sweep (motion section); the ring around it pulses */
+[data-variant="premiere"] .player .pl-sound { height: 48px; }
+[data-variant="premiere"] .player--immersive .pl-sound { top: calc(var(--safe-top, 0px) + 7px); } /* centered on the 44 px glass buttons beside it */
+[data-variant="premiere"] .player .pl-sound__in {
+  position: relative; isolation: isolate; overflow: hidden;
+  height: 48px; gap: var(--space-2); padding: 0 20px 0 16px;
+  border: 1.5px solid transparent;
+  background: linear-gradient(180deg, rgba(92, 14, 30, 0.94) 0%, rgba(38, 8, 15, 0.94) 100%) padding-box, var(--grad-max) border-box;
+  box-shadow: 0 0 24px rgba(255, 60, 85, 0.45), 0 0 14px rgba(246, 203, 92, 0.22);
+  font-size: var(--fs-callout); text-shadow: 0 1px 2px rgba(60, 0, 8, 0.6);
+}
+[data-variant="premiere"] .player .pl-sound__in::before {
+  content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 46%; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 236, 200, 0) 0%, rgba(255, 236, 200, 0.22) 50%, rgba(255, 236, 200, 0) 100%);
+  transform: translateX(-130%) skewX(-18deg);
+}
+/* The ring lives on the button, since the pill clips its own sweep */
+[data-variant="premiere"] .player .pl-sound::after {
+  content: ""; position: absolute; inset: 0; border-radius: var(--radius-pill); pointer-events: none;
+  box-shadow: 0 0 0 2px rgba(255, 217, 138, 0.8); opacity: 0;
+}
+
+/* Immersive: the video stands in a red stage frame (edge vignette, footlights under the title, a house light above Sound off).
+   It stays while the episode plays, above the video and below the controls, the gate, and the end card */
+[data-variant="premiere"] .player--immersive .pl-stage::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(140% 26% at 50% 102%, rgba(194, 0, 23, 0.5), rgba(122, 0, 15, 0.24) 55%, rgba(122, 0, 15, 0) 82%),
+    radial-gradient(80% 16% at 50% -3%, rgba(194, 0, 23, 0.36), rgba(194, 0, 23, 0) 80%),
+    linear-gradient(90deg, rgba(122, 0, 15, 0.36) 0%, rgba(122, 0, 15, 0) 13%, rgba(122, 0, 15, 0) 87%, rgba(122, 0, 15, 0.36) 100%);
+  box-shadow: inset 0 0 96px rgba(194, 0, 23, 0.4), inset 0 0 0 1px rgba(255, 92, 111, 0.22);
+}
+[data-variant="premiere"] .player .pl-upgrade__in {
+  background: linear-gradient(180deg, #5A0D1C 0%, #2A0710 100%);
+  box-shadow: inset 0 0 0 1px var(--pm-gold-rim), 0 0 20px rgba(246, 203, 92, 0.25);
+  font-weight: var(--fw-semibold);
+}
+[data-variant="premiere"] .player .pl-upgrade__max { position: relative; overflow: hidden; background: var(--grad-max); }
+[data-variant="premiere"] .player .pl-bar__played { background: linear-gradient(90deg, #8A0012 0%, #C20017 55%, #FF3B55 100%); }
+[data-variant="premiere"] .player .pl-bar__thumb { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.25), 0 0 14px 3px rgba(255, 60, 85, 0.75); }
+[data-variant="premiere"] .player .pl-rail__like[aria-pressed="true"] .pl-rail__icon { filter: drop-shadow(0 0 10px rgba(255, 0, 59, 0.7)); }
+[data-variant="premiere"] .player .pl-more-link { color: var(--accent-text); }
+
+/* The lock gate: a spotlight from above onto a large floating star, velvet shade, the animated main action */
+[data-variant="premiere"] .player .pl-gate__shade {
+  background:
+    radial-gradient(70% 45% at 50% 32%, rgba(var(--pm-red-glow), 0.30), transparent 70%),
+    linear-gradient(rgba(var(--pl-scrim), 0.5), rgba(42, 6, 14, 0.74) 55%, rgba(var(--pl-scrim), 0.9));
+}
+[data-variant="premiere"] .player .pl-gate::after {
+  content: ""; position: absolute; z-index: 0; top: 0; left: 50%; width: 520px; height: 62%; margin-left: -260px; pointer-events: none;
+  background: conic-gradient(from 160deg at 50% 0%, rgba(var(--pm-light), 0) 0deg, rgba(var(--pm-light), 0.14) 12deg, rgba(var(--pm-light), 0.22) 20deg, rgba(var(--pm-light), 0.14) 28deg, rgba(var(--pm-light), 0) 40deg, rgba(var(--pm-light), 0) 360deg);
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent);
+  mask-image: linear-gradient(to bottom, #000 35%, transparent);
+}
+[data-variant="premiere"] .player .pl-gate__body { z-index: 1; }
+[data-variant="premiere"] .player .pl-gate__art { width: 152px; height: 152px; filter: drop-shadow(0 14px 36px rgba(227, 36, 59, 0.6)); }
+[data-variant="premiere"] .player .pl-gate__title { text-wrap: balance; font-size: 26px; line-height: 32px; letter-spacing: -0.02em; text-shadow: 0 0 24px rgba(255, 60, 85, 0.6); }
+[data-variant="premiere"] .player .pl-gate__sub { color: var(--text-2); text-wrap: balance; }
+[data-variant="premiere"] .player .pl-gate__unlock { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 140, 155, 0.22), 0 14px 44px -8px rgba(227, 36, 59, 0.9); }
+[data-variant="premiere"] .player--immersive .pl-gate__art { width: 136px; height: 136px; }
+[data-variant="premiere"] .player--page .pl-gate__art { width: 104px; height: 104px; }
+[data-variant="premiere"] .player--page .pl-gate__title { font-size: 22px; line-height: 28px; }
+[data-variant="premiere"] .player .pl-end { background: rgba(var(--pl-scrim), 0.8); }
+
+/* After purchase: the app banner and the desktop QR card in velvet with a gold rim */
+[data-variant="premiere"] .player .pl-banner { background: rgba(26, 8, 12, 0.9); box-shadow: inset 0 0 0 1px var(--pm-gold-rim), 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 28px rgba(var(--pm-red-glow), 0.3); }
+[data-variant="premiere"] .player .pl-banner__open { background: var(--grad-primary); box-shadow: 0 0 14px rgba(227, 36, 59, 0.5); }
+[data-variant="premiere"] .player .pl-qr,
+[data-variant="premiere"] .player .pl-qr-pill { background: linear-gradient(180deg, var(--pm-velvet-hi), var(--surface-1)); box-shadow: inset 0 0 0 1px var(--pm-gold-rim), var(--shadow-2), 0 0 32px rgba(var(--pm-red-glow), 0.35); }
+
+/* Immersive (phone default) */
+[data-variant="premiere"] .player--immersive .pl-bottom__title { font-size: 22px; line-height: 28px; letter-spacing: -0.015em; text-shadow: 0 0 20px rgba(255, 60, 85, 0.45), 0 1px 3px rgba(0, 0, 0, 0.6); }
+
+/* Column (desktop default): the video on a lit stage with a pool of light under it */
+[data-variant="premiere"] .player--column { background: transparent; }
+/* the blurred frame graded toward the brand red like the home hero, so a cool poster does not turn the stage gray-blue */
+[data-variant="premiere"] .player--column .pl-backdrop { opacity: 0.34; filter: blur(56px) sepia(0.55) hue-rotate(-32deg) saturate(1.6) brightness(0.46); }
+[data-variant="premiere"] .player--column .pl-col::before {
+  content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: 180%; height: 120%; transform: translate(-50%, -50%); pointer-events: none;
+  background: radial-gradient(closest-side, rgba(var(--pm-red-glow), 0.42), rgba(var(--pm-red-glow), 0.12) 55%, transparent);
+}
+[data-variant="premiere"] .player--column .pl-col::after {
+  content: ""; position: absolute; z-index: -1; left: 50%; bottom: -48px; width: 160%; height: 96px; transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 120, 135, 0.38), transparent);
+}
+[data-variant="premiere"] .player--column .pl-box { box-shadow: 0 0 0 1px rgba(255, 150, 165, 0.3), 0 0 80px rgba(var(--pm-red-glow), 0.45), 0 32px 64px rgba(0, 0, 0, 0.6); }
+[data-variant="premiere"] .player--column .pl-rail__icon { background: rgba(58, 18, 26, 0.78); box-shadow: inset 0 0 0 1px var(--hairline-strong); }
+[data-variant="premiere"] .player--column .pl-nav__btn { background: rgba(58, 18, 26, 0.78); box-shadow: inset 0 0 0 1px var(--hairline-strong), 0 0 24px rgba(var(--pm-red-glow), 0.3); }
+[data-variant="premiere"] .player--column .pl-nav__btn:not(:disabled):hover { background: rgba(90, 13, 28, 0.9); }
+[data-variant="premiere"] .player--column .pl-info__title { font-size: var(--fs-title-1); line-height: 34px; letter-spacing: -0.02em; text-shadow: 0 0 24px rgba(255, 60, 85, 0.45); }
+[data-variant="premiere"] .player--column.is-narrow .pl-info__title { font-size: var(--fs-title-3); line-height: var(--lh-title-3); }
+
+/* Page and split (panel override, and the other looks' layouts): the frame glows, the rest follows the roles */
+[data-variant="premiere"] .player--page { background: transparent; }
+[data-variant="premiere"] .player--page .pl-frame { background: #000; box-shadow: 0 16px 48px -16px rgba(var(--pm-red-glow), 0.6); }
+[data-variant="premiere"] .player--page .pl-page__title { font-size: 22px; line-height: 28px; text-shadow: 0 0 20px rgba(255, 60, 85, 0.4); }
+[data-variant="premiere"] .player--split { background: transparent; }
+[data-variant="premiere"] .player--split .pl-box { box-shadow: 0 0 0 1px rgba(255, 150, 165, 0.3), 0 0 64px rgba(var(--pm-red-glow), 0.4); }
+
+/* The player's sheets */
+[data-variant="premiere"] .pl-sheet .pl-sheet__note { background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--hairline); }
+[data-variant="premiere"] .pl-sheet .pl-speed__btn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent-text), 0 0 16px rgba(255, 60, 85, 0.3); }
+
+/* ==========================================================================
+   10. Paywall: premiere night (velvet valance, a gold-rimmed sheet, a star medal under a spotlight)
+   ========================================================================== */
+[data-variant="premiere"] .sheet-root:has(.sheet--paywall) .sheet__backdrop { background: radial-gradient(70% 50% at 28% 0%, rgba(122, 0, 15, 0.5), transparent 70%), rgba(5, 1, 3, 0.84); }
+[data-variant="premiere"] .sheet.sheet--paywall {
+  max-height: 86dvh;
+  background:
+    radial-gradient(70% 220px at 18% 0%, rgba(255, 92, 111, 0.22), transparent 75%),
+    linear-gradient(180deg, rgba(26, 8, 12, 0) 0px, rgba(26, 8, 12, 0.55) 90px, #1A080C 170px, #13060A 100%),
+    repeating-linear-gradient(90deg, #2E0810 0px, #4C0C19 10px, #2E0810 20px, #1E050B 30px, #2E0810 40px),
+    #1A080C;
+  border-top: 1px solid var(--pm-gold-rim);
+  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.6), 0 -40px 120px -30px rgba(var(--pm-red-glow), 0.65);
+}
+/* The star medal breaks out of the sheet's top edge */
+[data-variant="premiere"] .sheet--paywall::before {
+  content: ""; position: absolute; z-index: 2; left: var(--space-2); top: -60px; width: 104px; height: 104px; pointer-events: none;
+  background: url("../assets/illustrations/star-red.webp") center / contain no-repeat;
+  filter: drop-shadow(0 10px 26px rgba(227, 36, 59, 0.7)) drop-shadow(0 0 2px rgba(255, 217, 138, 0.5));
+}
+/* The spotlight beam falling on the medal from above the sheet */
+[data-variant="premiere"] .sheet--paywall::after {
+  content: ""; position: absolute; z-index: 1; left: calc(var(--space-2) + 52px - 150px); bottom: calc(100% - 4px); width: 300px; height: 420px; pointer-events: none;
+  background: conic-gradient(from 164deg at 50% 0%, rgba(var(--pm-light), 0) 0deg, rgba(var(--pm-light), 0.2) 10deg, rgba(var(--pm-light), 0.32) 16deg, rgba(var(--pm-light), 0.2) 22deg, rgba(var(--pm-light), 0) 32deg, rgba(var(--pm-light), 0) 360deg);
+  /* fades out before the sheet's edge and toward the top, so it reads as a beam, not a box */
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 26%, #000 40%, transparent 92%);
+  mask-image: linear-gradient(to top, transparent 0%, #000 26%, #000 40%, transparent 92%);
+}
+/* Once the sheet scrolls, the medal leaves so it never sits over the plans (the motion section swaps its animation for the same exit) */
+[data-variant="premiere"] .sheet--paywall::before { transition: opacity 200ms var(--ease-out); }
+[data-variant="premiere"] .sheet--paywall.is-scrolled::before { opacity: 0; }
+[data-variant="premiere"] .sheet--paywall .sheet__body { padding-top: var(--space-6); }
+/* Keyboard focus is white here, so the gold rim keeps meaning the featured plan */
+[data-variant="premiere"] .paywall { --focus-ring: #FFFFFF; }
+[data-variant="premiere"] .paywall :focus-visible { outline-offset: 3px; }
+[data-variant="premiere"] .sheet--paywall .sheet__handle { background: rgba(255, 217, 138, 0.5); }
+[data-variant="premiere"] .paywall .pw-head { grid-template-columns: minmax(0, 1fr); padding-right: 0; } /* the close control sits above the title, beside the short context line */
+[data-variant="premiere"] .paywall .pw-head__art { display: none; } /* the medal above the sheet replaces it */
+[data-variant="premiere"] .paywall .pw-head__context { color: var(--pm-gold); letter-spacing: 0.02em; }
+[data-variant="premiere"] .paywall .pw-head__title { text-wrap: balance; font-size: 26px; line-height: 32px; letter-spacing: -0.02em; text-shadow: 0 0 24px rgba(255, 60, 85, 0.45); }
+[data-variant="premiere"] .paywall .pw-head__sub { color: var(--text-2); }
+
+[data-variant="premiere"] .paywall .pw-plan {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0) 60%), var(--surface-2);
+  border-color: var(--hairline-strong);
+}
+[data-variant="premiere"] .paywall .pw-plan:not([aria-disabled="true"]):hover { border-color: rgba(255, 150, 165, 0.6); filter: none; }
+/* The weekly card is the headliner: gold rim, gold glow, gold price, and its own light sweep */
+[data-variant="premiere"] .paywall .pw-plan--anchor {
+  overflow: hidden; isolation: isolate;
+  border: 2px solid transparent;
+  background: linear-gradient(160deg, var(--pm-velvet-hi) 0%, var(--pm-velvet) 55%, #1C070C 100%) padding-box, var(--grad-max) border-box;
+  box-shadow: 0 14px 44px -10px rgba(242, 190, 75, 0.45), 0 0 0 4px rgba(255, 217, 138, 0.06);
+}
+[data-variant="premiere"] .paywall .pw-plan--anchor:not([aria-disabled="true"]):hover { border-color: transparent; }
+[data-variant="premiere"] .paywall .pw-plan--anchor::after {
+  content: ""; position: absolute; z-index: -1; top: -20%; bottom: -20%; left: 0; width: 50%; pointer-events: none;
+  background: linear-gradient(100deg, rgba(255, 226, 160, 0) 25%, rgba(255, 226, 160, 0.16) 50%, rgba(255, 226, 160, 0) 75%);
+  transform: translateX(-140%) skewX(-14deg); opacity: 0;
+}
+[data-variant="premiere"] .paywall .pw-plan--anchor .pw-plan__amount { color: var(--pm-gold); font-size: 34px; line-height: 40px; text-shadow: 0 0 24px rgba(246, 203, 92, 0.35); }
+[data-variant="premiere"] .paywall .pw-plan__badge { background: var(--drama-red); box-shadow: 0 0 18px rgba(227, 36, 59, 0.7), inset 0 0 0 1px rgba(255, 150, 165, 0.4); }
+[data-variant="premiere"] .paywall .pw-plan__go { color: var(--text-2); }
+[data-variant="premiere"] .paywall .pw-plan[aria-disabled="true"] { background: rgba(13, 6, 8, 0.4); border-color: var(--hairline-strong); }
+[data-variant="premiere"] .paywall .pw-coins { background: linear-gradient(90deg, rgba(74, 12, 24, 0.55), var(--surface-2) 60%); border-color: var(--hairline-strong); }
+[data-variant="premiere"] .paywall .pw-coins__art { width: 64px; height: 64px; margin: -8px 0; filter: drop-shadow(0 8px 18px rgba(227, 36, 59, 0.5)); }
+[data-variant="premiere"] .paywall .pw-coins { grid-template-columns: 64px minmax(0, 1fr); }
+[data-variant="premiere"] .paywall .pw-terms { color: var(--text-2); }
+@media (min-width: 768px) {
+  [data-variant="premiere"] .sheet.sheet--paywall {
+    max-height: min(820px, calc(100dvh - 2 * var(--space-6) - 40px));
+    background:
+      radial-gradient(60% 260px at 10% 0%, rgba(255, 92, 111, 0.22), transparent 75%),
+      linear-gradient(180deg, rgba(26, 8, 12, 0) 0px, rgba(26, 8, 12, 0.55) 110px, #1A080C 200px, #13060A 100%),
+      repeating-linear-gradient(90deg, #2E0810 0px, #4C0C19 12px, #2E0810 24px, #1E050B 36px, #2E0810 48px),
+      #1A080C;
+    border: 1px solid var(--hairline-strong); border-top-color: var(--pm-gold-rim);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7), 0 0 120px -20px rgba(var(--pm-red-glow), 0.6);
+  }
+  [data-variant="premiere"] .sheet--paywall::before { left: var(--space-4); top: -72px; width: 136px; height: 136px; }
+  [data-variant="premiere"] .sheet--paywall::after { left: calc(var(--space-4) + 68px - 180px); width: 360px; height: 520px; bottom: calc(100% - 4px); }
+  [data-variant="premiere"] .sheet--paywall .sheet__body { padding-top: var(--space-7); }
+  [data-variant="premiere"] .paywall .pw-head__title { font-size: 32px; line-height: 40px; }
+}
+
+/* ==========================================================================
+   11. Checkout
+   ========================================================================== */
+[data-variant="premiere"] .checkout__title { font-size: 26px; line-height: 32px; letter-spacing: -0.02em; text-shadow: 0 0 24px rgba(255, 60, 85, 0.4); }
+[data-variant="premiere"] .checkout .co-summary {
+  border: 1px solid transparent;
+  background: linear-gradient(160deg, var(--pm-velvet-hi), var(--pm-velvet) 60%, var(--surface-1)) padding-box, linear-gradient(135deg, rgba(255, 217, 138, 0.7), rgba(255, 150, 165, 0.25) 50%, rgba(255, 217, 138, 0.5)) border-box;
+  box-shadow: 0 16px 40px -16px rgba(var(--pm-red-glow), 0.6);
+}
+[data-variant="premiere"] .checkout .co-summary__poster { box-shadow: 0 0 0 1px rgba(255, 190, 200, 0.25), 0 8px 20px rgba(var(--pm-red-glow), 0.45); }
+[data-variant="premiere"] .checkout .co-summary__amount { color: var(--pm-gold); }
+[data-variant="premiere"] .checkout .co-summary__amount.is-unset { color: var(--text-2); }
+[data-variant="premiere"] .checkout .co-method { background: var(--surface-2); }
+[data-variant="premiere"] .checkout .co-method:hover { background: var(--surface-3); }
+[data-variant="premiere"] .checkout .co-method:has(.co-method__input:checked) { background: var(--surface-3); box-shadow: inset 0 0 0 2px var(--accent-text), 0 0 22px rgba(255, 60, 85, 0.28); }
+[data-variant="premiere"] .checkout .co-method:has(.co-method__input:checked) .co-method__radio { background: var(--accent-text); box-shadow: inset 0 0 0 2px var(--accent-text), inset 0 0 0 6px var(--surface-3); }
+[data-variant="premiere"] .checkout .co-paybar { background: linear-gradient(to bottom, rgba(13, 6, 8, 0), var(--bg) var(--space-3)); }
+@media (min-width: 768px) {
+  /* the bar's side padding fades into the stage instead of ending in a hard dark band */
+  [data-variant="premiere"] .checkout .co-paybar {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent);
+  }
+}
+[data-variant="premiere"] .checkout .co-pay { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(255, 140, 155, 0.22), 0 12px 40px -10px rgba(227, 36, 59, 0.85); }
+
+/* ==========================================================================
+   12. Welcome (sheet and page): "MAX is active" under turning light rays
+   ========================================================================== */
+[data-variant="premiere"] .sheet.sheet--welcome { background: linear-gradient(180deg, var(--pm-velvet-hi) 0%, var(--pm-velvet) 200px, var(--pm-velvet-lo) 100%); }
+[data-variant="premiere"] .welcome .wl-main { position: relative; isolation: isolate; }
+[data-variant="premiere"] .welcome .wl-art { width: 96px; height: 96px; filter: drop-shadow(0 10px 26px rgba(227, 36, 59, 0.65)); }
+[data-variant="premiere"] .welcome .wl-main::before {
+  content: ""; position: absolute; z-index: -1; left: -72px; top: -72px; width: 240px; height: 240px; border-radius: 50%; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 217, 138, 0.16) 0deg 7deg, rgba(255, 217, 138, 0) 7deg 22deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000 10%, transparent 70%);
+  mask-image: radial-gradient(closest-side, #000 10%, transparent 70%);
+}
+[data-variant="premiere"] .welcome .wl-title { font-size: 28px; line-height: 34px; letter-spacing: -0.02em; text-shadow: 0 0 24px rgba(246, 203, 92, 0.35); }
+[data-variant="premiere"] .welcome .wl-access { border-top-color: var(--hairline-strong); }
+[data-variant="premiere"] .welcome .wl-qr { background: linear-gradient(180deg, var(--pm-velvet-hi), var(--surface-1)); border-color: var(--pm-gold-rim); box-shadow: 0 0 40px rgba(var(--pm-red-glow), 0.3); }
+[data-variant="premiere"] .welcome .wl-qr__title,
+[data-variant="premiere"] .welcome .wl-qr__sub { text-wrap: balance; }
+@media (min-width: 768px) {
+  [data-variant="premiere"] .welcome .wl-art { width: 120px; height: 120px; }
+  [data-variant="premiere"] .welcome .wl-main::before { left: -80px; top: -80px; width: 280px; height: 280px; }
+  [data-variant="premiere"] .welcome-page .welcome--page { background: linear-gradient(170deg, var(--pm-velvet-hi), var(--surface-1) 45%); border-color: var(--pm-gold-rim); box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6), 0 0 120px -30px rgba(var(--pm-red-glow), 0.6); }
+}
+
+/* ==========================================================================
+   13. The access email: branded, static (mail apps do not run motion)
+   ========================================================================== */
+[data-variant="premiere"] .em-body {
+  background: radial-gradient(90% 200px at 20% 0%, rgba(var(--pm-red-glow), 0.30), transparent 75%), linear-gradient(180deg, var(--pm-velvet) 0%, var(--bg) 320px);
+}
+[data-variant="premiere"] .em-logo { filter: drop-shadow(0 0 12px rgba(227, 36, 59, 0.5)); }
+[data-variant="premiere"] .em-status { box-shadow: inset 0 0 0 1px var(--pm-gold-rim); background: rgba(74, 12, 24, 0.6); }
+[data-variant="premiere"] .em-headline { font-size: 26px; line-height: 32px; letter-spacing: -0.02em; text-wrap: balance; } /* balanced here too: the skin loads first, so the first layout is already balanced */
+[data-variant="premiere"] .em-resume { background: linear-gradient(160deg, var(--pm-velvet-hi), var(--surface-2)); box-shadow: inset 0 0 0 1px var(--pm-gold-rim); }
+[data-variant="premiere"] .em-resume__poster { box-shadow: 0 6px 18px rgba(var(--pm-red-glow), 0.45); }
+[data-variant="premiere"] .em-steps__n { background: var(--grad-primary); color: var(--white); }
+[data-variant="premiere"] .em-body .btn--primary { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 10px 28px -8px rgba(227, 36, 59, 0.7); }
+[data-variant="premiere"] .mail__row.is-selected { box-shadow: inset 3px 0 0 var(--accent-text); }
+
+/* ==========================================================================
+   14. App handoff: the page around the phone takes the look; inside the phone the app keeps the Figma (base) tokens, because one app follows every web look
+   ========================================================================== */
+[data-variant="premiere"] .handoff__screen,
+[data-variant="premiere"] .handoff__phone {
+  --bg: #111111;
+  --surface-1: #1F1212;
+  --surface-2: #291C1C;
+  --surface-3: #322626;
+  --surface-4: #392D2D;
+  --text-2: #CECED0;
+  --text-3: #A3A3AB;
+  --text-4: #8A8A93;
+  --hairline: rgba(255, 255, 255, 0.12);
+  --hairline-strong: rgba(255, 255, 255, 0.24);
+  --grad-primary: linear-gradient(135deg, #E3243B 0%, #C20017 100%);
+  --focus-ring: #FFFFFF;
+}
+[data-variant="premiere"] .handoff .btn--primary { box-shadow: none; text-shadow: none; font-weight: var(--fw-semibold); }
+[data-variant="premiere"] .handoff .btn--primary::before { display: none; }
+[data-variant="premiere"] .handoff__strip { background: rgba(25, 10, 13, 0.92); }
+[data-variant="premiere"] .handoff__step[aria-current="step"] { background: var(--surface-3); box-shadow: inset 0 0 0 2px var(--accent-text), 0 0 22px rgba(255, 60, 85, 0.25); }
+[data-variant="premiere"] .handoff__step[aria-current="step"] .handoff__step-letter { background: var(--grad-primary); color: var(--white); }
+[data-variant="premiere"] .handoff__seg-btn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent-text); }
+@media (min-width: 768px) {
+  [data-variant="premiere"] .handoff__bar { background: color-mix(in srgb, var(--bg) 80%, transparent); border-bottom-color: rgba(255, 92, 111, 0.18); }
+  [data-variant="premiere"] .handoff__device { isolation: isolate; }
+  /* The phone stands in a spotlight */
+  [data-variant="premiere"] .handoff__device::before {
+    content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: 760px; height: 1000px; transform: translate(-50%, -52%); pointer-events: none;
+    background: radial-gradient(closest-side, rgba(var(--pm-red-glow), 0.42), rgba(var(--pm-red-glow), 0.1) 60%, transparent);
+  }
+  [data-variant="premiere"] .handoff__phone { box-shadow: 0 0 0 1px rgba(255, 150, 165, 0.3), 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 90px rgba(var(--pm-red-glow), 0.35); }
+}
+
+/* ==========================================================================
+   15. Sign-in and legal
+   ========================================================================== */
+[data-variant="premiere"] .signin__art { width: 152px; height: 152px; filter: drop-shadow(0 12px 30px rgba(227, 36, 59, 0.6)); }
+[data-variant="premiere"] .signin__panel h1 { text-shadow: 0 0 24px rgba(255, 60, 85, 0.4); }
+[data-variant="premiere"] .signin__demo { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--pm-gold-rim); }
+@media (min-width: 768px) {
+  [data-variant="premiere"] .signin__panel {
+    background: linear-gradient(170deg, var(--pm-velvet-hi) 0%, var(--surface-1) 40%);
+    box-shadow: inset 0 0 0 1px var(--hairline-strong), 0 24px 80px rgba(0, 0, 0, 0.55), 0 0 120px -30px rgba(var(--pm-red-glow), 0.55);
+  }
+}
+[data-variant="premiere"] .legal__title { text-shadow: 0 0 24px rgba(255, 60, 85, 0.35); }
+[data-variant="premiere"] .legal__tab { background: var(--surface-2); }
+[data-variant="premiere"] .legal__tab.is-current { box-shadow: inset 0 0 0 2px var(--accent-text), 0 0 18px rgba(255, 60, 85, 0.25); }
+
+/* ==========================================================================
+   16. Motion: every animation lives here, transform and opacity only
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  /* The main action: the gradient drifts and a light sweeps across every few seconds */
+  [data-variant="premiere"] .btn--primary::before { animation: pm-drift 7s linear infinite; }
+  [data-variant="premiere"] .btn--primary::after {
+    content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 42%; z-index: -1; pointer-events: none;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.14) 50%, rgba(255, 255, 255, 0) 100%);
+    transform: translateX(-130%) skewX(-18deg);
+    animation: pm-sweep-btn 4.8s var(--ease-in-out) 1.2s infinite;
+  }
+  [data-variant="premiere"] .btn--primary:disabled::after,
+  [data-variant="premiere"] .btn--primary[aria-disabled="true"]::after,
+  [data-variant="premiere"] .handoff .btn--primary::after,
+  [data-variant="premiere"] .em-body .btn--primary::after { display: none; }
+  [data-variant="premiere"] .em-body .btn--primary::before { animation: none; }
+  /* Hidden hero slides keep their buttons still: only the slide on screen spends frames */
+  [data-variant="premiere"] .home-rows .hero__slide:not(.is-active) .btn--primary::before,
+  [data-variant="premiere"] .home-rows .hero__slide:not(.is-active) .btn--primary::after { animation: none; }
+
+  /* Gold shimmer on the MAX badges in the paywall title, the player pill, and the header chip */
+  [data-variant="premiere"] .badge-max--l::after,
+  [data-variant="premiere"] .player .pl-upgrade__max::after,
+  [data-variant="premiere"] .chrome-header__max .badge-max::after {
+    content: ""; position: absolute; top: -40%; bottom: -40%; left: 0; width: 55%; pointer-events: none;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0));
+    transform: translateX(-160%) skewX(-18deg);
+    animation: pm-sweep-badge 3.6s var(--ease-in-out) 0.8s infinite;
+  }
+
+  /* Home hero: Ken Burns per slide, a light sweep (phones), searchlights (desktop), a floating illustration */
+  [data-variant="premiere"] .home-rows .hero__slide.is-active .hero__bg { animation: pm-kenburns 9s var(--ease-out) both; }
+  [data-variant="premiere"] .home-rows .hero__slide.is-active .hero__media::before { animation: pm-sweep-hero 6s var(--ease-in-out) 0.6s infinite; }
+  [data-variant="premiere"] .home-rows .hero__slide.is-active .hero__text::before { animation: pm-pop 1s var(--ease-out) 200ms both, pm-bob 4.5s var(--ease-in-out) 1.2s infinite alternate; }
+  [data-variant="premiere"] .home-rows .hero__slide.is-active .hero__text > * { animation: pm-rise 800ms var(--ease-out) both; }
+  [data-variant="premiere"] .home-rows .hero__slide.is-active .hero__text > :nth-child(2) { animation-delay: 80ms; }
+  [data-variant="premiere"] .home-rows .hero__slide.is-active .hero__text > :nth-child(3) { animation-delay: 160ms; }
+  [data-variant="premiere"] .home-rows .hero__slide.is-active .hero__text > :nth-child(4) { animation-delay: 220ms; }
+  [data-variant="premiere"] .home-rows .hero__slide.is-active .hero__text > :nth-child(5) { animation-delay: 280ms; }
+  @media (max-width: 767px) {
+    [data-variant="premiere"] .home-rows .hero__slide.is-active .hero__body::before { animation: pm-beam-pa 8s var(--ease-in-out) infinite alternate; }
+    [data-variant="premiere"] .home-rows .hero__slide.is-active::after { animation: pm-beam-pb 10s var(--ease-in-out) infinite alternate; }
+  }
+  @media (min-width: 768px) {
+    [data-variant="premiere"] .home-rows .hero__slide.is-active .hero__media::before { animation: pm-beam-a 9s var(--ease-in-out) infinite alternate; }
+    [data-variant="premiere"] .home-rows .hero__slide.is-active::after { animation: pm-beam-b 11s var(--ease-in-out) infinite alternate; }
+    [data-variant="premiere"] .home-rows .hero__slide.is-active::before { animation: pm-pop 1.1s var(--ease-out) both, pm-bob 5s var(--ease-in-out) 1.1s infinite alternate; }
+    [data-variant="premiere"] .home-rows .hero__slide.is-active .hero__poster { animation: pm-poster-in 1.1s var(--ease-out) both; }
+    [data-variant="premiere"] .home-rows .hero__slide.is-active .hero__poster::after { animation: pm-sweep-poster 5.5s var(--ease-in-out) 1.2s infinite; }
+  }
+  /* Scroll parallax where scroll timelines exist: the backdrop image lags inside its masked box, the words lift and fade, and the poster leads */
+  @supports (animation-timeline: scroll()) {
+    [data-variant="premiere"] .home-rows .hero__bg { translate: 0 0; }
+    [data-variant="premiere"] .home-rows .hero__slide .hero__bg { animation: pm-par-back linear both; animation-timeline: scroll(root block); animation-range: 0px 660px; }
+    [data-variant="premiere"] .home-rows .hero__slide.is-active .hero__bg { animation: pm-kenburns 9s var(--ease-out) both, pm-par-back linear both; animation-timeline: auto, scroll(root block); animation-range: normal, 0px 660px; }
+    [data-variant="premiere"] .home-rows .hero__text { animation: pm-par-front linear both; animation-timeline: scroll(root block); animation-range: 0px 520px; }
+    @media (min-width: 768px) {
+      [data-variant="premiere"] .home-rows .hero__slide.is-active .hero__poster { animation: pm-poster-in 1.1s var(--ease-out) both, pm-par-lead linear both; animation-timeline: auto, scroll(root block); animation-range: normal, 0px 660px; }
+    }
+  }
+
+
+  /* Series page: the poster's light sweep and the flickering spotlight */
+  [data-variant="premiere"] .series__poster::after { animation: pm-sweep-poster 6s var(--ease-in-out) 1s infinite; }
+  [data-variant="premiere"] .series__main::after { animation: pm-flicker 5s var(--ease-in-out) infinite alternate; }
+
+  /* Player: the Sound off ring and light sweep, the gate's star, and its spotlight */
+  [data-variant="premiere"] .player .pl-sound::after { animation: pm-ring 2.4s var(--ease-out) 1s infinite; }
+  [data-variant="premiere"] .player .pl-sound__in::before { animation: pm-sweep-btn 4.8s var(--ease-in-out) 0.6s infinite; }
+
+  /* The ad landing's first seconds (immersive and column): velvet curtains part on the first frames, a glass film reel flares
+     at center and fades, and the title catches the light. About 1.9 s, once per player, and only an episode-1 render shows it.
+     The player keeps one element across episode changes, so the curtains, the reel, and the flare run from the player's first
+     frame whatever the episode, and only the paint is keyed on the video's label ("<title>, episode 1"): stepping back to
+     episode 1 finds them finished instead of replaying them, and a player that opens on a later episode shows nothing.
+     Keying the run itself on the label would restart it each time the label comes back to episode 1. */
+  [data-variant="premiere"] .player--immersive::before,
+  [data-variant="premiere"] .player--immersive::after,
+  [data-variant="premiere"] .player--column .pl-box::before,
+  [data-variant="premiere"] .player--column .pl-box::after {
+    content: ""; position: absolute; z-index: 3; top: 0; bottom: 0; width: 51%; pointer-events: none;
+    animation: pm-curtain-l 1.9s var(--ease-in-out) both;
+  }
+  [data-variant="premiere"] .player--immersive::before,
+  [data-variant="premiere"] .player--column .pl-box::before { left: 0; }
+  [data-variant="premiere"] .player--immersive::after,
+  [data-variant="premiere"] .player--column .pl-box::after { right: 0; animation-name: pm-curtain-r; }
+  [data-variant="premiere"] .player--immersive:has(.pl-video[aria-label$=", episode 1"])::before,
+  [data-variant="premiere"] .player--immersive:has(.pl-video[aria-label$=", episode 1"])::after,
+  [data-variant="premiere"] .player--column:has(.pl-video[aria-label$=", episode 1"]) .pl-box::before,
+  [data-variant="premiere"] .player--column:has(.pl-video[aria-label$=", episode 1"]) .pl-box::after {
+    background:
+      linear-gradient(to bottom, rgba(255, 217, 138, 0.55) 0, rgba(255, 217, 138, 0) 6px),
+      radial-gradient(120% 60% at 50% 0%, rgba(255, 92, 111, 0.28), transparent 70%),
+      linear-gradient(to bottom, rgba(10, 2, 5, 0) 55%, rgba(10, 2, 5, 0.55) 100%),
+      repeating-linear-gradient(90deg, #3A0813 0px, #6A1022 14px, #3A0813 28px, #22040B 42px, #3A0813 56px);
+  }
+  [data-variant="premiere"] .player--immersive:has(.pl-video[aria-label$=", episode 1"])::before,
+  [data-variant="premiere"] .player--column:has(.pl-video[aria-label$=", episode 1"]) .pl-box::before { box-shadow: inset -18px 0 24px -12px rgba(0, 0, 0, 0.7); }
+  [data-variant="premiere"] .player--immersive:has(.pl-video[aria-label$=", episode 1"])::after,
+  [data-variant="premiere"] .player--column:has(.pl-video[aria-label$=", episode 1"]) .pl-box::after { box-shadow: inset 18px 0 24px -12px rgba(0, 0, 0, 0.7); }
+  [data-variant="premiere"] .player:is(.player--immersive, .player--column) .pl-stage::before {
+    content: ""; position: absolute; z-index: 4; left: 50%; top: 42%; width: 320px; height: 320px; margin: -160px 0 0 -160px; pointer-events: none;
+    animation: pm-intro-art 1.6s var(--ease-out) both;
+  }
+  [data-variant="premiere"] .player:is(.player--immersive, .player--column):has(.pl-video[aria-label$=", episode 1"]) .pl-stage::before {
+    background:
+      url("../assets/illustrations/film-red.webp") center / 120px 120px no-repeat,
+      radial-gradient(closest-side, rgba(255, 92, 111, 0.42), rgba(255, 92, 111, 0.12) 55%, rgba(255, 92, 111, 0));
+  }
+  /* The flare runs on every episode too; off episode 1 its start value is the title's own glow, so nothing shows */
+  [data-variant="premiere"] .player--immersive .pl-bottom__title { --pm-flare: 0 0 20px rgba(255, 60, 85, 0.45), 0 1px 3px rgba(0, 0, 0, 0.6); animation: pm-title-flare 1.9s var(--ease-out) both; }
+  [data-variant="premiere"] .player--column .pl-info__title { --pm-flare: 0 0 24px rgba(255, 60, 85, 0.45); animation: pm-title-flare 1.9s var(--ease-out) both; }
+  [data-variant="premiere"] .player--immersive:has(.pl-video[aria-label$=", episode 1"]) .pl-bottom__title,
+  [data-variant="premiere"] .player--column:has(.pl-video[aria-label$=", episode 1"]) .pl-info__title { --pm-flare: 0 0 36px rgba(255, 92, 111, 0.95), 0 0 2px rgba(255, 217, 138, 0.9); }
+  [data-variant="premiere"] .player .pl-gate:not([hidden]) .pl-gate__art { animation: pm-pop 900ms var(--ease-out) both, pm-bob 4.5s var(--ease-in-out) 900ms infinite alternate; }
+  [data-variant="premiere"] .player .pl-gate:not([hidden])::after { animation: pm-flicker 4s var(--ease-in-out) infinite alternate; }
+
+  /* Paywall: the medal drops in and floats, the spotlight breathes, the headliner card catches the light */
+  [data-variant="premiere"] .sheet-root.is-open .sheet--paywall::before { animation: pm-medal 1s var(--ease-out) 120ms both, pm-bob 4.5s var(--ease-in-out) 1.2s infinite alternate; }
+  [data-variant="premiere"] .sheet-root.is-open .sheet--paywall.is-scrolled::before { animation: pm-medal-out 200ms var(--ease-out) both; }
+  [data-variant="premiere"] .sheet-root.is-open .sheet--paywall::after { animation: pm-beam-on 1.2s var(--ease-out) both, pm-flicker 4s var(--ease-in-out) 1.2s infinite alternate; }
+  [data-variant="premiere"] .paywall .pw-plan--anchor::after { animation: pm-sweep-card 5s var(--ease-in-out) 1.4s infinite; }
+  [data-variant="premiere"] .paywall .pw-coins__art { animation: pm-bob 5s var(--ease-in-out) infinite alternate; }
+
+  /* Welcome: the rays turn behind the D */
+  [data-variant="premiere"] .welcome .wl-main::before { animation: pm-spin 24s linear infinite; }
+  [data-variant="premiere"] .welcome .wl-art { animation: pm-pop 900ms var(--ease-out) both; }
+
+  /* Sign-in: the envelope floats */
+  [data-variant="premiere"] .signin__art { animation: pm-bob 4.5s var(--ease-in-out) infinite alternate; }
+}
+
+@keyframes pm-drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes pm-sweep-btn {
+  0% { transform: translateX(-130%) skewX(-18deg); }
+  32%, 100% { transform: translateX(330%) skewX(-18deg); }
+}
+@keyframes pm-sweep-badge {
+  0% { transform: translateX(-160%) skewX(-18deg); }
+  40%, 100% { transform: translateX(260%) skewX(-18deg); }
+}
+@keyframes pm-sweep-hero {
+  0% { transform: translateX(-120%) skewX(-12deg); opacity: 0; }
+  8% { opacity: 1; }
+  42% { transform: translateX(170%) skewX(-12deg); opacity: 1; }
+  48%, 100% { transform: translateX(170%) skewX(-12deg); opacity: 0; }
+}
+@keyframes pm-sweep-poster {
+  0% { transform: translateX(-140%) skewX(-14deg); opacity: 1; }
+  30% { transform: translateX(260%) skewX(-14deg); opacity: 1; }
+  31%, 100% { transform: translateX(260%) skewX(-14deg); opacity: 0; }
+}
+@keyframes pm-sweep-card {
+  0% { transform: translateX(-140%) skewX(-14deg); opacity: 1; }
+  34% { transform: translateX(320%) skewX(-14deg); opacity: 1; }
+  35%, 100% { transform: translateX(320%) skewX(-14deg); opacity: 0; }
+}
+@keyframes pm-kenburns { from { scale: 1.14; } to { scale: 1.04; } }
+@keyframes pm-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes pm-beam-a { from { transform: rotate(-26deg); } to { transform: rotate(8deg); } }
+@keyframes pm-beam-b { from { transform: rotate(22deg); } to { transform: rotate(-10deg); } }
+@keyframes pm-pop { from { opacity: 0; transform: translateY(24px) scale(0.7) rotate(-12deg); } to { opacity: 1; transform: none; } }
+@keyframes pm-bob { from { translate: 0 0; } to { translate: 0 -10px; } }
+@keyframes pm-poster-in { from { opacity: 0; transform: rotateY(-32deg) rotateX(6deg) translateX(40px); } to { opacity: 1; transform: rotateY(-14deg) rotateX(3deg); } }
+@keyframes pm-par-back { from { translate: 0 0; } to { translate: 0 34%; } }
+@keyframes pm-par-lead { from { translate: 0 0; } to { translate: 0 -72px; } }
+@keyframes pm-par-front { from { translate: 0 0; opacity: 1; } to { translate: 0 -96px; opacity: 0; } }
+@keyframes pm-flicker { from { opacity: 0.72; } to { opacity: 1; } }
+@keyframes pm-ring { 0% { transform: scale(1); opacity: 0.85; } 70%, 100% { transform: scale(1.1, 1.32); opacity: 0; } }
+@keyframes pm-medal { from { opacity: 0; transform: translateY(-40px) scale(0.6) rotate(-24deg); } 60% { opacity: 1; transform: translateY(6px) scale(1.06) rotate(4deg); } to { opacity: 1; transform: none; } }
+@keyframes pm-beam-on { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pm-beam-pa { from { transform: rotate(26deg); } to { transform: rotate(6deg); } }
+@keyframes pm-beam-pb { from { transform: rotate(-28deg); } to { transform: rotate(-8deg); } }
+@keyframes pm-medal-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-16px) scale(0.8); } }
+@keyframes pm-curtain-l { 0%, 40% { transform: translateX(0); visibility: visible; } 99% { transform: translateX(-104%); visibility: visible; } 100% { transform: translateX(-104%); visibility: hidden; } }
+@keyframes pm-curtain-r { 0%, 40% { transform: translateX(0); visibility: visible; } 99% { transform: translateX(104%); visibility: visible; } 100% { transform: translateX(104%); visibility: hidden; } }
+@keyframes pm-intro-art {
+  0% { opacity: 0; transform: translateY(24px) scale(0.6) rotate(-14deg); }
+  28% { opacity: 1; transform: none; }
+  62% { opacity: 1; transform: scale(1.05); }
+  99% { opacity: 0; transform: scale(1.6); visibility: visible; }
+  100% { opacity: 0; transform: scale(1.6); visibility: hidden; }
+}
+@keyframes pm-title-flare { 0%, 35% { text-shadow: var(--pm-flare); } }
+@keyframes pm-spin { to { transform: rotate(360deg); } }

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<!-- The app shell: tokens, base styles, the variant skin (swapped by core/main.js), preloads for the ad entry (the core, the player chain, its styles, and the data), the loading state shown from the first paint until the first screen (with a Reload offer if start-up stalls), the #app outlet, and the module entry. -->
+<html lang="en" data-variant="velvet">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111111">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex">
+  <title>Drama</title>
+  <meta name="claude:search" content="A clickable prototype of a short-drama streaming site: a visitor watches free vertical episodes, meets a paywall at the first locked episode, pays on the web through a mock checkout, and continues in the app from an emailed link. It comes in four dark looks with deep reds, poster rows, and a full-screen video player, switched from a small prototype panel. Also called a web-to-app funnel, a vertical video player, or a micro-drama site.">
+  <link rel="icon" href="assets/brand/logo-mark.svg" type="image/svg+xml">
+  <style>
+    /* Loading state from the first paint until the first screen renders (html.is-ready), styled here so it shows even before the other stylesheets. */
+    html { background: #111111; }
+    .boot { position: fixed; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center; gap: 24px; padding: 24px; background: #111111; color: #CECED0; font: 17px/1.4 -apple-system, BlinkMacSystemFont, "Avenir Next", "Segoe UI", Roboto, sans-serif; text-align: center; }
+    html.is-ready .boot, html.boot-failed .boot { display: none; }
+    .boot__logo { width: 144px; height: auto; }
+    .boot__spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .16); border-top-color: #CECED0; animation: boot-spin 900ms linear infinite; }
+    @keyframes boot-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .boot__spin { animation: none; border-top-color: rgba(255, 255, 255, .16); border-right-color: #CECED0; } }
+    .boot__slow { display: none; margin: 0; max-width: 28em; }
+    html.boot-slow .boot__slow { display: block; }
+    html.boot-slow .boot__spin { display: none; }
+    .boot-fail { min-height: 100vh; min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; color: #CECED0; }
+    .boot-fail h1 { margin: 0; color: #FFFFFF; font-size: 22px; line-height: 1.25; }
+    .boot-fail h1:focus { outline: none; }
+    .boot-fail p { margin: 0; max-width: 28em; text-wrap: balance; }
+    .boot-reload { min-height: 44px; min-width: 120px; padding: 0 24px; border: 0; border-radius: 999px; background: #C20017; color: #FFFFFF; font-family: inherit; font-size: 17px; font-weight: 600; line-height: 1; cursor: pointer; }
+    .boot__slow .boot-reload { display: block; margin: 16px auto 0; }
+    .boot-reload:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 3px; }
+  </style>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" id="variant-css" href="themes/velvet.css">
+  <link rel="modulepreload" href="core/router.js">
+  <link rel="modulepreload" href="core/state.js">
+  <link rel="modulepreload" href="core/variants.js">
+  <link rel="modulepreload" href="core/data.js">
+  <link rel="modulepreload" href="core/ui.js">
+  <link rel="modulepreload" href="core/entry.js">
+  <link rel="modulepreload" href="core/shell.js">
+  <link rel="modulepreload" href="core/panel.js">
+  <link rel="modulepreload" href="screens/_placeholder.js">
+  <link rel="modulepreload" href="screens/player.js">
+  <link rel="modulepreload" href="screens/player/view.js">
+  <link rel="modulepreload" href="screens/player/media.js">
+  <link rel="modulepreload" href="screens/player/logic.js">
+  <link rel="modulepreload" href="screens/player/parts.js">
+  <link rel="modulepreload" href="screens/episodes.js">
+  <link rel="modulepreload" href="screens/chrome.js">
+  <link rel="preload" href="styles/screens/player.css" as="style">
+  <link rel="preload" href="styles/screens/episodes.css" as="style">
+  <link rel="preload" href="data/series.json" as="fetch" crossorigin>
+  <link rel="preload" href="data/pricing.json" as="fetch" crossorigin>
+  <link rel="preload" href="assets/icons.svg" as="fetch" crossorigin>
+  <script type="module" src="core/main.js" onerror="document.documentElement.classList.add('boot-slow')"></script>
+  <script>setTimeout(function () { var d = document.documentElement; if (!d.classList.contains('is-ready')) d.classList.add('boot-slow'); }, 15000);</script>
+</head>
+<body>
+  <div class="boot" role="status" aria-label="Loading">
+    <img class="boot__logo" src="assets/brand/logo.svg" width="144" height="51" alt="Drama">
+    <span class="boot__spin" aria-hidden="true"></span>
+    <p class="boot__slow">This is taking longer than usual. <button type="button" class="boot-reload" onclick="location.reload()">Reload</button></p>
+  </div>
+  <div id="app" aria-live="off"></div>
+  <noscript><p style="padding:24px">This prototype needs JavaScript.</p></noscript>
+</body>
+</html>

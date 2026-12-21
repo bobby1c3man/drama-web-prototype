@@ -1,0 +1,118 @@
+/* Series page styles: blurred backdrop, poster, title block, the access line under the stats, the watch button (fixed at the bottom on phones), Save and Share, the Share sheet, the episode section, and the plain fallback grid. */
+
+.series {
+  --series-max: 1200px;
+  /* room for the fixed watch button on phones (plus the prototype pill under it when shown) */
+  padding-bottom: calc(var(--btn-h-l) + var(--space-5) + var(--safe-bottom) + var(--pill-room, 0px));
+}
+.series .chrome-footer { padding-bottom: calc(var(--space-5) + var(--safe-bottom)); }
+/* z-index 1: the fixed phone watch bar lives inside this stacking context, so main as a whole paints above a positioned footer after it */
+.series__main { position: relative; isolation: isolate; z-index: 1; }
+.series__backdrop { position: absolute; left: 0; right: 0; top: 0; height: 400px; overflow: hidden; z-index: -1; }
+.series__backdrop img { width: 100%; height: 100%; object-fit: cover; filter: blur(36px) saturate(1.2) brightness(0.5); transform: scale(1.3); }
+.series__backdrop::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 25%, transparent) 0%, color-mix(in srgb, var(--bg) 70%, transparent) 60%, var(--bg) 100%);
+}
+.series__layout {
+  display: grid; gap: var(--space-5);
+  max-width: calc(var(--series-max) + 2 * var(--gutter)); margin-inline: auto;
+  padding: var(--space-4) var(--gutter) 0;
+}
+.series__poster {
+  justify-self: start; width: 186px; aspect-ratio: 7 / 11; /* on the text's left edge: one edge, no mixed centering */
+  border-radius: 10px; overflow: hidden; background: var(--surface-2);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--hairline);
+}
+.series__poster img { width: 100%; height: 100%; object-fit: cover; }
+.series__info { display: grid; gap: var(--space-3); justify-items: start; min-width: 0; }
+.series__title {
+  font-family: var(--font-display); font-weight: var(--fw-bold);
+  font-size: var(--fs-title-1); line-height: 34px; letter-spacing: -0.015em;
+}
+.series__tagline { margin-top: calc(-1 * var(--space-2)); font-size: var(--fs-callout); line-height: var(--lh-callout); color: var(--text-2); }
+.series__stats {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2);
+  font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.series__dot { color: var(--text-4); }
+.series__genres { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.series__genres .chip { height: 32px; padding: 0 var(--space-3); font-size: var(--fs-footnote); color: var(--text-1); }
+.series__synopsis { max-width: 32em; font-size: var(--fs-body); line-height: 1.5; color: var(--text-2); } /* about 70 characters a line at 17 px; ch over-measures this face */
+.series__cta {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-header);
+  /* a 16 px fade above the button; --pill-room is set only while the presenter pill shows (series.js mount) */
+  padding: var(--space-3) var(--gutter) calc(var(--space-3) + var(--safe-bottom) + var(--pill-room, 0px));
+  background: linear-gradient(to top, var(--bg) 0%, var(--bg) 62%, color-mix(in srgb, var(--bg) 0%, transparent) 100%);
+  pointer-events: none;
+}
+.series__cta > * { pointer-events: auto; }
+/* The opaque part of the bar (from the gradient's 62% stop down) takes presses, so nothing hidden under it (Save, Share,
+   an episode cell) reacts; the fade above stays see-through. z-index -1 keeps it under the button, inside the bar. */
+.series__cta::before { content: ""; position: absolute; left: 0; right: 0; top: 38%; bottom: 0; z-index: -1; pointer-events: auto; }
+/* Marquee draws the bar as a frosted dock that is solid from its top edge */
+[data-variant="marquee"] .series__cta::before { top: 0; }
+.series__access { font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); color: var(--text-2); text-wrap: pretty; }
+.series__actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); width: 100%; }
+.series__actions .icon { width: 20px; height: 20px; }
+.series__episodes { display: grid; gap: var(--space-3); min-width: 0; }
+.series__eps-head { display: flex; align-items: baseline; gap: var(--space-2); }
+.series__eps-title { font-family: var(--font-display); font-weight: var(--fw-bold); font-size: var(--fs-title-3); line-height: var(--lh-title-3); }
+.series__eps-count { font-size: var(--fs-subheadline); color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+@media (min-width: 768px) {
+  .series { padding-bottom: 0; }
+  .series .chrome-footer { padding-bottom: calc(var(--space-7) + var(--safe-bottom)); }
+  .series__backdrop { height: 560px; }
+  .series__layout {
+    grid-template-columns: 240px minmax(0, 1fr);
+    grid-template-areas: "poster info" "poster eps";
+    grid-template-rows: auto 1fr;
+    align-items: start; column-gap: var(--space-6); row-gap: var(--space-6);
+    padding-top: var(--space-6);
+  }
+  .series__poster { grid-area: poster; justify-self: stretch; width: 100%; position: sticky; top: calc(72px + var(--space-4)); border-radius: 16px; }
+  .series__info { grid-area: info; gap: var(--space-4); }
+  .series__episodes { grid-area: eps; }
+  .series__title { font-size: clamp(34px, 3.4vw, 48px); line-height: 1.1; }
+  .series__tagline { margin-top: calc(-1 * var(--space-3)); font-size: var(--fs-title-3); line-height: var(--lh-title-3); }
+  .series__cta { position: static; padding: 0; background: none; pointer-events: auto; }
+  .series__cta::before { content: none; }
+  .series__watch { display: inline-flex; width: auto; min-width: 260px; }
+  .series__actions { display: flex; width: auto; margin-top: calc(-1 * var(--space-2)); }
+}
+@media (min-width: 1024px) {
+  .series__layout { grid-template-columns: 300px minmax(0, 1fr); }
+}
+
+/* Share sheet (opened from Share; the sheet lives outside .series, so it is scoped by its own root): the would-be public link as selectable text */
+.series-share { display: grid; gap: var(--space-2); }
+.series-share__title { padding-right: var(--space-6); font-family: var(--font-display); font-size: var(--fs-title-3); line-height: var(--lh-title-3); font-weight: var(--fw-bold); }
+.series-share__sub { margin-top: calc(-1 * var(--space-1)); font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); color: var(--text-3); }
+.series-share__link {
+  margin-top: var(--space-2); padding: var(--space-2) var(--space-3); border-radius: var(--radius-m);
+  background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--hairline);
+  color: var(--text-1); font-size: var(--fs-callout); line-height: var(--lh-callout); overflow-wrap: anywhere; -webkit-user-select: all; user-select: all;
+}
+.series-share__text { max-width: 68ch; font-size: var(--fs-callout); line-height: 1.5; color: var(--text-2); }
+.series-share__copy { justify-self: start; margin-top: var(--space-2); }
+
+/* Plain episode grid, shown only while screens/episodes.js is missing */
+.series-eps-fallback { display: grid; gap: var(--space-4); }
+.series-eps-fallback__title { font-size: var(--fs-headline); line-height: var(--lh-headline); font-weight: var(--fw-semibold); color: var(--text-2); margin-bottom: var(--space-2); }
+.series-eps-fallback__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: var(--space-2); }
+.series-eps-fallback__cell {
+  position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; min-height: var(--tap);
+  border-radius: 10px; background: var(--surface-2); color: var(--text-1);
+  font-size: var(--fs-callout); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+.series-eps-fallback__cell.is-current { background: var(--surface-4); box-shadow: inset 0 0 0 1px var(--white); }
+.series-eps-fallback__cell.is-locked { box-shadow: inset 0 0 0 1px #D29D41; }
+.series-eps-fallback__max {
+  position: absolute; top: 0; right: 0; padding: 1px 4px; border-radius: 0 0 0 6px;
+  background: var(--grad-max); color: #1D1717; font-size: 8px; line-height: 10px; font-weight: 800;
+}
+.series-eps-fallback__padlock { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 0 0 0 6px; background: rgba(0, 0, 0, 0.72); color: var(--white); }
+.series-eps-fallback__padlock .icon { width: 10px; height: 10px; }

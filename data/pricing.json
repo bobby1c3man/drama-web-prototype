@@ -1,0 +1,36 @@
+{
+  "plans": [
+    {
+      "id": "weekly",
+      "label": "Weekly",
+      "intro": {
+        "price": 7.99,
+        "period": "week"
+      },
+      "price": 14.99,
+      "period": "week",
+      "note": null
+    },
+    {
+      "id": "yearly",
+      "label": "Yearly",
+      "intro": null,
+      "price": 99.99,
+      "period": "year",
+      "note": null
+    },
+    {
+      "id": "monthly",
+      "label": "Monthly",
+      "intro": null,
+      "price": null,
+      "period": "month",
+      "note": "Price to be set"
+    }
+  ],
+  "coins": {
+    "note": "About $1 to $2 per 100 coins; packs to be set",
+    "packs": []
+  },
+  "currency": "USD"
+}

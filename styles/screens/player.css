@@ -1,0 +1,392 @@
+/* Player styles (screens/player.js): the four layouts (the Figma full-bleed phone player, the phone page, the desktop split, and the desktop column), the lock gate, the pills (Sound off, Upgrade MAX, and 2X), the rail with its scrim, the scrubber, the loading spinner, the after-purchase banner and QR card, and the player's sheets (episodes, more, about, and share). */
+
+/* ---------- shared parts ---------- */
+.player { --pl-scrim: 17, 17, 17; color: var(--text-1); }
+.player .pl-stage { position: relative; overflow: hidden; background: #000; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.player .pl-media { position: absolute; inset: 0; }
+.player .pl-video { width: 100%; height: 100%; max-width: none; object-fit: cover; background: #000; }
+.player .pl-incoming { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; max-width: none; object-fit: cover; pointer-events: none; }
+.player .pl-scrim { position: absolute; left: 0; right: 0; z-index: 1; pointer-events: none; transition: opacity var(--dur-2) var(--ease-out); }
+/* With the controls hidden (and in 2X) the picture is clear, as in the Figma's No UI frames */
+.player:not(.is-ui):not(.is-paused) .pl-scrim,
+.player.is-2x .pl-scrim { opacity: 0; }
+.player .pl-scrim--top { top: 0; height: calc(104px + var(--safe-top, 0px)); background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0)); }
+.player .pl-scrim--bottom { bottom: 0; height: 120px; background: linear-gradient(to top, rgba(var(--pl-scrim), 0.92), rgba(var(--pl-scrim), 0)); }
+.player.is-gated .pl-media { visibility: hidden; }
+
+/* Glass buttons: a 44 px target around the Figma's 38 px circle */
+.player .pl-gbtn { display: inline-grid; place-items: center; width: var(--tap); height: var(--tap); color: var(--white); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.player .pl-glass {
+  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
+  background: var(--glass-bg); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+.player .pl-glass .icon { width: 18px; height: 18px; }
+
+/* The centered glass play and pause (52 px rounded square) */
+.player .pl-center {
+  position: absolute; left: 50%; top: 50%; z-index: 2; transform: translate(-50%, -50%);
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 12px; color: var(--white);
+  background: var(--glass-bg); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  opacity: 0; pointer-events: none; transition: opacity var(--dur-2) var(--ease-out);
+}
+.player .pl-center .icon { width: 30px; height: 30px; } /* the Figma's play and pause fill most of the glass square */
+/* Loading: between the still and the first frame the center button is a spinner, and the length waits for the metadata */
+.player .pl-center__spin { display: none; position: absolute; inset: 13px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.28); border-top-color: var(--white); animation: pl-spin 0.9s linear infinite; }
+.player.is-loading .pl-center { opacity: 1; }
+.player.is-loading .pl-center__in { visibility: hidden; }
+.player.is-loading .pl-center__spin { display: block; }
+.player.is-loading .pl-time { visibility: hidden; }
+@keyframes pl-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .player .pl-center__spin { animation: none; } }
+.player.is-ui .pl-center,
+.player.is-paused .pl-center { opacity: 1; pointer-events: auto; }
+.player.is-gated .pl-center,
+.player.is-ended .pl-center,
+.player.is-2x .pl-center { opacity: 0; pointer-events: none; }
+
+/* Hold for 2X: every control hides and the pill sits low in the center */
+.player .pl-2x {
+  position: absolute; left: 50%; bottom: calc(99px + var(--safe-bottom, 0px)); z-index: 2; transform: translateX(-50%);
+  display: none; align-items: center; gap: var(--space-1); height: 24px; padding: 0 var(--space-2); border-radius: 12px;
+  background: rgba(107, 107, 115, 0.6); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); color: var(--white);
+  font-size: var(--fs-footnote); line-height: 1; font-weight: 400; white-space: nowrap;
+}
+.player .pl-2x .icon { width: 14px; height: 14px; }
+.player.is-2x .pl-2x { display: inline-flex; }
+.player.is-2x .pl-ui,
+.player.is-2x .pl-sound,
+.player.is-2x .pl-banner,
+.player.is-2x .pl-vol { opacity: 0; pointer-events: none; }
+.player.is-2x .pl-ui--top { opacity: 0; }
+
+/* The auto-hiding controls: shown on a press, while paused, and while a control has keyboard focus */
+.player .pl-ui { pointer-events: none; transition: opacity var(--dur-2) var(--ease-out); }
+.player .pl-ui .pl-gbtn,
+.player .pl-ui .pl-rail,
+.player .pl-ui .pl-scrub,
+.player .pl-ui .pl-upgrade,
+.player .pl-ui .pl-ctl { pointer-events: auto; }
+.player .pl-ui--top { z-index: 5; }
+.player:not(.is-ui):not(.is-paused) .pl-ui { opacity: 0; }
+.player:not(.is-ui):not(.is-paused) .pl-ui * { pointer-events: none; }
+.player.is-gated .pl-scrub,
+.player.is-gated .pl-bottom__cta,
+.player.is-gated .pl-ctlrow .pl-ctl--play { visibility: hidden; }
+/* The column's info block: no empty slot where the Upgrade pill was (at the lock and after purchase) */
+.player.is-gated .pl-info .pl-bottom__cta,
+.player.is-entitled .pl-info .pl-bottom__cta { display: none; }
+.player.is-gated .pl-info .pl-info__syn,
+.player.is-entitled .pl-info .pl-info__syn { margin-top: var(--space-2); } /* 16 px under the title */
+
+/* "Sound off": the unmute prompt, always visible while muted */
+.player .pl-sound { position: absolute; z-index: 5; display: grid; place-items: center; min-width: var(--tap); height: var(--tap); color: var(--white); -webkit-tap-highlight-color: transparent; }
+.player .pl-sound__in {
+  display: inline-flex; align-items: center; gap: var(--space-2); height: 36px; padding: 0 var(--space-3) 0 var(--space-2); border-radius: var(--radius-pill);
+  background: rgba(17, 17, 17, 0.68); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+  font-size: var(--fs-subheadline); line-height: 1; font-weight: var(--fw-semibold); white-space: nowrap;
+}
+.player .pl-sound .icon { width: 18px; height: 18px; }
+
+/* The Figma "Upgrade" pill with the gold MAX badge (114 x 24, a 44 px target) */
+.player .pl-bottom__cta { display: flex; justify-content: center; }
+.player .pl-upgrade { position: relative; display: inline-grid; place-items: center; min-height: var(--tap); padding: 0 var(--space-1); color: var(--white); -webkit-tap-highlight-color: transparent; }
+.player .pl-upgrade__in {
+  display: inline-flex; align-items: center; gap: var(--space-2); height: 24px; padding: 0 2px 0 var(--space-2); border-radius: 12px; /* 2 px: the badge's inset */
+  background: linear-gradient(180deg, #2D3A4A 0%, #1D1717 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  font-size: 15px; line-height: 1; font-weight: 400;
+}
+.player .pl-upgrade__max {
+  display: inline-grid; place-items: center; width: 40px; height: 20px; border-radius: 10px;
+  background: var(--grad-max, linear-gradient(180deg, #F4DF90, #D29D40)); color: #1D1717;
+  font-family: var(--font-display); font-size: 10px; font-weight: 700; letter-spacing: 0;
+}
+
+/* The scrubber: times, a 5 px bar with a 15 px Drama Red thumb (a 44 px tall target) */
+.player .pl-scrub { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-2); }
+.player .pl-time { min-width: 28px; font-size: var(--fs-caption-2); line-height: 1; color: var(--silver-100, #CECED0); font-variant-numeric: tabular-nums; }
+.player .pl-time--dur { text-align: right; }
+.player .pl-bar { position: relative; display: flex; align-items: center; height: 28px; cursor: pointer; touch-action: none; border-radius: 4px; }
+.player .pl-bar::before { content: ""; position: absolute; inset: -8px 0; }
+.player .pl-bar__track { position: relative; width: 100%; height: 5px; overflow: hidden; border-radius: 3px; background: #3A3A40; }
+.player .pl-bar__buf,
+.player .pl-bar__played { position: absolute; inset: 0; transform: scaleX(0); transform-origin: left center; }
+.player .pl-bar__buf { background: var(--silver, #6B6B73); }
+.player .pl-bar__played { background: linear-gradient(90deg, #E3243B 0%, #D5192F 50%, #C20017 100%); }
+.player .pl-bar__thumb {
+  position: absolute; top: 50%; left: 0; width: 15px; height: 15px; margin: -7.5px 0 0 -7.5px; border-radius: 50%;
+  background: var(--drama-red, #C20017); box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.2); pointer-events: none;
+}
+.player.is-scrubbing .pl-bar__thumb { transform: scale(1.25); }
+
+/* The right rail (immersive and column) */
+.player .pl-rail { display: grid; justify-items: center; gap: var(--space-2); }
+.player .pl-rail__btn { display: grid; justify-items: center; align-content: start; width: var(--tap); min-height: var(--tap); color: var(--white); -webkit-tap-highlight-color: transparent; }
+.player .pl-rail__icon { display: grid; place-items: center; width: var(--tap); height: var(--tap); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45)); }
+.player .pl-rail__icon .icon { width: 30px; height: 30px; } /* the Figma's rail glyphs, about 24 px of ink */
+.player .pl-rail__like[aria-pressed="true"] .pl-rail__icon { color: var(--sys-red, #FF003B); }
+.player .pl-rail__count { margin-top: 4px; font-size: var(--fs-caption-2); line-height: 1.2; font-weight: var(--fw-semibold); text-shadow: 0 0 4px rgba(0, 0, 0, 0.6), 0 1px 2px rgba(0, 0, 0, 0.7); }
+
+/* Like, save, and share as a row (page and split) */
+.player .pl-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--hairline); }
+.player .pl-actions--panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.player .pl-act { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 64px; padding: var(--space-1) 0; color: var(--text-1); font-size: var(--fs-footnote); line-height: var(--lh-footnote); }
+.player .pl-act__icon .icon { width: 26px; height: 26px; }
+.player .pl-act--like[aria-pressed="true"] .pl-act__icon { color: var(--sys-red, #FF003B); }
+
+/* Genre chips and a synopsis with More */
+.player .pl-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+/* Never an ellipsis: desktop shows the whole synopsis; the phone page shows its first sentence with More (view.js) */
+.player .pl-page__synopsis,
+.player .pl-panel__synopsis,
+.player .pl-info__synopsis { max-width: 68ch; color: var(--text-2); font-size: var(--fs-callout); line-height: 1.45; }
+.player .pl-page__syn,
+.player .pl-panel__syn,
+.player .pl-info__syn { display: grid; justify-items: start; }
+.player .pl-more-link {
+  min-height: var(--tap); min-width: var(--tap); text-align: left; color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px;
+  font-size: var(--fs-subheadline); font-weight: var(--fw-semibold);
+}
+
+/* The lock gate inside the video frame: the blurred still, a glass illustration, the line, and the actions */
+.player .pl-gate { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; overflow: hidden; background: #000; }
+.player .pl-gate__bg { position: absolute; inset: -32px; width: calc(100% + 64px); height: calc(100% + 64px); max-width: none; object-fit: cover; filter: blur(20px) saturate(1.1); }
+.player .pl-gate__shade { position: absolute; inset: 0; background: linear-gradient(rgba(var(--pl-scrim), 0.5), rgba(var(--pl-scrim), 0.78)); }
+.player .pl-gate__body { position: relative; display: grid; justify-items: center; gap: var(--space-3); width: min(320px, calc(100% - 2 * var(--space-5))); text-align: center; }
+.player .pl-gate__art { width: 128px; height: 128px; margin-bottom: calc(-1 * var(--space-2)); filter: drop-shadow(0 8px 24px rgba(194, 0, 23, 0.35)); }
+.player .pl-gate__title { font-family: var(--font-display); font-size: var(--fs-title-2); line-height: var(--lh-title-2); font-weight: var(--fw-bold); color: var(--white); letter-spacing: -0.01em; text-wrap: balance; }
+.player .pl-gate__title:focus { outline: none; }
+.player .pl-gate__sub { font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); color: var(--silver-100, #CECED0); text-wrap: balance; }
+.player .pl-gate__actions { display: grid; gap: var(--space-2); width: 100%; margin-top: var(--space-1); }
+.player .pl-gate__actions .btn { width: 100%; }
+
+/* After the last episode */
+.player .pl-end { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; background: rgba(var(--pl-scrim), 0.72); }
+.player .pl-end__body { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-4); text-align: center; }
+.player .pl-end__title { font-family: var(--font-display); font-size: var(--fs-title-3); line-height: var(--lh-title-3); font-weight: var(--fw-bold); color: var(--white); }
+
+/* After purchase, phones: "Continue watching in the app" */
+.player .pl-banner {
+  position: absolute; z-index: 5; display: flex; align-items: center; gap: var(--space-1);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2); border-radius: var(--radius-l);
+  background: rgba(17, 17, 17, 0.86); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  box-shadow: inset 0 0 0 1px var(--hairline-strong), var(--shadow-2);
+}
+.player .pl-banner__main { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap); color: var(--white); text-decoration: none; }
+.player .pl-banner__mark { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--white); }
+.player .pl-banner__mark img { width: 26px; height: auto; }
+.player .pl-banner__text { flex: 1; min-width: 0; font-size: var(--fs-subheadline); line-height: 1.25; font-weight: var(--fw-semibold); text-wrap: balance; }
+.player .pl-banner__open { flex: none; display: inline-grid; place-items: center; height: 32px; padding: 0 var(--space-3); border-radius: var(--radius-pill); background: var(--drama-red, #C20017); color: var(--white); font-size: var(--fs-footnote); font-weight: var(--fw-bold); }
+.player .pl-banner__close { flex: none; display: grid; place-items: center; width: var(--tap); height: var(--tap); color: var(--text-2); }
+
+/* After purchase, desktop: the floating QR card bottom-right, folding into a pill */
+.player .pl-qr {
+  position: fixed; right: var(--space-4); bottom: var(--space-4); z-index: 6; width: 196px;
+  display: grid; justify-items: center; gap: var(--space-2); padding: var(--space-5) var(--space-3) var(--space-3);
+  border-radius: var(--radius-l); background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--hairline-strong), var(--shadow-2); text-align: center;
+}
+.player .pl-qr__code { --qr-size: 140px; }
+.player .pl-qr__text { font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--text-2); }
+.player .pl-qr__close { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: var(--tap); height: var(--tap); color: var(--text-3); }
+.player .pl-qr-pill {
+  position: fixed; right: var(--space-4); bottom: var(--space-4); z-index: 6;
+  display: inline-flex; align-items: center; gap: var(--space-2); height: var(--tap); padding: 0 var(--space-3);
+  border-radius: var(--radius-pill); background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--hairline-strong); color: var(--text-1);
+  font-size: var(--fs-footnote); font-weight: var(--fw-semibold);
+}
+.player .pl-qr-pill .icon { width: 20px; height: 20px; }
+
+/* A plain header when screens/chrome.js is not there */
+.player .pl-hdr { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 var(--space-3); background: var(--bg); border-bottom: 1px solid var(--hairline); }
+.player .pl-hdr--clear { background: transparent; border-bottom-color: transparent; }
+.player .pl-hdr__logo { display: inline-flex; align-items: center; min-height: var(--tap); }
+.player .pl-hdr__logo img { width: 77px; height: 28px; }
+/* The back arrow at the Figma's size inside its 38 px glass circle */
+.player .pl-top__back .icon,
+.player .pl-fback .icon { width: 22px; height: 22px; }
+
+/* ---------- immersive: the Figma player, full-bleed on phones ---------- */
+.player--immersive {
+  position: fixed; inset: 0; overflow: hidden; isolation: isolate; background: #000; color: var(--white);
+  touch-action: none; touch-action: pinch-zoom; overscroll-behavior: none;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.player--immersive .pl-stage { position: absolute; inset: 0; }
+/* The bottom scrim stays dark through the text band (Episode N, the title, and the scrubber), then fades: the labels hold 4.5:1 over bright frames */
+.player--immersive .pl-scrim--bottom {
+  height: calc(300px + var(--safe-bottom, 0px));
+  background: linear-gradient(to top, rgb(var(--pl-scrim)) 0%, rgb(var(--pl-scrim)) 8%, rgba(var(--pl-scrim), 0.84) 56%, rgba(var(--pl-scrim), 0.45) 76%, rgba(var(--pl-scrim), 0) 100%);
+}
+.player--immersive .pl-ui { position: absolute; inset: 0; z-index: 4; }
+.player--immersive .pl-top { position: absolute; top: calc(var(--safe-top, 0px) + 9px); left: 13px; right: 14px; display: flex; align-items: center; justify-content: space-between; }
+.player--immersive .pl-top__end { display: flex; gap: var(--space-2); }
+.player--immersive .pl-sound { top: calc(var(--safe-top, 0px) + 9px); left: 50%; transform: translateX(-50%); }
+/* 22 px under the dock: the Upgrade pill's hit area runs 20 px below the pill, so it stays on screen */
+.player--immersive .pl-dock { position: absolute; left: 0; right: 0; bottom: calc(var(--safe-bottom, 0px) + 22px); display: flex; flex-direction: column; gap: var(--space-2); }
+.player--immersive .pl-rail { position: relative; isolation: isolate; align-self: flex-end; margin-right: 9px; }
+/* A soft scrim behind the rail, so the count and the glyphs read over bright frames */
+.player--immersive .pl-rail::before {
+  content: ""; position: absolute; z-index: -1; top: -40px; bottom: -40px; right: -9px; width: 150px; pointer-events: none;
+  background: radial-gradient(farthest-side at 100% 50%, rgba(var(--pl-scrim), 0.66) 0%, rgba(var(--pl-scrim), 0.58) 50%, rgba(var(--pl-scrim), 0) 100%);
+}
+.player--immersive .pl-bottom { display: grid; gap: var(--space-1); padding: 0 var(--space-3); }
+.player--immersive .pl-bottom__ep { font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); color: var(--silver-100, #CECED0); text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55); }
+.player--immersive .pl-bottom__title { font-family: var(--font-display); font-size: var(--fs-title-3); line-height: var(--lh-title-3); font-weight: var(--fw-bold); color: var(--white); text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55); }
+.player--immersive .pl-bottom .pl-scrub { margin-top: var(--space-1); }
+/* The pill sits 8 px under the bar (the Figma's spacing), where the bar's 44 px hit area ends; its own 44 px hit area grows downward only */
+.player--immersive .pl-bottom__cta { margin-top: var(--space-1); }
+.player--immersive .pl-upgrade { min-height: 24px; }
+.player--immersive .pl-upgrade::before { content: ""; position: absolute; inset: 0 -4px -20px; }
+/* At the lock the gate sits above the rail; the dock keeps its height so the rail does not move */
+.player--immersive .pl-gate { align-items: start; padding-top: calc(var(--safe-top, 0px) + 9dvh); }
+.player--immersive .pl-gate__body { width: min(343px, calc(100% - 2 * var(--space-3))); } /* the title and its line fit on one line each */
+/* The buttons stay clear of the prototype pill's spot at the left edge, mid-height */
+.player--immersive .pl-gate__actions { width: min(100%, 278px); justify-self: center; }
+.player--immersive .pl-gate__art { width: 112px; height: 112px; }
+.player--immersive .pl-banner { top: calc(var(--safe-top, 0px) + 62px); left: var(--space-3); right: var(--space-3); }
+/* In a wide window under 768 px (the 720 px artifact pane, a tablet on its side) the 9:16 picture is not cropped: the player keeps 9:16 and black fills the sides */
+@media (min-aspect-ratio: 10/16) and (min-height: 600px) {
+  .player--immersive { left: 0; right: 0; width: min(100%, calc(100dvh * 9 / 16)); margin-inline: auto; box-shadow: 0 0 0 100vmax #000; }
+}
+
+/* ---------- page: the phone page with a pillarboxed 9:16 video ---------- */
+.player--page { min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); }
+.player--page .pl-page__main { flex: 1; }
+.player--page .pl-frame { display: grid; place-items: center; background: #000; }
+.player--page .pl-box {
+  position: relative; overflow: hidden; touch-action: pan-y pinch-zoom;
+  height: clamp(320px, calc(100svh - var(--pl-hdr, 56px) - 236px), calc(100vw * 16 / 9));
+  aspect-ratio: 9 / 16; max-width: 100%;
+}
+.player--page .pl-stage { position: absolute; inset: 0; }
+.player--page .pl-scrim--top { height: 72px; }
+.player--page .pl-ui { position: absolute; inset: 0; z-index: 4; }
+.player--page .pl-fbottom { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: var(--space-2); padding: 0 var(--space-2) var(--space-2); } /* 8 px apart: the pill's 44 px hit area ends where the bar's begins, and the bar's ends inside the frame */
+.player--page .pl-sound { top: var(--space-1); right: var(--space-1); }
+.player--page .pl-2x { bottom: 64px; }
+.player--page .pl-gate__body { width: min(280px, calc(100% - 2 * var(--space-4))); gap: var(--space-2); }
+.player--page .pl-gate__art { width: 96px; height: 96px; }
+.player--page .pl-page__info { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3) 0 var(--space-5); }
+.player--page { padding-bottom: var(--space-7); } /* the page can scroll clear of the prototype pill at the bottom left */
+.player--page .pl-page__info > :not(.ep-strip) { margin-inline: var(--space-3); }
+.player--page .pl-page__title { font-family: var(--font-display); font-size: var(--fs-title-3); line-height: var(--lh-title-3); font-weight: var(--fw-bold); }
+.player--page .pl-page__ep { margin-top: calc(-1 * var(--space-1)); font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); color: var(--text-3); font-variant-numeric: tabular-nums; }
+.player--page .pl-page__epshead { display: flex; align-items: center; justify-content: space-between; margin-top: var(--space-1); }
+.player--page .pl-page__h2 { font-size: var(--fs-headline); line-height: var(--lh-headline); font-weight: var(--fw-semibold); }
+.player--page .pl-page__all { display: inline-flex; align-items: center; gap: 2px; min-height: var(--tap); padding-left: var(--space-2); color: var(--text-2); font-size: var(--fs-subheadline); }
+.player--page .pl-page__all .icon { width: 18px; height: 18px; }
+.player--page .pl-actions { margin-top: var(--space-2); }
+/* After purchase the app banner stays at the top, under the header, clear of the prototype pill at the bottom left */
+.player--page .pl-banner { position: sticky; z-index: 6; top: calc(var(--pl-hdr, 56px) + var(--space-2)); margin: var(--space-2) var(--space-2) 0; }
+
+/* ---------- split: the desktop video at full height with a 400 px panel ---------- */
+.player--split {
+  --pl-panel-w: min(400px, 40vw);
+  --pl-h: min(calc(100dvh - var(--pl-hdr, 64px) - 32px), 820px, calc((100vw - var(--pl-panel-w) - 112px) * 16 / 9));
+  height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--bg);
+}
+.player--split .pl-split { flex: 1; min-height: 0; display: flex; align-items: flex-start; justify-content: center; gap: var(--space-5); padding: var(--space-3) var(--space-4); }
+.player--split .pl-frame { flex: none; }
+.player--split .pl-box { position: relative; height: var(--pl-h); width: calc(var(--pl-h) * 9 / 16); overflow: hidden; border-radius: var(--radius-l); background: #000; }
+.player--split .pl-stage { position: absolute; inset: 0; }
+.player--split .pl-ui { position: absolute; inset: 0; z-index: 4; }
+.player--split .pl-fback { position: absolute; top: var(--space-1); left: var(--space-1); }
+.player--split .pl-sound,
+.player--split .pl-vol { position: absolute; z-index: 5; top: var(--space-1); right: var(--space-1); }
+.player--split .pl-fbottom { position: absolute; left: 0; right: 0; bottom: 0; display: grid; gap: var(--space-1); padding: 0 var(--space-1) var(--space-1); }
+.player--split .pl-ctlrow { display: grid; grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap); align-items: center; gap: var(--space-1); }
+.player .pl-ctl { display: grid; place-items: center; width: var(--tap); height: var(--tap); color: var(--white); border-radius: 50%; }
+.player .pl-ctl .icon { width: 22px; height: 22px; }
+.player .pl-ctl:disabled { opacity: 0.4; cursor: default; }
+.player--split .pl-2x { bottom: 112px; }
+.player--split .pl-panel {
+  width: var(--pl-panel-w); max-height: var(--pl-h); overflow-y: auto; overscroll-behavior: contain;
+  display: grid; align-content: start; gap: var(--space-3); padding: var(--space-1) var(--space-1) var(--space-4) 0;
+  scrollbar-width: thin;
+}
+.player--split .pl-panel__title { font-family: var(--font-display); font-size: var(--fs-title-2); line-height: var(--lh-title-2); font-weight: var(--fw-bold); }
+.player--split .pl-panel__ep { margin-top: calc(-1 * var(--space-2)); font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); color: var(--text-3); font-variant-numeric: tabular-nums; }
+.player--split .pl-panel__h2 { margin-top: var(--space-1); font-size: var(--fs-headline); line-height: var(--lh-headline); font-weight: var(--fw-semibold); }
+
+/* Desktop players: the header's logo and Sign in sit on the player group's edges (view.js alignHeader measures the two insets) */
+.player--split .chrome-header__inner,
+.player--column .chrome-header__inner { max-width: none; padding-left: var(--pl-group-l, var(--gutter)); padding-right: var(--pl-group-r, var(--gutter)); }
+
+/* ---------- column: a centered 9:16 column, the rail outside it, the info at the left, and up and down arrows ---------- */
+.player--column {
+  --pl-h: min(calc(100dvh - var(--pl-hdr, 64px) - 32px), calc((100vw - 300px) * 16 / 9));
+  --pl-w: calc(var(--pl-h) * 9 / 16);
+  position: relative; height: 100dvh; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; background: var(--bg);
+}
+.player--column .pl-backdrop {
+  position: absolute; inset: -64px; z-index: -1; width: calc(100% + 128px); height: calc(100% + 128px); max-width: none;
+  object-fit: cover; filter: blur(48px) saturate(1.2); opacity: 0.38; pointer-events: none;
+}
+.player--column .pl-colwrap { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: var(--space-3) 0; }
+.player--column.has-float-hdr .pl-colwrap { padding-top: calc(var(--pl-hdr, 64px) + var(--space-3)); }
+.player--column .pl-col { position: relative; }
+.player--column .pl-box { position: relative; height: var(--pl-h); width: var(--pl-w); overflow: hidden; border-radius: var(--radius-l); background: #000; box-shadow: 0 0 0 1px var(--hairline); }
+.player--column .pl-stage { position: absolute; inset: 0; }
+.player--column .pl-ui { position: absolute; inset: 0; z-index: 4; }
+.player--column .pl-fback { position: absolute; top: var(--space-1); left: var(--space-1); }
+.player--column .pl-sound { top: var(--space-1); right: var(--space-1); }
+.player--column .pl-fbottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 var(--space-3) var(--space-2); }
+.player--column .pl-2x { bottom: 72px; }
+/* Beside the column, one group of episode controls: the up and down arrows above the rail */
+.player--column .pl-side { position: absolute; left: calc(100% + var(--space-3)); bottom: var(--space-2); display: grid; justify-items: center; gap: var(--space-4); }
+.player--column .pl-rail__icon { border-radius: 50%; background: rgba(255, 255, 255, 0.1); filter: none; }
+.player--column .pl-rail__count { margin-top: 4px; text-shadow: none; }
+.player--column .pl-info {
+  /* Left of the column, bottom-aligned with it; never further left than 152 px, the prototype pill's corner */
+  position: absolute; bottom: var(--space-3); right: calc(50% + var(--pl-w) / 2 + 40px);
+  left: max(152px, calc(50% - var(--pl-w) / 2 - 360px)); display: grid; align-content: end; gap: var(--space-2);
+}
+.player--column .pl-info__ep { font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); color: var(--silver-100, #CECED0); }
+.player--column .pl-info__title { margin-top: calc(-1 * var(--space-1)); font-family: var(--font-display); font-size: var(--fs-title-2); line-height: var(--lh-title-2); font-weight: var(--fw-bold); }
+.player--column .pl-info .pl-bottom__cta { justify-content: flex-start; margin-left: calc(-1 * var(--space-1)); }
+.player--column .pl-nav { display: grid; gap: var(--space-2); }
+.player--column .pl-nav__btn {
+  display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: var(--text-1);
+  background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--hairline-strong);
+}
+.player--column .pl-nav__btn .icon { width: 22px; height: 22px; }
+.player--column .pl-nav__btn:disabled { opacity: 0.4; cursor: default; }
+/* Too little room at the left: view.js moves the info into the column, above the scrubber */
+.player--column.is-narrow .pl-box .pl-info { z-index: 4; left: var(--space-3); right: var(--space-3); bottom: 52px; gap: var(--space-1); }
+.player--column.is-narrow .pl-info__syn,
+.player--column.is-narrow .pl-info .pl-chips { display: none; }
+.player--column.is-narrow .pl-scrim--bottom { height: 45%; }
+
+/* ---------- the player's sheets (episodes, more, about) ---------- */
+.pl-sheet { display: grid; gap: var(--space-2); }
+.pl-sheet .pl-sheet__title { padding-right: var(--space-6); font-family: var(--font-display); font-size: var(--fs-title-3); line-height: var(--lh-title-3); font-weight: var(--fw-bold); }
+.pl-sheet .pl-sheet__sub { margin-top: calc(-1 * var(--space-1)); font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); color: var(--text-3); }
+.pl-sheet .pl-sheet__note { padding: var(--space-2) var(--space-3); border-radius: var(--radius-m); background: var(--surface-2); font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); color: var(--text-2); }
+/* The episodes sheet's unlock card, pinned at the top while the grid scrolls */
+.pl-sheet .pl-sheet__unlock {
+  position: sticky; top: calc(-1 * var(--space-4)); z-index: 2;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); border-radius: var(--radius-m); /* on the sheet's 16 px content edge, with the title and the cells */
+  background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--hairline), 0 8px 16px rgba(0, 0, 0, 0.35);
+}
+.pl-sheet .pl-sheet__unlock-text { display: grid; gap: 2px; min-width: 0; font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--text-2); text-wrap: balance; /* no word alone on a line */ }
+.pl-sheet .pl-sheet__unlock-text strong { font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); font-weight: var(--fw-semibold); color: var(--text-1); }
+.pl-sheet .pl-nowrap { white-space: nowrap; }
+.pl-sheet .pl-sheet__unlock .btn { flex: none; }
+/* Share: the would-be public link as selectable text */
+.pl-sheet .pl-share__link {
+  padding: var(--space-2) var(--space-3); border-radius: var(--radius-m); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--hairline);
+  color: var(--text-1); font-size: var(--fs-callout); line-height: var(--lh-callout); overflow-wrap: anywhere; -webkit-user-select: all; user-select: all;
+}
+.pl-sheet--share .btn { justify-self: start; }
+.pl-sheet .pl-sheet__h3 { margin-top: var(--space-2); font-size: var(--fs-headline); line-height: var(--lh-headline); font-weight: var(--fw-semibold); }
+.pl-sheet .pl-speed { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.pl-sheet .pl-speed__btn { min-height: var(--tap); border-radius: var(--radius-m); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--text-1); font-weight: var(--fw-semibold); }
+.pl-sheet .pl-speed__btn[aria-pressed="true"] { background: var(--surface-3); box-shadow: inset 0 0 0 2px var(--drama-red-300); }
+.pl-sheet .pl-sheet__row { display: flex; align-items: center; justify-content: space-between; min-height: 52px; margin-top: var(--space-3); padding: 0 var(--space-1); border-top: 1px solid var(--hairline); color: var(--text-1); font-size: var(--fs-body); }
+.pl-sheet .pl-sheet__row .icon { width: 20px; height: 20px; color: var(--text-3); }
+.pl-sheet .pl-sheet__text { max-width: 68ch; color: var(--text-2); font-size: var(--fs-callout); line-height: 1.5; }
+.pl-sheet .pl-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pl-sheet--about .btn { justify-self: start; margin-top: var(--space-2); }
