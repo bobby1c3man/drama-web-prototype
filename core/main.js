@@ -32,7 +32,7 @@ function replaceAddress(url) {
 export function applyVariant(id) {
   const v = getVariant(id);
   const link = document.getElementById('variant-css');
-  if (link && link.getAttribute('href') !== v.stylesheet) link.setAttribute('href', v.stylesheet);
+  if (link && String(link.getAttribute('href')).split('?')[0] !== v.stylesheet) link.setAttribute('href', v.stylesheet);
   document.documentElement.dataset.variant = v.id;
   if (state.get().variant !== v.id) state.set({ variant: v.id });
   try {

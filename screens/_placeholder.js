@@ -3,6 +3,8 @@ import { h } from '../core/ui.js';
 
 /** The short "did not load" message with a Reload button, styled by index.html's inline .boot-fail rules so it works without other CSS. */
 export function failureView(detail) {
+  // The page starts over by itself first (index.html startAgain, once); the message is for when that did not help.
+  if (typeof globalThis.startAgain === 'function' && globalThis.startAgain()) return h('main', { class: 'boot-fail', 'aria-busy': 'true', 'aria-label': 'Loading' });
   const box = h('main', { class: 'boot-fail', role: 'alert' },
     h('h1', { tabindex: '-1' }, 'This page did not load'),
     h('p', {}, 'The connection may have dropped. Reload to try again.'),

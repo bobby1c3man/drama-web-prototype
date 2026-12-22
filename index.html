@@ -30,6 +30,29 @@
     .boot__slow .boot-reload { display: block; margin: 16px auto 0; }
     .boot-reload:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 3px; }
   </style>
+  <script id="style-retry">
+    /* A stylesheet whose request fails is asked for again, up to three times, at a new address; the screens' own waits hear only the last failure. Inline, so it is there before any file. */
+    addEventListener('error', function (e) {
+      var l = e.target;
+      if (!l || l.tagName !== 'LINK' || l.rel !== 'stylesheet') return;
+      var base = String(l.getAttribute('href')).split('?')[0];
+      var n = l.retryOf === base ? l.retryN + 1 : 1;
+      if (n > 3) return;
+      e.stopImmediatePropagation();
+      l.retryOf = base; l.retryN = n;
+      setTimeout(function () { if (String(l.getAttribute('href')).split('?')[0] === base) l.setAttribute('href', base + '?retry=' + n); }, [250, 600, 1200][n - 1]);
+    }, true);
+    /* A script whose first request was lost cannot be asked for again on the same page: start the page over, once in 20 seconds. False (show the message instead) when that was just tried, or where there is no storage to count in. */
+    function startAgain() {
+      try {
+        var k = 'drama-start-again' + (location.search || ''), now = Date.now();
+        if (now - (Number(sessionStorage.getItem(k)) || 0) < 20000) return false;
+        sessionStorage.setItem(k, String(now));
+      } catch (e) { return false; }
+      location.reload();
+      return true;
+    }
+  </script>
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/base.css">
   <link rel="stylesheet" id="variant-css" href="themes/velvet.css">
@@ -54,7 +77,7 @@
   <link rel="preload" href="data/series.json" as="fetch" crossorigin>
   <link rel="preload" href="data/pricing.json" as="fetch" crossorigin>
   <link rel="preload" href="assets/icons.svg" as="fetch" crossorigin>
-  <script type="module" src="core/main.js" onerror="document.documentElement.classList.add('boot-slow')"></script>
+  <script type="module" src="core/main.js" onerror="startAgain() || document.documentElement.classList.add('boot-slow')"></script>
   <script>setTimeout(function () { var d = document.documentElement; if (!d.classList.contains('is-ready')) d.classList.add('boot-slow'); }, 15000);</script>
 </head>
 <body>
