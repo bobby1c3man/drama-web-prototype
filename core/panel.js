@@ -1,4 +1,4 @@
-// Prototype panel for presenters: a small round button (left edge over video and below a lock gate there, at the page end on phone pages and on desktop pages narrower than 1344 px, the bottom-left corner on the desktop player and wider desktop pages; never inside the compare page) that opens a sheet with the look switch, the layout switches (phone player, desktop player, lock mark, and app option at the lock), the ad-visitor start, jump to the lock, episode length, links to the flow and compare pages, reset, and the live event log.
+// Prototype panel for presenters: a small round button (left edge over video and below a lock gate there, at the page end on phone pages and on desktop pages narrower than 1344 px, the bottom-left corner on the desktop player and wider desktop pages; never inside the compare page) that opens a sheet with the look switch, the layout switches (phone player, desktop player, lock mark, and app option at the lock), the ad-visitor start, jump to the lock, replay the opening, episode length, links to the flow and compare pages, reset, and the live event log.
 import { VARIANTS, getVariant } from './variants.js';
 import { AD_ENTRY } from './entry.js';
 
@@ -75,8 +75,8 @@ export function startAdVisit({ state, navigate, source = 'ad' }) {
   return navigate(AD_ENTRY);
 }
 
-/** Mount the pill and wire the sheet. deps = {router, state, data, ui, applyVariant}. Inside the compare page there is no pill. */
-export function mountPanel({ router, state, data, ui, applyVariant }) {
+/** Mount the pill and wire the sheet. deps = {router, state, data, ui, applyVariant, replayOpening}. Inside the compare page there is no pill. */
+export function mountPanel({ router, state, data, ui, applyVariant, replayOpening = null }) {
   const { h, sheet } = ui;
   if (inCompareFrame()) return { open() {}, place() {}, el: null };
 
@@ -221,10 +221,10 @@ export function mountPanel({ router, state, data, ui, applyVariant }) {
 
     const lockGroup = segGroup('Lock mark',
       [
-        { value: 'max', label: 'MAX tag', sub: () => 'Gold corner tag' },
         { value: 'padlock', label: 'Padlock', sub: () => 'Dark tab, padlock' },
+        { value: 'max', label: 'MAX tag', sub: () => 'Gold corner tag' },
       ],
-      (st) => (st.overrides || {}).lockMark || 'max',
+      (st) => (st.overrides || {}).lockMark || 'padlock',
       (v) => state.setOverride('lockMark', v));
 
     const appGroup = segGroup('App option at the lock',
@@ -235,17 +235,34 @@ export function mountPanel({ router, state, data, ui, applyVariant }) {
       (st) => !!(st.overrides || {}).appAtLock,
       (v) => state.setOverride('appAtLock', v));
 
+    const promoGroup = segGroup('App download before purchase',
+      [
+        { value: true, label: 'On', sub: () => 'QR card and app bar' },
+        { value: false, label: 'Off', sub: () => 'Only after purchase' },
+      ],
+      (st) => (st.overrides || {}).appPromo !== false,
+      (v) => state.setOverride('appPromo', v));
+
+    const motionGroup = segGroup('Motion',
+      [
+        { value: 'full', label: 'Full', sub: () => 'The whole show' },
+        { value: 'calm', label: 'Calm', sub: () => 'Short fades only' },
+      ],
+      (st) => (st.overrides || {}).motion || 'full',
+      (v) => state.setOverride('motion', v));
+
     const lengthGroup = segGroup('Episode length',
       [{ value: null, label: 'Real length' }, { value: 8, label: '8 s demo' }],
       (st) => st.demoEpisodeSeconds ?? null,
       (v) => state.set({ demoEpisodeSeconds: v }));
 
-    const groups = [variantGroup, phoneGroup, deskGroup, lockGroup, appGroup, lengthGroup];
+    const groups = [variantGroup, phoneGroup, deskGroup, lockGroup, appGroup, promoGroup, motionGroup, lengthGroup];
 
     const content = h('div', { class: 'proto-panel' },
       h('h2', { class: 't-title-3' }, 'Prototype'),
       h('p', { class: 't-footnote proto-panel__note' }, 'For presenting only; not part of the site.'),
       variantGroup.el,
+      motionGroup.el,
       h('section', { class: 'proto-panel__group' }, h('h3', { class: 't-headline' }, 'Jump in'),
         h('div', { class: 'proto-panel__actions' },
           h('button', { type: 'button', class: 'btn btn--primary btn--m', onclick: () => {
@@ -257,14 +274,19 @@ export function mountPanel({ router, state, data, ui, applyVariant }) {
             const s = data.series(id);
             if (!s) { ui.toast('No series data yet'); return; }
             const ep = Math.max(1, Number(s.freeEpisodes) || 1);
-            state.update((st) => ({ progress: { ...st.progress, [id]: { ep, t: Date.now() } } }));
+            state.update((st) => ({ progress: { ...st.progress, [id]: { ep, t: Date.now(), pos: (st.demoEpisodeSeconds || 12) - 4 } } })); // four seconds before the lock
             sheet.close('action');
             router.navigate(`/watch/${id}/${ep}`);
-          } }, 'Jump to the lock'))),
+          } }, 'Jump to the lock'),
+          replayOpening ? h('button', { type: 'button', class: 'btn btn--tertiary btn--m', onclick: async () => {
+            sheet.close('action');
+            if (!(await replayOpening())) ui.toast('Motion is calm, so the opening does not play');
+          } }, 'Replay the opening') : null)),
       phoneGroup.el,
       deskGroup.el,
       lockGroup.el,
       appGroup.el,
+      promoGroup.el,
       lengthGroup.el,
       h('section', { class: 'proto-panel__group' }, h('h3', { class: 't-headline' }, 'Pages'),
         h('div', { class: 'proto-panel__actions' },

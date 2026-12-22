@@ -1,4 +1,4 @@
-// Shared UI helpers: h() element builder, icon() with the sprite inlined at boot, the bottom sheet (focus trap, Escape, backdrop, focus return, and a kept presenter sheet that holds others back), the toast live region (lifted above a bottom bar), formatViews, money, ensureStyle, and reduced motion.
+// Shared UI helpers: h() element builder, icon() with the sprite inlined at boot, the bottom sheet (focus trap, Escape, backdrop, focus return, and a kept presenter sheet that holds others back), the toast live region (lifted above a bottom bar), formatViews, money, ensureStyle, reduced motion, and moment(), the one-line hook a screen sends to the motion engine.
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const SVG_TAGS = new Set(['svg', 'use', 'path', 'g', 'circle', 'rect', 'line', 'polyline', 'polygon', 'defs', 'linearGradient', 'radialGradient', 'stop', 'text']);
@@ -291,4 +291,18 @@ export function toast(text, { ms = 2600 } = {}) {
   el.classList.add('is-on');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('is-on'), ms);
+}
+
+const early = []; // moments sent before the motion engine is in (it loads after the first screen)
+let momentSink = null;
+/** Tell the motion engine a story moment happened: moment('lock', gateEl, {trigger}). Does nothing visible without the engine, and never throws. */
+export function moment(name, el, info = {}) {
+  if (momentSink) { try { momentSink({ name, el, info }); } catch (e) { console.warn('[motion]', e); } return; }
+  early.push({ name, el, info, t: Date.now() });
+  if (early.length > 12) early.shift();
+}
+/** The engine (core/motion.js) takes the moments from here on; those sent in the last 2 s play now. */
+export function drainMoments(sink) {
+  momentSink = sink;
+  for (const m of early.splice(0)) if (Date.now() - m.t < 2000) moment(m.name, m.el, m.info);
 }

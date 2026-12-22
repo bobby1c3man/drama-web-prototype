@@ -1,5 +1,5 @@
 // The episode list the player and the series page share. episodeGrid: a season accordion of numbered cells in four states (default, current, watched, and locked) with the MAX or padlock lock mark, one Tab stop per season and the arrow keys inside it. episodeStrip: one sideways row that starts at the current episode, one Tab stop with the left and right arrows.
-import { h, icon, ensureStyle } from '../core/ui.js';
+import { h, icon, ensureStyle, moment } from '../core/ui.js';
 import { seasonRanges, initialOpenSeasons, cellFlags, cellLabelText, gridMove } from './player/logic.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -135,7 +135,7 @@ export function episodeGrid(ctx, { series, currentEp = null, onPick } = {}) {
     const head = h('button', { class: 'ep-season__head', type: 'button', 'aria-expanded': String(isOpen), 'aria-controls': listId },
       h('span', { class: 'ep-season__label' }, `Season ${r.n} · ${r.count} episodes`),
       icon('chevron-down', { className: 'ep-season__chev' }));
-    head.addEventListener('click', () => setOpen(r.n, head.getAttribute('aria-expanded') !== 'true'));
+    head.addEventListener('click', () => { setOpen(r.n, head.getAttribute('aria-expanded') !== 'true'); if (!list.hidden) moment('episodes', list); });
     for (let ep = r.start; ep <= r.end; ep++) {
       const c = makeCell(ep, onPick);
       cells.set(ep, c);
@@ -153,6 +153,7 @@ export function episodeGrid(ctx, { series, currentEp = null, onPick } = {}) {
     for (const x of heads.values()) x.place();
   };
   refresh();
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => moment('episodes', root));
 
   root.setCurrent = (ep) => {
     cur = ep == null ? null : Number(ep);

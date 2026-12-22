@@ -19,7 +19,6 @@
 }
 .home-rows .hero__slide.is-active { opacity: 1; visibility: visible; transition-delay: 0s; }
 .home-rows .hero__media { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: var(--surface-1); }
-.home-rows .hero__bg { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
 .home-rows .hero__media::after {
   content: ""; position: absolute; inset: 0;
   /* deep enough in the text zone that a poster's own title art does not ghost behind ours */
@@ -51,7 +50,35 @@
 .home-rows .hero__actions { display: flex; gap: var(--space-2); width: 100%; margin-top: var(--space-2); }
 .home-rows .hero__watch { flex: 1 1 auto; }
 .home-rows .hero__more { flex: none; }
-.home-rows .hero__poster { display: none; }
+
+/* The living scene behind every slide (screens/living-poster.js). It shows a still at once and wakes into the scene. */
+.home-rows .hero__living { z-index: -2; background: var(--surface-1); }
+.home-rows .hero.has-living .hero__media { background: none; }
+/* The veil belongs to the hero while the scene plays, so it never dips while the words change */
+.home-rows .hero.has-living .hero__slide .hero__media::after { background: none; }
+.home-rows .hero.has-living .hero__living::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(to bottom,
+    rgba(17, 17, 17, 0) 40%,
+    color-mix(in srgb, var(--bg) 62%, transparent) 57%,
+    color-mix(in srgb, var(--bg) 90%, transparent) 71%,
+    var(--bg) 97%);
+}
+/* Over the moving stage the scene fades out at its foot, with no line where it ends */
+html[data-stage="on"] .home-rows .hero__living { -webkit-mask-image: linear-gradient(#000 calc(100% - 120px), transparent); mask-image: linear-gradient(#000 calc(100% - 120px), transparent); }
+/* The tag sits highest, over the brightest part of the picture: it carries its own soft shade, and red reads as Red 300 (System Red is 3.9:1 here) */
+.home-rows .hero.has-living .hero__text .trend-tag {
+  margin: -14px -40px -14px -28px; padding: 14px 40px 14px 28px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 82%, transparent) 30%, color-mix(in srgb, var(--bg) 62%, transparent) 62%, transparent);
+}
+.home-rows .hero.has-living .hero__text .trend-tag--exclusive { color: var(--drama-red-300); }
+/* A slide's words leave at once and the next ones arrive with the picture */
+.home-rows .hero.has-living .hero__slide { transition: opacity 200ms var(--ease-out), visibility 0s linear 200ms; }
+.home-rows .hero.has-living .hero__slide.is-active { transition: opacity 420ms var(--ease-out) 260ms, visibility 0s linear 0s; }
+@media (prefers-reduced-motion: no-preference) {
+  .home-rows .hero.has-living .hero__slide .hero__text { transform: translateY(14px); transition: transform 0s linear 200ms; }
+  .home-rows .hero.has-living .hero__slide.is-active .hero__text { transform: none; transition: transform 700ms var(--ease-out) 260ms; }
+}
 
 .home-rows .hero__controls {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
@@ -79,7 +106,6 @@
 
 @media (min-width: 768px) {
   .home-rows { --hero-h: 620px; }
-  .home-rows .hero__bg { object-position: center; filter: blur(40px) saturate(1.25) brightness(0.62); transform: scale(1.25); }
   .home-rows .hero__media::after {
     background:
       linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 72%, transparent) 38%, rgba(17, 17, 17, 0) 72%),
@@ -94,12 +120,12 @@
   .home-rows .hero__tagline { font-size: var(--fs-title-3); line-height: var(--lh-title-3); }
   .home-rows .hero__actions { width: auto; }
   .home-rows .hero__watch { flex: none; }
-  .home-rows .hero__poster {
-    display: block; width: clamp(220px, 22vw, 300px); aspect-ratio: 7 / 11;
-    border-radius: 16px; overflow: hidden; background: var(--surface-2);
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--hairline);
+  /* The scene fills the whole hero with its people on the right */
+  .home-rows .hero.has-living .hero__living::after {
+    background:
+      linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 90%, transparent) 22%, color-mix(in srgb, var(--bg) 55%, transparent) 40%, rgba(17, 17, 17, 0) 58%),
+      linear-gradient(to bottom, rgba(17, 17, 17, 0) 62%, var(--bg) 100%);
   }
-  .home-rows .hero__poster img { width: 100%; height: 100%; object-fit: cover; }
   .home-rows .hero__controls { left: var(--rows-pad); right: auto; bottom: var(--space-6); padding: 0; gap: var(--space-3); }
   .home-rows .hero__picks { gap: var(--space-2); }
   .home-rows .hero__pick { width: 56px; height: 88px; border-radius: 8px; overflow: hidden; opacity: 0.62; box-shadow: 0 0 0 1px var(--hairline); transition: opacity var(--dur-2) var(--ease-out); }

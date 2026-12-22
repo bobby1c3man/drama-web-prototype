@@ -1,4 +1,4 @@
-// Boot: starts through the claude.ai hot reload when present, retries a failed screen import or data fetch (then shows a Reload message, never a blank page; index.html shows the loading state until the first screen), opens a plain #name entry (a look, the ad entry, or a presenter page) on load and when one is typed on an open page, applies a flow link's ?step=, picks the variant, loads data and only the first route's screen (the rest after the first render), builds ctx.layout, re-renders when the look or the 768 px band changes, records ad landings, names each tab, moves focus on route changes, closes a sheet on Back or a link, mounts the prototype panel, and keeps the route and typed text across a republish.
+// Boot: starts through the claude.ai hot reload when present, retries a failed screen import or data fetch (then shows a Reload message, never a blank page; index.html shows the loading state until the first screen), opens a plain #name entry (a look, the ad entry, or a presenter page) on load and when one is typed on an open page, applies a flow link's ?step=, picks the variant, loads data and only the first route's screen (the rest after the first render), builds ctx.layout, re-renders when the look or the 768 px band changes, records ad landings, names each tab, moves focus on route changes, closes a sheet on Back or a link, mounts the prototype panel, plays the opening title on the first home visit of a session, starts the motion engine after the first screen (and never waits for it), and keeps the route and typed text across a republish.
 import { createRouter, compile, parseLocation } from './router.js';
 import * as state from './state.js';
 import { dataApi, load } from './data.js';
@@ -7,7 +7,7 @@ import { VARIANTS, getVariant, isVariant, resolveLayout, layoutKey } from './var
 import { entryFor } from './entry.js';
 import { routeName, routeTitle, startWithHot, snapshotOf, restoreOf, draftsFrom, lazyScreen, retry, retryUrl } from './shell.js';
 import { loadFailed, failureView } from '../screens/_placeholder.js';
-import { mountPanel, clearVisitSession } from './panel.js';
+import { mountPanel, clearVisitSession, inCompareFrame } from './panel.js';
 
 // Module path, the route it serves, and a readable name (for the placeholder when the module is missing).
 const SCREENS = [
@@ -59,6 +59,8 @@ function markLayout(L) {
   d.deskPlayer = L.deskPlayer;
   d.lockMark = L.lockMark;
   d.appAtLock = String(L.appAtLock);
+  d.appPromo = String(L.appPromo);
+  d.motion = L.motion;
 }
 
 function pathOf(route) {
@@ -136,6 +138,21 @@ function restoreDrafts(drafts) {
   }
 }
 
+/** A play() function when this visit gets the opening title, or null. Never throws. */
+async function openingFor({ look, restored }) {
+  try {
+    const st = state.get();
+    const { openerWanted, openingSeen, prepareOpener } = await import('./opener.js');
+    const ad = /[?&]src=ad\b/.test(location.search + location.hash);
+    const setting = (st.overrides || {}).motion === 'calm' ? 'calm' : ui.prefersReducedMotion() ? 'off' : 'full';
+    if (!openerWanted({ path: '/', level: setting, seen: openingSeen(look), ad, framed: inCompareFrame(), restored })) return null;
+    return await prepareOpener({ look });
+  } catch (e) {
+    console.warn('[opening] not played:', e && e.message);
+    return null;
+  }
+}
+
 async function boot(hotData = {}) {
   const restore = restoreOf(hotData);
   if (restore.state) state.set(restore.state); // a republish while storage was off: the visitor carries over
@@ -163,6 +180,8 @@ async function boot(hotData = {}) {
   const lazies = SCREENS.map((entry) => lazyScreen(entry[1], () => loadScreen(entry)));
   const firstPath = parseLocation('#' + (startPath || location.hash.slice(1) || '/')).path;
   const first = lazies.find((l) => compile(l.pattern).match(firstPath));
+  // The opening title loads beside the first home screen and never holds it back: not in within a moment of the page being ready, it does not play.
+  const opening = firstPath === '/' ? openingFor({ look: document.documentElement.dataset.variant, restored: !!restore.route }) : null;
   const [res] = await Promise.all([load(), first ? first.load() : null]);
   if (!res.ok) {
     console.error('[data] not loaded after its retries:', res.error);
@@ -190,6 +209,7 @@ async function boot(hotData = {}) {
   // As a route starts: name it on <html> (base.css places the toast by it), give the tab its title, and close a sheet that belongs
   // to what the visitor left: on Back, Forward, or a link, and whenever another screen takes over (a screen's own re-render keeps it).
   const onNavigate = (route, { external, sameScreen }) => {
+    if (freeze && !sameScreen && document.documentElement.dataset.route === 'watch') freeze(outlet); // the way back starts from the picture
     document.documentElement.dataset.route = routeName(route.path);
     document.title = routeTitle(route, dataApi);
     if ((external || !sameScreen) && ui.sheet.isOpen()) ui.sheet.close('navigate');
@@ -197,7 +217,13 @@ async function boot(hotData = {}) {
 
   let panel = null; // mounted below; places the prototype pill after every render
   let drafts = restore.drafts;
-  const onRoute = (route, { fresh, how }) => {
+  let motion = null; // core/motion.js, once it is in (after the first screen)
+  let morph = null; // core/morph.js: the poster morph around a render
+  let freeze = null;
+  let shown = null; // the last rendered {route, el}, for a motion engine that arrives later
+  const onRoute = (route, { fresh, how, el }) => {
+    shown = { route, el };
+    if (motion) motion.screen(route, el, { fresh, how });
     recordLanding(route);
     if (panel && typeof panel.place === 'function') panel.place();
     if (drafts) { restoreDrafts(drafts); drafts = null; }
@@ -227,7 +253,8 @@ async function boot(hotData = {}) {
     router.navigate(entry.path, { replace: true }); // the name leaves the address, so a reload stays where the visitor is
     return true;
   };
-  const router = createRouter({ win: window, doc: document, outlet, context: ctxExtra, onNavigate, onRoute, intercept });
+  try { history.scrollRestoration = 'manual'; } catch { /* the host keeps it */ } // Back puts the home where it was itself (core/morph.js); the browser's own jump would move the page before the morph
+  const router = createRouter({ win: window, doc: document, outlet, context: ctxExtra, onNavigate, onRoute, intercept, swap: (run, info) => (morph ? morph(run, info) : run()) });
   for (const l of lazies) router.register(l.pattern, l);
   for (const [alias, target] of ALIASES) {
     const l = lazies.find((x) => x.pattern === target);
@@ -239,7 +266,8 @@ async function boot(hotData = {}) {
     if (layoutKey(state.get(), window.innerWidth) === renderedKey) return;
     router.navigate(pathOf(router.current()), { replace: true });
   };
-  state.subscribe((st) => {
+  state.subscribe((st, meta) => {
+    if ((meta && meta.reset) || st.variant !== document.documentElement.dataset.variant) motion.resetLocks(); // a new visitor or a new look sees the lock in full
     if (entering) return;
     if (st.variant !== document.documentElement.dataset.variant) applyVariant(st.variant);
     rerenderIfChanged();
@@ -251,10 +279,32 @@ async function boot(hotData = {}) {
   });
 
   window.drama = { router, state, data: dataApi, ui, applyVariant, layout: currentLayout }; // for the console and the flow page
-  panel = mountPanel({ router, state, data: dataApi, ui, applyVariant });
+  /** The panel's "Replay the opening": the home of the current look, then its opening title over it. False when motion is calm or off. */
+  const replayOpening = async () => {
+    const { prepareOpener } = await import('./opener.js');
+    const play = await prepareOpener({ look: document.documentElement.dataset.variant, force: true });
+    if (!play) return false;
+    document.documentElement.classList.add('m-opening'); // no morph under the opening
+    if (router.current().path !== '/') await router.navigate('/'); else window.scrollTo(0, 0);
+    play();
+    return true;
+  };
+  window.drama.replayOpening = replayOpening;
+  panel = mountPanel({ router, state, data: dataApi, ui, applyVariant, replayOpening });
   await router.start(startPath ? { path: startPath } : {});
   if (!outlet.firstElementChild) { showFailure('the first screen did not render'); return; } // a render that threw leaves the outlet empty
+  const play = opening ? await Promise.race([opening, new Promise((r) => setTimeout(r, 350))]) : null;
+  if (play) play().catch((e) => console.warn('[opening]', e)); // over the ready page, in the frame the loading state goes
   document.documentElement.classList.add('is-ready');
+
+  // Motion comes last and is never needed: without it every screen works as drawn.
+  Promise.all([import('./motion.js'), import('./morph.js')]).then(([mo, mp]) => {
+    motion = mo.motion;
+    morph = mp.createSwap({ data: dataApi });
+    freeze = mp.freezeVideo;
+    window.drama.motion = motion;
+    return motion.start(shown || {});
+  }).catch((e) => console.warn('[motion] not running:', e && e.message));
 
   // The other screens load while the page is idle, so later steps open at once.
   const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 600));

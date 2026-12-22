@@ -80,6 +80,18 @@
 }
 .home-feed .feed__still { width: 100%; height: 100%; object-fit: cover; }
 .home-feed .ha-video { object-position: center; }
+/* Planes at different distances while a series passes: --go runs from 1 (below) through 0 (on screen) to -1 (above), set by feed.js */
+.home-feed .feed__item { --go: 0; }
+.home-feed .feed__frame :is(.feed__still, .ha-video) { transform: translate3d(0, calc(var(--go) * -26%), 0) scale(calc(1.06 + max(var(--go), -1 * var(--go)) * 0.12)); }
+.home-feed .feed__body { transform: translate3d(0, calc(var(--go) * 22vh), 0); opacity: calc(1.25 - max(var(--go), -1 * var(--go)) * 1.7); }
+/* The trailer's own veil, so the words stay readable over any shot, a white suit included */
+@media (max-width: 767px) {
+  .home-feed .feed__frame::after {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(to bottom, transparent 42%, color-mix(in srgb, var(--feed-veil, var(--bg)) 72%, transparent) 60%, color-mix(in srgb, var(--feed-veil, var(--bg)) 90%, transparent) 76%, var(--feed-veil, var(--bg)) 100%);
+  }
+  [data-variant="midnight"] .home-feed { --feed-veil: #232F3D; }
+}
 .home-feed .feed__media::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background:
@@ -319,10 +331,22 @@
   position: absolute; inset: -48px; width: calc(100% + 96px); height: calc(100% + 96px); max-width: none;
   object-fit: cover; filter: blur(40px) saturate(1.3) brightness(0.5);
 }
-/* Phones: the frame starts under the header, as wide as the screen (at most 440 px, centered), so its title art shows whole; the panel covers its foot */
+/* Phones: the trailer carries no lettering, so the frame rises behind the header and its faces sit clear above the panel, which covers its foot */
 .home-billboard .bb-hero__frame {
-  position: absolute; top: calc(var(--safe-top) + var(--bb-head)); left: 50%; transform: translateX(-50%);
+  position: absolute; top: calc(var(--safe-top) - 84px); left: 50%; transform: translateX(-50%);
   width: min(100%, 440px); aspect-ratio: 9 / 16; overflow: hidden; background: var(--surface-1);
+}
+/* The living backdrop (desktop) lies over the blurred still and under the trailer */
+.home-billboard .bb-hero__living { z-index: 0; }
+.home-billboard .bb-hero__living ~ .bb-hero__frame { z-index: 1; }
+@media (max-width: 767px) {
+  /* The logo and Sign in keep a dark ground over the trailer's raised top */
+  .home-billboard .bb-hero__frame::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+      linear-gradient(color-mix(in srgb, var(--bg) 92%, transparent) 84px, color-mix(in srgb, var(--bg) 78%, transparent) 124px, transparent 200px),
+      linear-gradient(transparent 52%, color-mix(in srgb, var(--bg) 66%, transparent) 66%, var(--bg) 100%);
+  }
 }
 .home-billboard .bb-hero__still { width: 100%; height: 100%; object-fit: cover; }
 .home-billboard .ha-video { object-position: center; }

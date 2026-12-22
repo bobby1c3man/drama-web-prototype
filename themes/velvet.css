@@ -236,3 +236,21 @@
 [data-variant="velvet"] .handoff .ah-code__box { background: var(--vv-cell); box-shadow: inset 0 0 0 1px var(--vv-ctl-line); }
 [data-variant="velvet"] .handoff .ah-code__box.is-filled { background: var(--vv-track); }
 [data-variant="velvet"] .handoff .ah-code__box.is-active { box-shadow: inset 0 0 0 2px var(--accent-text); }
+
+/* ==========================================================================
+   10. The theater (motion/velvet.js): the paywall's valance and the gold stitching. Both are drawn by script and simply absent without it.
+   ========================================================================== */
+[data-variant="velvet"] .sheet > .vv-valance { position: absolute; z-index: 1; top: 0; left: 0; right: 0; height: 68px; overflow: hidden; border-radius: inherit; border-bottom-left-radius: 0; border-bottom-right-radius: 0; pointer-events: none; }
+[data-variant="velvet"] .sheet.has-valance .sheet__handle { position: relative; z-index: 2; background: rgba(255, 255, 255, 0.62); }
+[data-variant="velvet"] .sheet.has-valance .sheet__close { z-index: 2; background: rgba(28, 10, 13, 0.82); }
+[data-variant="velvet"] .sheet.has-valance .sheet__body { padding-top: 42px; }
+@media (min-width: 768px) {
+  [data-variant="velvet"] .sheet > .vv-valance { height: 96px; }
+  [data-variant="velvet"] .sheet.has-valance .sheet__body { padding-top: 72px; }
+}
+[data-variant="velvet"] .vv-stitch { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+/* The cloth hangs behind the sign-in, account, and welcome pages too, and their panels read as programs lit from the stage. */
+html[data-stage="on"][data-variant="velvet"] :is(.signin, .welcome-page) { background-color: transparent; }
+@media (min-width: 768px) { html[data-stage="on"][data-variant="velvet"] .signin__panel { box-shadow: inset 0 0 0 1px var(--hairline), 0 24px 64px rgba(0, 0, 0, 0.5); } }
+[data-variant="velvet"] .vv-cloth { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+@media (prefers-reduced-motion: reduce) { [data-variant="velvet"] :is(.vv-valance, .vv-stitch) { display: none; } }

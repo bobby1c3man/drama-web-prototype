@@ -24,6 +24,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip; /* no sideways page scroll at 390 or 1440 */
 }
+#app { overflow-x: clip; } /* Safari does not pass the body's clip on to the page, so a wide light or shadow would let the page slide sideways */
 html.has-sheet body { overflow: hidden; }
 #app { min-height: 100dvh; }
 
@@ -251,6 +252,7 @@ html.has-sheet[data-route] .toast.is-on { transform: translate(-50%, 0); }
   border: 1px solid var(--hairline-strong); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
   opacity: 0.85;
 }
+html.has-sheet:not(:has(.sheet--panel)) .proto-pill[data-mode="corner"] { z-index: calc(var(--z-sheet) + 1); } /* the presenter's button works over the site's own sheets on desktop */
 .proto-pill__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sys-purple); }
 .proto-pill__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .proto-pill[data-mode="edge"] { bottom: auto; top: max(50%, calc(var(--pill-below, 0px) + var(--space-3) + var(--tap) / 2)); transform: translateY(-50%); opacity: 0.72; }

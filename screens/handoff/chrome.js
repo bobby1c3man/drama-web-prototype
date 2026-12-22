@@ -15,7 +15,7 @@ function fallbackHeader(ctx) {
 function fallbackFooter() {
   return h('footer', { class: 'hf-footer' },
     h('nav', { class: 'hf-footer__links', 'aria-label': 'Legal' },
-      h('a', { class: 'link', href: '#/legal/terms' }, 'Terms of Use'),
+      h('a', { class: 'link', href: '#/legal/terms' }, 'Terms of Service'),
       h('a', { class: 'link', href: '#/legal/privacy' }, 'Privacy Policy'),
       h('a', { class: 'link', href: '#/legal/refund' }, 'Refund Policy')),
     h('div', { class: 'hf-footer__stores' },

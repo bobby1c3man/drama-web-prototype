@@ -38,7 +38,7 @@ export function methodOrder(device) {
 /** The legal texts the consent line names, in order. */
 export const CONSENT_DOCS = ['terms', 'privacy', 'refund'];
 
-/** "By paying, you agree to the Terms of Use, the Privacy Policy, and the Refund Policy.", from the legal pages' titles. */
+/** "By paying, you agree to the Terms of Service, the Privacy Policy, and the Refund Policy.", from the legal pages' titles. */
 export function consentSentence() {
   const [a, b, c] = CONSENT_DOCS.map((id) => (legalDoc(id) || {}).title || id);
   return `By paying, you agree to the ${a}, the ${b}, and the ${c}.`;
@@ -311,7 +311,7 @@ export default {
           CONSENT_DOCS.map((id) => h('li', null, legalLink(id, (legalDoc(id) || {}).title || id))))),
       // A plan with no price yet cannot be bought: the order card says why, and the bar offers the other plans instead of Pay.
       v.available
-        ? h('div', { class: 'co-paybar' }, payBtn)
+        ? h('div', { class: 'co-paybar' }, h('p', { class: 'co-paybar__then t-num' }, v.thenText ? `${cap(v.thenText)} until you cancel` : `Renews at ${v.regularText} ${v.periodText} until you cancel`), payBtn)
         : h('div', { class: 'co-paybar co-paybar--unset' },
           h('button', { type: 'button', class: 'btn btn--primary btn--l btn--block', onclick: seeOtherPlans }, 'See other plans')));
 

@@ -213,7 +213,7 @@ export function digits(s, max = 6) {
 
 // The legal pages and the help page. The tab names match the page titles and the footer links.
 const DOCS = {
-  terms: { id: 'terms', title: 'Terms of Use', lead: 'The Drama Terms of Use text is being written.' },
+  terms: { id: 'terms', title: 'Terms of Service', lead: 'The Drama Terms of Service text is being written.' },
   privacy: { id: 'privacy', title: 'Privacy Policy', lead: 'The Drama Privacy Policy text is being written.' },
   refund: { id: 'refund', title: 'Refund Policy', lead: 'The Drama Refund Policy text is being written.' },
   contact: { id: 'contact', title: 'Help and support', lead: 'If something looks wrong, write to us first and we will fix it.' },

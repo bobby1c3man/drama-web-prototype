@@ -3,6 +3,7 @@ import { DEFAULT_OVERRIDES, isOverrideValue, normalizeOverrides } from './varian
 
 export const KEY = 'drama-proto-v1';
 const MAX_EVENTS = 300;
+const REV = 2; // 2: the lock mark default became the padlock; a state saved before it held the old default, not a choice
 // Prototype settings that survive a plain reset (the presenter's choices, not the visitor's state).
 const KEEP_ON_RESET = ['variant', 'demoEpisodeSeconds', 'overrides'];
 
@@ -17,6 +18,7 @@ export function defaults() {
     variant: 'velvet',
     demoEpisodeSeconds: null, // null = real length, 8 = demo
     events: [], // {name, t, props}
+    rev: REV,
     overrides: { ...DEFAULT_OVERRIDES, deskPlayer: null }, // panel switches: {phonePlayer: null|'immersive'|'page', lockMark: 'max'|'padlock', appAtLock, deskPlayer: null|'split'|'column'}
   };
 }
@@ -49,6 +51,7 @@ export function createStore({ storage = defaultStorage(), clock = () => Date.now
       if (!raw) return defaults();
       const parsed = JSON.parse(raw);
       const next = { ...defaults(), ...(parsed && typeof parsed === 'object' ? parsed : {}) };
+      if (!(parsed && parsed.rev >= 2)) { next.overrides = { ...next.overrides, lockMark: DEFAULT_OVERRIDES.lockMark }; next.rev = REV; }
       next.overrides = normalizeOverrides(next.overrides); // a saved state from before wave 2, or a partial one
       return next;
     } catch {

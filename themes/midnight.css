@@ -398,6 +398,7 @@
 /* The lock gate: a night shade over the blurred frame */
 :root[data-variant="midnight"] .player .pl-gate__bg { filter: blur(24px) saturate(0.6); }
 :root[data-variant="midnight"] .player .pl-gate__shade { background: linear-gradient(rgba(14, 18, 24, 0.55), rgba(14, 18, 24, 0.86)); }
+html[data-variant="midnight"]:not([data-motion="calm"]) .player .pl-gate__shade { background: linear-gradient(rgba(14, 18, 24, 0.24) 0, rgba(14, 18, 24, 0.72) 36%, rgba(14, 18, 24, 0.76) 66%, rgba(14, 18, 24, 0.40) 100%); } /* the printed picture stays in sight round the words */
 :root[data-variant="midnight"] .player .pl-gate__title { font-weight: 800; letter-spacing: -0.03em; color: var(--text-1); }
 :root[data-variant="midnight"] .player .pl-gate__sub { color: var(--text-2); }
 :root[data-variant="midnight"] .player .pl-end { background: rgba(14, 18, 24, 0.8); }
@@ -630,3 +631,29 @@
 /* ==========================================================================
    15. Reduced motion: base.css already stops transitions; nothing here animates
    ========================================================================== */
+
+/* ==========================================================================
+   12. The press (motion/midnight.js): halftone covers, set type, crop marks, and plates. Drawn by script and simply absent without it.
+   ========================================================================== */
+[data-variant="midnight"] .mn-screen { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
+[data-variant="midnight"] .mn-word { display: inline-block; overflow: hidden; margin: -0.12em -0.06em -0.2em; padding: 0.12em 0.06em 0.2em; vertical-align: top; white-space: nowrap; }
+[data-variant="midnight"] .mn-letter { display: inline-block; transform-origin: 0 100%; }
+[data-variant="midnight"] .mn-crop { position: absolute; z-index: 3; pointer-events: none; top: calc(var(--safe-top) + var(--feed-head) + var(--space-5) - 7px); left: 50%; width: calc(min(100% - 2 * var(--space-4), var(--mn-cover-w, 100%)) + 14px); height: 46%; transform: translateX(-50%); }
+[data-variant="midnight"] .mn-crop i { position: absolute; width: 14px; height: 14px; border: 0 solid rgba(245, 246, 248, 0.78); }
+[data-variant="midnight"] .mn-crop i:nth-child(1) { top: 0; left: 0; border-width: 1px 0 0 1px; }
+[data-variant="midnight"] .mn-crop i:nth-child(2) { top: 0; right: 0; border-width: 1px 1px 0 0; }
+[data-variant="midnight"] .mn-crop i:nth-child(n + 3) { display: none; } /* the page rises over the picture's foot */
+[data-variant="midnight"] .mn-plate { position: absolute; inset: -1px; z-index: 1; border: 2px solid #F5F6F8; border-radius: inherit; pointer-events: none; mix-blend-mode: screen; }
+[data-variant="midnight"] .mn-plate--red { border-color: #FF5C6F; }
+
+/* Phones, while the stage runs: the fog shows through the whole page. The picture's foot fades out by a mask, so the words stand on the fog itself (held under 4.5:1 by the scene's own light limit). */
+@media (max-width: 767px) {
+  html[data-stage="on"][data-variant="midnight"] .home-feed .feed__item:not(#_):not(#_) { background: rgba(38, 50, 65, 0.30); }
+  html[data-stage="on"][data-variant="midnight"] .home-feed .feed__frame:not(#_) { -webkit-mask-image: linear-gradient(#000 48%, transparent 70%); mask-image: linear-gradient(#000 48%, transparent 70%); }
+  html[data-stage="on"][data-variant="midnight"] .home-feed .feed__frame:not(#_)::after { background: none; }
+  html[data-stage="on"][data-variant="midnight"] .home-feed .feed__body:not(#_) { background: linear-gradient(to bottom, rgba(16, 22, 30, 0) 24px, rgba(16, 22, 30, 0.62) 110px, rgba(16, 22, 30, 0.30) 100%); }
+  html[data-stage="on"][data-variant="midnight"] .home-feed .feed__meta:not(#_) { color: var(--text-2); }
+}
+
+/* The fog stands behind the sign-in, account, and welcome pages too. */
+html[data-stage="on"][data-variant="midnight"] :is(.signin, .welcome-page) { background-color: transparent; }

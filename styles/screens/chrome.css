@@ -1,4 +1,4 @@
-/* Styles for the shared chrome in screens/chrome.js: the header, the footer, the Figma Series Card (.card--fig), and the Figma Trending tag. */
+/* Styles for the shared chrome in screens/chrome.js: the header, the footer (link columns, Download, and the operator line), the Figma Series Card (.card--fig), and the Figma Trending tag. */
 
 /* Header */
 .chrome-header {
@@ -55,7 +55,7 @@
   .chrome-header__logo img { height: 32px; }
 }
 
-/* Footer */
+/* Footer: the wordmark, the Company, Legal, and Support columns, Download, and who operates the site */
 .chrome-footer {
   --chrome-max: 1200px;
   margin-top: var(--space-7);
@@ -64,31 +64,40 @@
   /* room at the bottom for the prototype pill, so the last line is never under it */
   padding-bottom: calc(var(--space-7) + var(--safe-bottom));
 }
-.chrome-footer__inner {
-  display: grid; gap: var(--space-4);
+/* the doubled class keeps the column width over the skins' own footer padding, now that Download sits at the right edge */
+.chrome-footer .chrome-footer__inner.chrome-footer__inner {
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5) var(--space-3); align-items: start;
   max-width: calc(var(--chrome-max) + 2 * var(--gutter)); margin-inline: auto;
   padding: var(--space-5) var(--gutter) 0;
 }
+.chrome-footer__brand { grid-column: 1 / -1; display: grid; gap: var(--space-1); justify-items: start; }
 .chrome-footer__logo { display: inline-flex; align-items: center; min-height: var(--tap); border-radius: var(--radius-s); }
-.chrome-footer__logo img { height: 28px; width: auto; }
-.chrome-footer__legal { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); }
+.chrome-footer__logo img { height: 32px; width: auto; }
+.chrome-footer__line { font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); color: var(--text-3); }
+.chrome-footer__col, .chrome-footer__download { min-width: 0; }
+.chrome-footer__head { margin-bottom: var(--space-1); font-family: var(--font-text); font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); font-weight: var(--fw-semibold); color: var(--text-1); }
 .chrome-footer__link {
-  display: inline-flex; align-items: center; min-height: var(--tap);
+  display: inline-flex; align-items: center; min-height: var(--tap); min-width: var(--tap);
   font-size: var(--fs-callout); line-height: var(--lh-callout);
-  color: var(--text-2); text-decoration: underline; text-underline-offset: 3px;
+  color: var(--text-2); text-decoration: underline; text-decoration-color: var(--hairline-strong); text-underline-offset: 3px;
 }
 .chrome-footer__link:hover { color: var(--text-1); }
-.chrome-footer__stores { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.chrome-footer__download .chrome-footer__head { margin-bottom: var(--space-3); }
+.chrome-footer__get .dl-qr { display: none; }
+.chrome-footer__stores { display: grid; justify-items: start; gap: var(--space-2); }
 .chrome-footer__store { display: inline-flex; align-items: center; min-height: var(--tap); border-radius: var(--radius-s); }
 .chrome-footer__store img { height: 42px; width: auto; }
-.chrome-footer__help { display: grid; justify-items: start; }
-.chrome-footer__head { font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); font-weight: var(--fw-semibold); color: var(--text-1); }
-.chrome-footer__line { font-size: var(--fs-callout); line-height: var(--lh-callout); color: var(--text-2); }
-.chrome-footer__copy { font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--text-3); }
+.chrome-footer__copy { grid-column: 1 / -1; padding-top: var(--space-4); border-top: 1px solid var(--hairline); font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--text-3); }
 @media (min-width: 768px) {
-  .chrome-footer__inner { grid-template-columns: 1fr auto auto; align-items: center; column-gap: var(--space-6); }
-  .chrome-footer__help { grid-column: 1 / -1; grid-template-columns: repeat(5, auto); justify-content: start; align-items: center; column-gap: var(--space-5); }
-  .chrome-footer__copy { grid-column: 1 / -1; }
+  .chrome-footer .chrome-footer__inner.chrome-footer__inner { grid-template-columns: repeat(3, 1fr) auto; gap: var(--space-5); padding-top: var(--space-6); }
+  .chrome-footer__get { display: flex; gap: var(--space-3); align-items: start; }
+  .chrome-footer__get .dl-qr { display: block; }
+}
+@media (min-width: 768px) and (max-width: 1023px) { .chrome-footer__get { flex-direction: column; } }
+@media (min-width: 1024px) {
+  .chrome-footer .chrome-footer__inner.chrome-footer__inner { grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)) auto; }
+  .chrome-footer__brand { grid-column: auto; }
+  .chrome-footer__logo { margin-top: calc(-1 * var(--space-2)); }
 }
 
 /* Series card, Figma build: 7:11 poster, radius 10, the glass episode chip, the title, and a views caption. No MAX badge. */

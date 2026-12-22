@@ -1,4 +1,4 @@
-// The four design variants (velvet, premiere, midnight, marquee) with their default layouts, and resolveLayout, which builds ctx.layout from a variant, the panel overrides (phone player, desktop player, lock mark, app option at the lock), and the window width.
+// The four design variants (velvet, premiere, midnight, marquee) with their default layouts, and resolveLayout, which builds ctx.layout from a variant, the panel overrides (phone player, desktop player, lock mark, app option at the lock, app prompts, and motion), and the window width.
 
 export const WIDE_FROM = 768;
 export const DEFAULT_VARIANT = 'velvet';
@@ -17,8 +17,10 @@ export const OVERRIDE_CHOICES = {
   lockMark: ['max', 'padlock'],
   appAtLock: [false, true],
   deskPlayer: [null, 'split', 'column'],
+  appPromo: [true, false], // app download prompts before purchase: the QR card, the header QR, and the phone bar
+  motion: ['full', 'calm'],
 };
-export const DEFAULT_OVERRIDES = Object.freeze({ phonePlayer: null, lockMark: 'max', appAtLock: false });
+export const DEFAULT_OVERRIDES = Object.freeze({ phonePlayer: null, lockMark: 'padlock', appAtLock: false, appPromo: true, motion: 'full' });
 // Added after the first three: a saved state or a flow link may lack it, and absent means the look default, as null does.
 const OPTIONAL_OVERRIDES = ['deskPlayer'];
 
@@ -63,7 +65,7 @@ export function layoutFor(id, width) {
   return width >= WIDE_FROM ? v.home.wide : v.home.narrow;
 }
 
-/** ctx.layout: {home, phonePlayer, deskPlayer, lockMark, appAtLock} for a variant, a width, and the panel overrides. */
+/** ctx.layout: {home, phonePlayer, deskPlayer, lockMark, appAtLock, appPromo, motion} for a variant, a width, and the panel overrides. */
 export function resolveLayout(id, width, overrides) {
   const v = getVariant(id);
   const o = normalizeOverrides(overrides);
@@ -73,6 +75,8 @@ export function resolveLayout(id, width, overrides) {
     deskPlayer: o.deskPlayer || v.deskPlayer,
     lockMark: o.lockMark,
     appAtLock: o.appAtLock,
+    appPromo: o.appPromo,
+    motion: o.motion,
   };
 }
 

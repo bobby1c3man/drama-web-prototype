@@ -1,12 +1,35 @@
-// Home dispatcher: reads ctx.layout.home, loads ./home/<layout>.js (rows, feed, wall, or billboard), retries a failed import, falls back to rows when that module is missing (then the Reload message), and re-renders when a resize crosses the 768 px line into another layout.
+// Home dispatcher: reads ctx.layout.home, loads ./home/<layout>.js (rows, feed, wall, or billboard), retries a failed import, falls back to rows when that module is missing (then the Reload message), puts the marketing part above the footer, and re-renders when a resize crosses the 768 px line into another layout.
 import { h, ensureStyle } from '../core/ui.js';
-import { header, footer, card } from './chrome.js';
+import { header, footer as siteFooter, card } from './chrome.js';
+import { marketing } from './home/marketing.js';
 import { retry, retryUrl } from '../core/shell.js';
 import { failureView } from './_placeholder.js';
 
 const LAYOUTS = ['rows', 'feed', 'wall', 'billboard'];
 const WIDE = '(min-width: 768px)';
 
+/** What every layout puts at its end: the marketing part (how it works, the plans, the app, and questions), then the site footer. */
+function footer(ctx) {
+  let mk = null;
+  try { mk = marketing(ctx); } catch (e) { console.error('[home] marketing failed', e); }
+  return h('div', { class: 'home-end' }, mk, siteFooter(ctx));
+}
+
+/**
+ * The feed (midnight on phones) snaps one series per screen. Past the top of its last screen it scrolls freely, so the
+ * grid, the marketing part, and the footer read as one page. Returns a cleanup.
+ */
+function freeTail(root) {
+  const scroller = root.querySelector('.feed__scroller');
+  const tail = root.querySelector('.feed__end');
+  if (!scroller || !tail) return () => {};
+  const on = () => scroller.classList.toggle('is-tail', scroller.scrollTop >= tail.offsetTop - 2);
+  scroller.addEventListener('scroll', on, { passive: true });
+  on();
+  return () => scroller.removeEventListener('scroll', on);
+}
+
+let releaseTail = null;
 let active = null; // {mod, name, el}
 let mql = null;
 let onMedia = null;
@@ -50,7 +73,7 @@ async function loadLayout(name) {
 export default {
   pattern: '/',
   async render(ctx) {
-    await Promise.all([styleReady(ensureStyle('styles/screens/chrome.css')), styleReady(ensureStyle('styles/screens/home.css'))]);
+    await Promise.all([styleReady(ensureStyle('styles/screens/chrome.css')), styleReady(ensureStyle('styles/screens/home.css')), styleReady(ensureStyle('styles/screens/marketing.css'))]);
     if (typeof document !== 'undefined') document.title = 'Drama: short series';
     const name = wanted(ctx);
     let mod = await loadLayout(name);
@@ -72,10 +95,13 @@ export default {
       if (!inner) throw e;
     }
     active = { mod, name, used };
+    // The marketing part holds the plans, their terms, and the questions: the older band inside the layouts would repeat them.
+    if (inner && inner.querySelector('.mk')) inner.querySelectorAll('.max-band').forEach((el) => el.remove());
     return h('div', { class: ['home', 'home--' + used], dataset: { layout: used, requested: name } }, inner);
   },
 
   mount(el, ctx) {
+    releaseTail = freeTail(el);
     if (active && typeof active.mod.mount === 'function') {
       try { active.mod.mount(el.firstElementChild || el, ctx); } catch (e) { console.error('[home] mount failed', e); }
     }
@@ -97,6 +123,7 @@ export default {
   },
 
   unmount() {
+    if (releaseTail) { releaseTail(); releaseTail = null; }
     if (mql && onMedia) mql.removeEventListener('change', onMedia);
     mql = null; onMedia = null;
     if (active && typeof active.mod.unmount === 'function') {

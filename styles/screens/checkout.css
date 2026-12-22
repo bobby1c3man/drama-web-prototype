@@ -97,6 +97,7 @@ html:has(.checkout .co-paybar) { scroll-padding-bottom: 168px; }
   margin: 0 calc(-1 * var(--gutter)); padding: var(--space-3) var(--gutter) calc(var(--space-3) + var(--safe-bottom));
   background: linear-gradient(to bottom, transparent, var(--bg) var(--space-3));
 }
+.checkout .co-paybar__then { margin: 0; text-align: center; color: var(--text-2); font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); } /* the renewal price stays beside Pay on every screen height */
 .checkout .co-pay { gap: var(--space-2); }
 .checkout .co-form.is-processing .co-pay { background: var(--grad-primary); color: var(--on-primary, var(--white)); cursor: progress; }
 .checkout .co-spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.4); border-top-color: var(--white); animation: co-spin 0.8s linear infinite; }

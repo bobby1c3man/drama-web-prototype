@@ -1,5 +1,6 @@
 // Home layout "feed" (midnight on phones): a full-screen vertical feed, one series per screen with scroll snap, each previewing its first clip muted in a whole 9:16 frame; it also exports the shared preview-video controller and controls that home/billboard.js reuses.
 import { h, icon, ensureStyle, prefersReducedMotion, formatViews } from '../../core/ui.js';
+import { onFrame, level } from '../../core/motion.js';
 import { maxBand } from './max-band.js';
 
 const CSS = 'styles/screens/home-alt.css';
@@ -25,6 +26,13 @@ export function endReached(scrollTop, tailTop) {
 /** The "Sound off" pill shows once a preview plays or has played; before that (reduced motion, blocked autoplay) only Play shows. */
 export function soundShown(st) {
   return !!(st && (st.playing || st.started || st.soundOn));
+}
+
+/** A series' place on the way through the screen: 0 when it fills it, 1 a whole screen below, -1 a whole screen above. */
+export function passage(top, scrollTop, height) {
+  if (!(height > 0)) return 0;
+  const p = Math.max(-1, Math.min(1, (top - scrollTop) / height));
+  return Math.abs(p) < 0.002 ? 0 : p;
 }
 
 /** Fetch the next trailer only after this one has played a few seconds, so the first screen loads one clip. */
@@ -535,6 +543,21 @@ export function mount(root) {
   listen(scroller, 'scroll', () => {
     if (active < END && endReached(scroller.scrollTop, tail.offsetTop - items[0].offsetTop)) activate(END);
   }, { passive: true });
+
+  // Moving between series: the picture, the haze behind it, and the words travel at their own speeds, like planes at different distances (home-alt.css reads --go).
+  const placed = new Array(items.length).fill(null);
+  cleanups.push(onFrame(() => {
+    const full = level() === 'full';
+    const H = scroller.clientHeight || 1;
+    const top = scroller.scrollTop;
+    const near = Math.round(top / H);
+    for (let i = Math.max(0, near - 1); i <= Math.min(items.length - 1, near + 1); i += 1) {
+      const p = full ? passage(i * H, top, H).toFixed(3) : '0';
+      if (placed[i] === p) continue;
+      placed[i] = p;
+      items[i].style.setProperty('--go', p);
+    }
+  }));
 
   // Back on home: return to the series the visitor left from.
   if (lastIndex > 0) {

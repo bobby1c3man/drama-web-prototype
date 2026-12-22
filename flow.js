@@ -81,17 +81,17 @@ export function buildSteps() {
 
   const organic = [
     { id: 'home', lane: 'organic', title: 'Home', route: '/', demo: null,
-      desc: 'Someone types drama.com: the logo, Sign in, the series (rows, a feed, a wall, or a billboard by look), a MAX band with the plans and renewal terms, and a footer with the legal pages, store badges, and Help and support. No search and no language switch.',
-      events: [], make: () => ({}) },
+      desc: 'Someone types drama.com: the logo, Sign in, the series (rows, a feed, a wall, or a billboard by look), then how it works, the plans with their terms, the app with its QR, and four questions. The footer holds Company, Legal, Support, and Download. No search and no language switch.',
+      events: ['qr_view', 'store_click', 'plan_select'], make: () => ({}) },
     { id: 'series', lane: 'organic', title: 'Series page', route: `/series/${SERIES}`, demo: null,
-      desc: 'Poster, synopsis, "Watch episode 1", and the episode list with the lock marks.',
-      events: [], make: () => ({}) },
+      desc: 'Poster, synopsis, "Watch episode 1", and the episode list with a padlock on each episode past the free ones. Desktop adds the Download card, and phones a slim app strip.',
+      events: ['qr_view', 'store_click'], make: () => ({}) },
     { id: 'player', lane: 'organic', title: 'Player', route: `/watch/${SERIES}/1`, demo: 8,
       desc: `The same player as the ad path, with the same lock at episode ${lock}, paywall, and checkout.`,
       events: ['episode_start', 'episode_complete'], make: () => ({}) },
   ];
 
-  // Pages beside the paths: the returning member's web sign-in and the legal placeholders.
+  // Pages beside the paths: the returning member's web sign-in, the help pages, and the legal placeholders.
   const other = [
     { id: 'returning', lane: 'other', title: 'Returning member', route: '/signin', demo: null,
       desc: 'A member on another device gives the email they paid with and gets a sign-in link.',
@@ -99,8 +99,17 @@ export function buildSteps() {
     { id: 'account', lane: 'other', title: 'Web account', route: '/signin?next=account', demo: null,
       desc: 'A paid member sees the plan, the renewal, the email with Change, and "Cancel MAX".',
       events: ['subscription_cancel'], make: paid },
-    { id: 'legal', lane: 'other', title: 'Legal and help pages', route: '/legal/terms', demo: null,
-      desc: 'Terms of Use, Privacy Policy, Refund Policy, and Help and support: each says its Drama text is being written or set up.',
+    { id: 'cancel', lane: 'other', title: 'How to cancel', route: '/legal/how-to-cancel', demo: null,
+      desc: 'Four numbered steps, a button to the account, and what happens next. Open it here as a paid member and walk it to "MAX is cancelled".',
+      events: ['subscription_cancel'], make: paid },
+    { id: 'support', lane: 'other', title: 'Contact support', route: '/legal/contact', demo: null,
+      desc: 'Direct answers to the three common needs (cancel, billing, and access in the app), then the contact details, to be set.',
+      events: [], make: () => ({}) },
+    { id: 'pricing', lane: 'other', title: 'Pricing, FAQ, and About', route: '/legal/pricing', demo: null,
+      desc: 'The plans with the renewal terms in full and coins to be set, eight questions, and three sentences about Drama.',
+      events: ['plan_select'], make: () => ({}) },
+    { id: 'legal', lane: 'other', title: 'Legal pages', route: '/legal/terms', demo: null,
+      desc: 'Terms of Service, Privacy Policy, Cookie Policy, and Refund Policy: each says its Drama text is being written.',
       events: [], make: () => ({}) },
   ];
 

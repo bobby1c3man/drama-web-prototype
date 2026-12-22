@@ -1,0 +1,15 @@
+/* Living posters (.living): the still and, over it, the scene's canvas, which fades up once the layers are drawn. */
+.living { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.living__canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 700ms var(--ease-out); }
+.living.is-living .living__canvas { opacity: 1; }
+/* The still covers the box until living-poster.js sets its exact place, which lines it up with the scene */
+.living .living__still { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 30%; }
+.living .living__still.is-new { animation: living-in 420ms var(--ease-out) both; }
+html[data-motion="calm"] .living .living__still.is-new { animation-duration: 180ms; }
+@keyframes living-in { from { opacity: 0; } to { opacity: 1; } }
+/* A wide box: the poster stands right of the middle and melts away at its sides, as the scene does */
+.living--wide .living__still {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+}
+@media (prefers-reduced-motion: reduce) { .living__canvas { display: none; } .living .living__still.is-new { animation: none; } }

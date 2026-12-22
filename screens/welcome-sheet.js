@@ -1,5 +1,5 @@
 // The post-purchase welcome: "MAX is active", what was unlocked, Keep watching, Get the app, the access-link line with an inline email change, the example order number with Copy, a folded "Or sign in yourself" (the access email's words), and on desktop the QR card with the store badges and Copy link; a sheet over the resumed player (a modal on desktop).
-import { h, icon, sheet, toast, isDesktop } from '../core/ui.js';
+import { h, icon, sheet, toast, isDesktop, moment } from '../core/ui.js';
 import { styleReady, illustration, isMember, keepWatchingTarget } from './paywall-sheet.js';
 import { emailError, deviceFromUA } from './checkout.js';
 import { appLink } from './player/logic.js';
@@ -189,7 +189,7 @@ export function welcomeContent(ctx, { seriesId = null, ep = null, mode = 'sheet'
 
   const qr = desktop
     ? h('aside', { class: 'wl-qr', 'aria-labelledby': id + '-qr' },
-      h('div', { class: 'qr wl-qr__code' },
+      h('div', { class: 'qr wl-qr__code', 'data-moment': 'qr' },
         h('img', { src: 'assets/qr/app-link.svg', alt: 'QR code that opens the Drama app in the App Store or Google Play', width: 160, height: 160 }),
         h('span', { class: 'wl-qr__mark', 'aria-hidden': 'true' }, h('img', { src: 'assets/brand/logo-mark.svg', alt: '', width: 24, height: 20 }))),
       h('p', { class: 'wl-qr__title', id: id + '-qr' }, 'Scan to continue on your phone'),
@@ -217,6 +217,7 @@ export function openWelcome(ctx, { seriesId = null, ep = null, onClose, returnFo
       onLeave: () => sheet.close('navigate'),
     });
     sheet.open(content, { label: 'MAX is active', className: 'sheet--welcome', onClose, returnFocus });
+    moment('welcome', content);
     if (content.classList.contains('welcome--qr') && ctx && typeof ctx.track === 'function') {
       ctx.track('qr_view', { placement: 'welcome_sheet', series: seriesId || null, ep: Number(ep) || null });
     }

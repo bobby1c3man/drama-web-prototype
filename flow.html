@@ -51,6 +51,15 @@
         <ol class="fl-steps fl-steps--row" data-slot="organic" aria-label="Organic path, in order"></ol>
       </div>
 
+      <div class="fl-organic fl-built">
+        <h3 class="fl-lane__title"><span class="fl-lane__n">A</span>App prompts and motion</h3>
+        <ul class="fl-ph">
+          <li><b>App download before purchase</b><span>Desktop: a Download card with a QR on the home and series pages, a phone button in the header, and a QR in the footer. Phones: a bar on home and a strip on the series page. The panel can turn them off.</span></li>
+          <li><b>What it costs</b><span>An app purchase pays the store, so nothing prompts for the app in the player, at checkout, or over the paywall before purchase.</span></li>
+          <li><b>Motion</b><span>Each look has its own opening, poster depth, lock, and unlock. The panel's Motion switch sets full or calm, and a visitor's reduced-motion setting always wins.</span></li>
+        </ul>
+      </div>
+
       <div class="fl-organic fl-other">
         <h3 class="fl-lane__title"><span class="fl-lane__n">P</span>Other pages</h3>
         <ul class="fl-steps fl-steps--row fl-steps--loose" data-slot="other" aria-label="Other pages"></ul>
@@ -83,7 +92,7 @@
             <div class="seq__msg"><span class="seq__who">Backend</span><b><span class="seq__n">5</span>Create the user and the subscription</b><span>One unique id; the AppsFlyer attribution from the click ids is attached, and the visitor's progress joins the account.</span></div>
           </li>
           <li class="seq__row seq__row--rev" style="grid-column:1/4;--span:3">
-            <div class="seq__msg"><span class="seq__who">Backend to Web</span><b><span class="seq__n">6</span>MAX is active</b><span>The locked episode plays on the web at once.</span></div>
+            <div class="seq__msg"><span class="seq__who">Backend to Web</span><b><span class="seq__n">6</span>MAX is active</b><span>The locked episode opens on the web at once.</span></div>
           </li>
           <li class="seq__row" style="grid-column:3/5;--span:2">
             <div class="seq__msg"><span class="seq__who">Backend to Email</span><b><span class="seq__n">7</span>Send the access email</b><span>Only after the user exists: the link and a QR code.</span></div>
@@ -133,12 +142,11 @@
         <article class="fl-role">
           <h3 class="fl-role__title">Product</h3>
           <ul class="fl-qs">
-            <li><b>The lock mark shared by app and web</b><span>The prototype uses the gold MAX corner tag from the design system; the padlock is a switch in the prototype panel.</span></li>
+            <li><b>The lock mark shared by app and web</b><span>Locked episodes carry a small dark tab with a white padlock in every look; the gold MAX corner tag from the design system is the panel's other choice.</span></li>
             <li><b>The app option at the lock</b><span>"Watch in the app" beside "Unlock with MAX" is off here, because an app purchase pays the store.</span></li>
             <li><b>Guest skip in the app</b><span>Whether a new install can skip sign-in and watch as a guest.</span></li>
-            <li><b>What Download and Save do on the web</b><span>Before purchase the web shows no app prompts, so Download answers "Downloads are part of MAX" and Save answers "My List is not part of the web player". After purchase both say they come with the app.</span></li>
+            <li><b>What Download and Save do on the web</b><span>Before purchase, Download in the player answers "Downloads are part of MAX" and Save answers "My List is not part of the web player". After purchase both say they come with the app.</span></li>
             <li><b>Episode cell states</b><span>Velvet and Premiere draw a watched episode dim and one not yet watched lit, as the Figma does; Midnight and Marquee draw watched episodes lit and the ones not yet watched dimmer. Which of the two becomes the rule for all four looks and the app.</span></li>
-            <li><b>App-download QR on the site before purchase</b><span>Asked for on the planning sync; the prototype shows it only after purchase, because an app purchase pays the store.</span></li>
             <li><b>Event names aligned with the app</b><span>The web sends <code>episode_start</code> and <code>episode_complete</code>; the app plans <code>play_start</code>, <code>complete</code>, and <code>episodes_open</code>.</span></li>
           </ul>
         </article>
@@ -163,7 +171,8 @@
         <article class="fl-role">
           <h3 class="fl-role__title">Legal</h3>
           <ul class="fl-qs">
-            <li><b>The Terms rewritten for Drama</b><span>The Terms, Privacy, and Refund pages say the Drama texts are being written.</span></li>
+            <li><b>The Terms rewritten for Drama</b><span>The Terms of Service, Privacy, Cookie, and Refund pages say the Drama texts are being written.</span></li>
+            <li><b>When access ends after a cancel</b><span>The prototype ends MAX at once; the How to cancel page says the day is to be set in the Terms.</span></li>
             <li><b>The company name and US address for Stripe</b><span>Needed for the payment account and the receipts.</span></li>
           </ul>
         </article>
@@ -171,7 +180,7 @@
           <h3 class="fl-role__title">Support</h3>
           <ul class="fl-qs">
             <li><b>The support email and phone</b><span>For the access email, the receipts, and the Terms.</span></li>
-            <li><b>Where a web buyer cancels and gets help</b><span>The prototype puts "Cancel MAX" on a web account page reached by signing in, and a help page whose support contact is to be set.</span><div class="fl-qs__looks" data-slot="step-looks" data-step="account"></div></li>
+            <li><b>Where a web buyer cancels and gets help</b><span>The footer links to How to cancel, Contact support, and Manage subscription. "Cancel MAX" sits on the web account page reached by signing in; the support contact is to be set.</span><div class="fl-qs__looks" data-slot="step-looks" data-step="account"></div></li>
           </ul>
         </article>
       </div>
@@ -191,7 +200,7 @@
         <li><b>Like and view counts</b><span>Set by us: views come from the series file, and likes are the views divided by 40.</span></li>
         <li><b>The renewal wording</b><span>Ours until the Drama Terms exist.</span></li>
         <li><b>Legal pages, the company, the address, and support</b><span>To be set; each legal page says the Drama text is being written.</span></li>
-        <li><b>QR codes</b><span>They point to fixed drama.com links and carry no series, episode, or token; scanning one leaves the prototype.</span></li>
+        <li><b>QR codes</b><span>They point to fixed drama.com links, one per placement, and carry no series, episode, or token; scanning one leaves the prototype.</span></li>
       </ul>
     </section>
 
@@ -207,15 +216,15 @@
           <tr><td><code>episode_complete</code></td><td>An episode plays to its end.</td></tr>
           <tr><td><code>episode_locked_view</code></td><td>The lock gate shows for an episode past the free ones.</td></tr>
           <tr><td><code>paywall_view</code></td><td>The plans open over the lock.</td></tr>
-          <tr><td><code>plan_select</code></td><td>A plan is chosen, which goes to checkout.</td></tr>
+          <tr><td><code>plan_select</code></td><td>A plan is chosen on the paywall, the homepage, or the Pricing page, which goes to checkout.</td></tr>
           <tr><td><code>checkout_view</code></td><td>The checkout page opens.</td></tr>
           <tr><td><code>email_submit</code></td><td>The email for the app access link is given.</td></tr>
           <tr><td><code>purchase_success</code></td><td>The payment goes through and MAX is active.</td></tr>
           <tr><td><code>keep_watching_web</code></td><td>"Keep watching" is chosen after purchase.</td></tr>
           <tr><td><code>app_banner_click</code></td><td>"Continue watching in the app", "Get the app", or "Watch in the app" at the lock (when that option is on) is chosen, with <code>series</code> and <code>ep</code>; <code>placement</code> says which (<code>player_banner</code>, <code>welcome_sheet</code>, <code>welcome_page</code>, or <code>lock_gate</code>).</td></tr>
-          <tr><td><code>qr_view</code></td><td>The QR code shows on desktop after purchase.</td></tr>
+          <tr><td><code>qr_view</code></td><td>A QR code shows on desktop; <code>placement</code> says which. Before purchase: <code>download_card</code>, <code>header</code>, <code>footer</code>, or <code>marketing</code>, once per visit each. After purchase: the welcome and player cards.</td></tr>
           <tr><td><code>email_link_open</code></td><td>A link in the access email, or the web sign-in link, is opened; <code>placement</code> says which (<code>signin_link</code> for the sign-in link), with <code>series</code>, <code>ep</code>, and <code>member</code>.</td></tr>
-          <tr><td><code>store_click</code></td><td>A store badge (the footer, or the welcome QR card) or the store page's Get or Open is chosen; <code>store</code> is <code>app_store</code> or <code>google_play</code>.</td></tr>
+          <tr><td><code>store_click</code></td><td>A store badge, the phone's "Open", or the store page's Get or Open is chosen; <code>store</code> is <code>app_store</code> or <code>google_play</code>, and <code>from</code> says where: <code>footer</code>, <code>header</code>, <code>marketing</code>, <code>app_bar</code> (the phone home), <code>app_strip</code> (the phone series page), or the welcome QR card.</td></tr>
           <tr><td><code>app_signin</code></td><td>Sign-in in the app succeeds with Apple, Google, or email.</td></tr>
           <tr><td><code>deeplink_resume</code></td><td>The app opens the episode where the visitor stopped, with <code>pos</code>, the saved second.</td></tr>
           <tr><td><code>subscription_cancel</code></td><td>MAX is cancelled on the web account page (<code>plan</code>, <code>placement</code>).</td></tr>

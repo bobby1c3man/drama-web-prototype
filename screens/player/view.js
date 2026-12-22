@@ -1,5 +1,5 @@
 // The player controller: builds one of four layouts (immersive, page, split, or column) and drives everything in it: playback episode by episode (resuming a saved position, held behind the welcome sheet after paying), the lock gate with the paywall it owns, input (gestures, keys, and the wheel), the episodes, More, and Share sheets, progress with events, and the after-purchase banner or QR card.
-import { h, icon, formatViews, prefersReducedMotion } from '../../core/ui.js';
+import { h, icon, formatViews, prefersReducedMotion, moment } from '../../core/ui.js';
 import { Playback, sharedVideo, preloadNext, soundWanted, setSoundWanted, currentClip } from './media.js';
 import * as L from './logic.js';
 import * as P from './parts.js';
@@ -310,6 +310,7 @@ export class PlayerView {
     } else {
       this.restoreFocus();
       this.applyRoute();
+      if (this.leftWelcome) { this.leftWelcome = false; if (this.ep === Number(ctx.params.ep) && !this.gated) { this.applyEntitled(); this.playHeld(); } }
     }
     this.maybeWelcome();
   }
@@ -402,6 +403,16 @@ export class PlayerView {
     if (at >= len - 1 && this.pb.currentTime >= len - 1) this.pb.seek(0);
   }
 
+  /** The gate was rebuilt: play the lock in the look now on show. A new look brings its paywall too; a new width only when it was open. */
+  async relight(hf) {
+    const look = this.ctx.variant && this.ctx.variant.id;
+    const engine = globalThis.drama && globalThis.drama.motion;
+    if (engine && typeof engine.loadLook === 'function') { try { await engine.loadLook(look); } catch { /* the gate stands without it */ } }
+    if (this.destroyed || !this.gated) return;
+    moment('lock', this.r.gate.el, { trigger: 'look', ep: this.ep });
+    if (hf.paywall || hf.look !== look) this.openPaywall('locked');
+  }
+
   /** Carry on from the player this one replaced (a layout change): no new events, same position. */
   adopt(hf) {
     this.lastTrigger = hf.trigger || undefined;
@@ -409,7 +420,7 @@ export class PlayerView {
     this.completed = hf.completed;
     this.updateTexts({ announce: false });
     this.syncLists();
-    if (hf.gated) { this.enterGate({ silent: true }); return; }
+    if (hf.gated) { this.enterGate({ silent: true }); this.relight(hf); return; }
     if (hf.virtual || currentClip() !== L.clipFor(this.series, this.ep)) {
       this.showEpisode(this.ep, { resumeAt: hf.time, silentStart: hf.started, first: true });
       return;
@@ -426,6 +437,7 @@ export class PlayerView {
       seriesId: this.id, ep: this.ep, time: this.pb ? this.pb.currentTime : 0, paused: !this.playing,
       started: this.started, completed: this.completed, gated: this.gated, virtual: !!(this.pb && this.pb.isVirtual),
       held: !!this.holdAfterPurchase, welcome: this.welcomeHook || null, trigger: this.lastTrigger || null,
+      look: this.ctx.variant && this.ctx.variant.id, paywall: !!this.paywall,
     };
   }
 
@@ -597,6 +609,7 @@ export class PlayerView {
     this.renderTime(0);
     this.updateSound();
     this.updateNav();
+    if (!silent) moment('lock', g.el, { trigger, ep: this.ep });
     if (silent) return;
     if (this.r.live) this.r.live.textContent = `Episode ${this.ep} is part of MAX`;
     this.track('episode_locked_view', { trigger });
@@ -612,6 +625,7 @@ export class PlayerView {
     this.dropPaywall(); // the gate's paywall goes with it (a new route, a reset, or Back)
     this.el.classList.remove('is-gated');
     this.r.gate.el.hidden = true;
+    moment('lock-end', this.r.gate.el);
     this.updateSound();
     this.updateNav();
   }
@@ -783,6 +797,7 @@ export class PlayerView {
   toggleLike() {
     const id = this.id;
     const next = !this.liked;
+    if (next) moment('like', (this.r.likes.find((x) => x.btn.contains(document.activeElement)) || this.r.likes[0] || {}).ic);
     this.ctx.state.update((s) => ({ liked: { ...(s.liked || {}), [id]: next } }));
   }
 
@@ -928,6 +943,7 @@ export class PlayerView {
       return;
     }
     const held = !!this.holdAfterPurchase;
+    moment('unlock', this.r.stage, { ep: this.ep, poster: L.posterFrameFor(this.series, this.ep) });
     let mod = null;
     try { mod = await import('../welcome-sheet.js'); } catch (e) { console.warn('[player] welcome-sheet.js did not load:', e.message); }
     if (this.destroyed) return;
@@ -950,8 +966,10 @@ export class PlayerView {
    */
   welcomeClosed(why, held) {
     this.welcomeHook = null;
+    this.leftWelcome = held && why === 'navigate'; // Back lands on this same episode when the visitor came to checkout from it: mount() then plays it
     this.releaseAfterPurchase(why);
-    if (this.destroyed || why === 'navigate' || why === 'replaced' || this.gated || this.completed) return;
+    if (this.destroyed || why === 'navigate' || this.gated || this.completed) return;
+    if (why === 'replaced') { if (held) this.playHeld(); return; } // the presenter's panel took the sheet's place: the episode goes on behind it
     this.focusPlay();
     if (held) this.playHeld();
     else if (why === 'keep-watching' && !this.playing) this.pb.play({ wantSound: soundWanted() });

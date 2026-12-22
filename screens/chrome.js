@@ -1,5 +1,6 @@
-// Shared page chrome for every catalogue screen: the header (logo, Sign in or the MAX chip), the footer (legal links, store badges, Drama), the Figma Series Card, and the Figma Trending tag.
+// Shared page chrome for every catalogue screen: the header (logo, the phone button with the app QR, Sign in or the MAX chip), the footer (Company, Legal, Support, and Download columns, and who operates the site), the Figma Series Card, and the Figma Trending tag.
 import { h, icon, ensureStyle, formatViews } from '../core/ui.js';
+import { attachPromo, headerAppButton, qrAllowed, qrCode, storeBadges, storeProps, watchQr } from './download.js';
 
 const CSS = 'styles/screens/chrome.css';
 /** The web account (plan, email, and "Cancel MAX"): opens at once for a member on this device, after the sign-in link for anyone else. */
@@ -61,7 +62,7 @@ export function headerAction(ctx) {
 
 /** The store_click props for a footer badge, the same schema the app handoff sends. */
 export function storeClickProps(id) {
-  return { store: id === 'android' ? 'google_play' : 'app_store', from: 'footer' };
+  return storeProps(id, 'footer');
 }
 
 /**
@@ -91,43 +92,46 @@ export function header(ctx, { transparent = false, back = null, max = null } = {
       backEl,
       h('a', { class: 'chrome-header__logo', href: '#/', 'aria-label': 'Drama, home' },
         h('img', { src: 'assets/brand/logo.svg', alt: '', width: 82, height: 29, decoding: 'async' })),
-      h('div', { class: 'chrome-header__right' }, right)));
+      h('div', { class: 'chrome-header__right' }, headerAppButton(ctx), right)));
   // h()'s style object goes through Object.assign, which skips custom properties, so set the width here.
   if (width) el.style.setProperty('--chrome-max', `${width}px`);
 
   if (transparent && typeof window !== 'undefined') watchScroll(el);
+  attachPromo(el, ctx); // the floating Download card, the phone bar, or the strip, on the home and series pages only
   return el;
 }
 
+/** The footer's link columns, in order (exported for tests). Every link opens a page of the site. */
+export const FOOTER_COLUMNS = [
+  { title: 'Company', links: [['About', '#/legal/about'], ['Pricing', '#/legal/pricing'], ['FAQ', '#/legal/faq'], ['How to cancel', '#/legal/how-to-cancel']] },
+  { title: 'Legal', links: [['Terms of Service', '#/legal/terms'], ['Privacy Policy', '#/legal/privacy'], ['Cookie Policy', '#/legal/cookies'], ['Refund Policy', '#/legal/refund']] },
+  { title: 'Support', links: [['Contact support', '#/legal/contact'], ['Manage subscription', ACCOUNT]] },
+];
+
 /**
- * The site footer: the wordmark, the legal links, help (manage or cancel MAX, support), the store badges,
- * and who operates the site. Contacts and the company are placeholders until they are set.
+ * The site footer: the wordmark, the Company, Legal, and Support columns, a Download column (the QR on desktop, the store
+ * badges everywhere), and who operates the site. The company and its address stay "to be set" until they exist.
  */
 export function footer(ctx) {
   ensureStyle(CSS);
-  const store = (id, src, alt, w) => h('a', {
-    class: 'chrome-footer__store', href: '#/app',
-    onclick: () => { if (ctx && typeof ctx.track === 'function') ctx.track('store_click', storeClickProps(id)); },
-  }, h('img', { src, alt, width: w, height: 42, loading: 'lazy', decoding: 'async' }));
+  const qr = qrAllowed(ctx) ? qrCode('footer', { module: 3 }) : null;
+  if (qr) watchQr(qr, ctx, 'footer');
+  const column = ({ title, links }) => h('nav', { class: 'chrome-footer__col', 'aria-label': title },
+    h('h2', { class: 'chrome-footer__head' }, title),
+    h('ul', { class: 'chrome-footer__links' }, links.map(([text, href]) => h('li', null, h('a', { class: 'chrome-footer__link', href }, text)))));
 
-  return h('footer', { class: 'chrome-footer' },
-    h('div', { class: 'chrome-footer__inner' },
+  return h('footer', { class: 'chrome-footer', 'data-app-end': '' },
+    h('div', { class: 'chrome-footer__inner', 'data-reveal': '' },
       h('div', { class: 'chrome-footer__brand' },
         h('a', { class: 'chrome-footer__logo', href: '#/', 'aria-label': 'Drama, home' },
-          h('img', { src: 'assets/brand/logo.svg', alt: '', width: 82, height: 29, loading: 'lazy', decoding: 'async' }))),
-      h('nav', { class: 'chrome-footer__legal', 'aria-label': 'Legal' },
-        h('a', { class: 'chrome-footer__link', href: '#/legal/terms' }, 'Terms of Use'),
-        h('a', { class: 'chrome-footer__link', href: '#/legal/privacy' }, 'Privacy Policy'),
-        h('a', { class: 'chrome-footer__link', href: '#/legal/refund' }, 'Refund Policy')),
-      h('div', { class: 'chrome-footer__stores' },
-        store('ios', 'assets/brand/app-store-black.png', 'Download on the App Store', 122),
-        store('android', 'assets/brand/google-play-black.png', 'Get it on Google Play', 137)),
-      h('section', { class: 'chrome-footer__help', 'aria-labelledby': 'chrome-footer-help' },
-        h('h2', { class: 'chrome-footer__head', id: 'chrome-footer-help' }, 'Help and support'),
-        h('a', { class: 'chrome-footer__link', href: ACCOUNT }, 'Manage or cancel MAX'),
-        h('a', { class: 'chrome-footer__link', href: '#/legal/contact' }, 'Contact support'),
-        h('p', { class: 'chrome-footer__line' }, 'Support email: to be set'),
-        h('p', { class: 'chrome-footer__line' }, 'Support phone: to be set')),
+          h('img', { src: 'assets/brand/logo.svg', alt: '', width: 82, height: 29, loading: 'lazy', decoding: 'async' })),
+        h('p', { class: 'chrome-footer__line' }, 'Short series, made for your phone.')),
+      FOOTER_COLUMNS.map(column),
+      h('section', { class: ['chrome-footer__download', qr && 'has-qr'], 'aria-label': 'Download the app' },
+        h('h2', { class: 'chrome-footer__head' }, 'Download'),
+        h('div', { class: 'chrome-footer__get' },
+          qr,
+          h('div', { class: 'chrome-footer__stores' }, storeBadges(ctx, 'footer', { cls: 'chrome-footer__store' })))),
       h('p', { class: 'chrome-footer__copy' }, '\u00A9 Drama. Operated by: company name to be set, US address to be set.')));
 }
 

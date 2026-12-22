@@ -1,6 +1,7 @@
-// Home layout "rows" (velvet and premiere): a hero carousel of the featured series, rows under the Figma Trending tags (new, popular, for you, exclusive), the genre rows, and a grid of every series.
+// Home layout "rows" (velvet and premiere): a hero carousel of the featured series over one living scene (screens/living-poster.js) that cuts from story to story, rows under the Figma Trending tags (new, popular, for you, exclusive), the genre rows, and a grid of every series.
 import { h, icon, prefersReducedMotion } from '../../core/ui.js';
 import { trendTag } from '../chrome.js';
+import { livingPoster } from '../living-poster.js';
 import { maxBand } from './max-band.js';
 
 const SLIDE_MS = 6000;
@@ -8,6 +9,7 @@ const ROW_MAX = 8;
 const MIN_GENRE_ROW = 3; // a genre row with fewer titles would look empty
 
 let cleanups = [];
+let heroSeries = [];
 
 const byViews = (a, b) => (Number(b.views) || 0) - (Number(a.views) || 0);
 
@@ -52,10 +54,10 @@ function buildHero(items) {
     role: 'tabpanel',
     'aria-roledescription': 'slide',
     'aria-label': `${i + 1} of ${n}`,
-    dataset: { index: i },
+    dataset: { index: i, series: s.id },
   },
-  h('div', { class: 'hero__media', 'aria-hidden': 'true' },
-    h('img', { class: 'hero__bg', src: s.poster, alt: '', width: 405, height: 636, decoding: 'async', loading: i === 0 ? 'eager' : 'lazy', fetchpriority: i === 0 ? 'high' : null })),
+  // the pictures are one living scene behind every slide (mountArt below); this box stands for it in the poster morph
+  h('div', { class: 'hero__media', 'aria-hidden': 'true', dataset: { poster: '' } }),
   h('div', { class: 'hero__body' },
     h('div', { class: 'hero__text' },
       trendTag(heroTag(s, items), { as: 'p' }),
@@ -64,9 +66,7 @@ function buildHero(items) {
       h('ul', { class: 'hero__chips', 'aria-label': 'Genres' }, (s.genres || []).slice(0, 3).map((g) => h('li', { class: 'chip' }, g))),
       h('div', { class: 'hero__actions' },
         h('a', { class: 'btn btn--primary btn--l hero__watch', href: `#/watch/${encodeURIComponent(s.id)}/1` }, icon('play'), 'Watch episode 1'),
-        h('a', { class: 'btn btn--tertiary btn--l hero__more', href: `#/series/${encodeURIComponent(s.id)}` }, 'Details', h('span', { class: 'vh' }, ` about ${s.title}`)))),
-    h('div', { class: 'hero__poster', 'aria-hidden': 'true' },
-      h('img', { src: s.poster, alt: '', width: 405, height: 636, decoding: 'async', loading: i === 0 ? 'eager' : 'lazy' })))));
+        h('a', { class: 'btn btn--tertiary btn--l hero__more', href: `#/series/${encodeURIComponent(s.id)}` }, 'Details', h('span', { class: 'vh' }, ` about ${s.title}`)))))));
 
   const picks = items.map((s, i) => h('button', {
     class: 'hero__pick', type: 'button', role: 'tab',
@@ -110,6 +110,7 @@ export default function render(ctx, { header, footer, card }) {
   const all = ctx.data.all();
   const featured = all.filter((s) => s.featured);
   const heroItems = (featured.length ? featured : all).slice(0, 6);
+  heroSeries = heroItems;
 
   const rails = tagRows(all).map((r) => buildRail(ctx, card, { key: r.kind, heading: trendTag(r.kind), items: r.items }));
   const genres = ctx.data.rows()
@@ -132,7 +133,7 @@ export default function render(ctx, { header, footer, card }) {
 }
 
 /** The carousel: auto-advance every 6 s, paused under reduced motion, on hover, on focus, off screen, or by the button. */
-function wireHero(root) {
+function wireHero(root, items = []) {
   const slides = [...root.querySelectorAll('.hero__slide')];
   const picks = [...root.querySelectorAll('.hero__pick')];
   const toggle = root.querySelector('.hero__toggle');
@@ -145,8 +146,27 @@ function wireHero(root) {
   let focusIn = false;
   let onScreen = true;
 
+  // One living scene behind the slides; it repeats the slides' pictures, so it is hidden from assistive technology.
+  const wide = typeof matchMedia === 'function' && matchMedia('(min-width: 768px)');
+  let art = null;
+  let artMode = '';
+  function mountArt() {
+    if (!items.length) return;
+    const mode = wide && wide.matches ? 'wide' : 'hero';
+    if (art && mode === artMode) return;
+    if (art) { art.destroy(); art.remove(); }
+    artMode = mode;
+    art = livingPoster(null, items[index], { mode, eager: true, lettering: false, sink: 0.17, className: 'hero__living' });
+    root.prepend(art);
+    if (userPaused) art.pause();
+    art.place();
+    root.classList.add('has-living');
+  }
+
   function show(i, { focus = false } = {}) {
+    const dir = i < index ? -1 : 1;
     index = (i + n) % n;
+    if (art) art.show(items[index], { dir, upcoming: items[(index + 1) % n] });
     slides.forEach((el, k) => {
       const on = k === index;
       el.classList.toggle('is-active', on);
@@ -186,7 +206,8 @@ function wireHero(root) {
     show(map[e.key], { focus: true });
     schedule();
   });
-  listen(toggle, 'click', () => { userPaused = !userPaused; syncToggle(); schedule(); });
+  listen(toggle, 'click', () => { userPaused = !userPaused; if (art) { if (userPaused) art.pause(); else art.play(); } syncToggle(); schedule(); });
+  if (wide) listen(wide, 'change', mountArt);
   listen(root, 'pointerenter', (e) => { if (e.pointerType === 'mouse') { hover = true; schedule(); } });
   listen(root, 'pointerleave', (e) => { if (e.pointerType === 'mouse') { hover = false; schedule(); } });
   listen(root, 'focusin', () => { focusIn = true; schedule(); });
@@ -213,9 +234,10 @@ function wireHero(root) {
   }
 
   show(0);
+  mountArt();
   syncToggle();
   schedule();
-  return () => { clearTimeout(timer); on.forEach((off) => off()); if (io) io.disconnect(); };
+  return () => { clearTimeout(timer); if (art) art.destroy(); on.forEach((off) => off()); if (io) io.disconnect(); };
 }
 
 /** Desktop rail arrows: page the row sideways; disabled at the ends, hidden when everything fits. */
@@ -253,7 +275,7 @@ function wireRail(section) {
 export function mount(el) {
   unmount();
   const hero = el.querySelector('.hero');
-  if (hero) cleanups.push(wireHero(hero));
+  if (hero) cleanups.push(wireHero(hero, heroSeries));
   el.querySelectorAll('.rail').forEach((s) => cleanups.push(wireRail(s)));
 }
 

@@ -1,0 +1,73 @@
+/* The app-download prompts (screens/download.js): the QR on white, the floating Download card (from 1024 px), the header's phone button and popover (from 768 px), and the phone bar and strip. */
+
+/* The code: white to its edge (the quiet zone is part of the drawing), so the corners stay inside the quiet zone */
+.dl-qr { position: relative; flex: none; overflow: hidden; border-radius: 8px; background: #fff; }
+.dl-qr__svg { display: block; width: 100%; height: 100%; max-width: none; }
+
+.dl-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(160deg, var(--drama-red-400), var(--drama-red)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
+.dl-icon svg { width: 26px; height: auto; }
+
+.dl-close { display: inline-grid; place-items: center; width: var(--tap); height: var(--tap); flex: none; border-radius: 50%; color: var(--text-2); -webkit-tap-highlight-color: transparent; }
+.dl-close .icon { width: 18px; height: 18px; }
+@media (hover: hover) { .dl-close:hover { color: var(--text-1); background: var(--surface-4); } }
+
+/* The floating card */
+.dl-card {
+  position: fixed; right: calc(12px + var(--safe-right)); bottom: calc(24px + var(--safe-bottom)); z-index: var(--z-banner);
+  display: none; justify-items: center; width: 187px; padding: 0 0 var(--space-3);
+  border-radius: var(--radius-l); background: var(--surface-3); color: var(--text-1);
+  box-shadow: inset 0 0 0 1px var(--hairline-strong), 0 16px 48px rgba(0, 0, 0, 0.5);
+  transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out), visibility 0s linear 0s;
+}
+.dl-card .dl-close { position: absolute; top: 0; right: 0; }
+.dl-card__title { width: 100%; padding-left: var(--space-5); height: var(--tap); display: flex; align-items: center; font-family: var(--font-text); font-size: var(--fs-callout); font-weight: var(--fw-semibold); }
+.dl-card__line { margin-top: var(--space-2); padding-inline: var(--space-2); text-align: center; font-size: var(--fs-footnote); line-height: var(--lh-footnote); color: var(--text-2); }
+.dl-card.is-away, .dl-bar.is-away { opacity: 0; visibility: hidden; transform: translateY(100%); transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out), visibility 0s linear var(--dur-2); }
+[data-app-qr="open"] .dl-card { opacity: 0; visibility: hidden; }
+.dl-card.is-away { transform: translateY(16px); }
+@media (min-width: 1200px) and (min-height: 560px) {
+  .dl-card { display: grid; }
+  /* Row arrows and episode tiles leave a lane for the card, in every look. */
+  html:has(.dl-card) .home-rows .rail__navs, html:has(.dl-card) .series__episodes { margin-right: max(0px, calc(215px - max(var(--gutter), (100vw - 1200px) / 2))); }
+}
+
+/* The phone bar (home) and strip (series page) */
+.dl-bar {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-2) var(--space-1) var(--space-2) var(--gutter);
+  background: var(--surface-3); color: var(--text-1);
+}
+.dl-bar__line { flex: 1; min-width: 0; font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); font-weight: var(--fw-semibold); }
+.dl-bar__open { flex: none; text-decoration: none; }
+.dl-bar .dl-close { margin-left: calc(-1 * var(--space-2)); }
+.dl-bar--bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-banner);
+  padding-bottom: calc(var(--space-2) + var(--safe-bottom));
+  border-top: 1px solid var(--hairline-strong);
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.4);
+  transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out), visibility 0s linear 0s;
+}
+.dl-bar--strip { position: relative; border-bottom: 1px solid var(--hairline); background: var(--surface-2); }
+
+/* The header's phone button and its popover */
+.dl-head { position: relative; display: none; }
+.dl-head__btn { display: inline-grid; place-items: center; width: var(--tap); height: var(--tap); border-radius: 50%; color: var(--text-1); }
+.dl-head__btn .icon { width: 22px; height: 22px; }
+.chrome-header--transparent .dl-head__btn { background: var(--glass-bg); }
+@media (hover: hover) { .dl-head__btn:hover { background: var(--surface-3); } }
+.dl-head.is-open .dl-head__btn { background: var(--surface-4); }
+.dl-pop {
+  position: absolute; top: calc(100% + var(--space-2)); right: 0; z-index: 1;
+  display: grid; justify-items: center; gap: var(--space-3); width: 228px; padding: 0 0 var(--space-4);
+  border-radius: var(--radius-l); background: var(--surface-3); color: var(--text-1);
+  box-shadow: inset 0 0 0 1px var(--hairline-strong), 0 16px 48px rgba(0, 0, 0, 0.55);
+}
+.dl-pop:focus { outline: none; }
+.dl-pop .dl-close { position: absolute; top: var(--space-1); right: var(--space-1); }
+.dl-pop__title { width: 100%; padding: var(--space-1) 0 0 var(--space-5); margin-bottom: calc(-1 * var(--space-2)); min-height: 52px; display: flex; align-items: center; font-family: var(--font-text); font-size: var(--fs-headline); font-weight: var(--fw-semibold); }
+.dl-pop__line { font-size: var(--fs-subheadline); line-height: var(--lh-subheadline); color: var(--text-2); }
+.dl-pop__stores { display: grid; justify-items: center; gap: var(--space-2); }
+.dl-store { display: inline-flex; align-items: center; min-height: var(--tap); border-radius: var(--radius-s); }
+.dl-store img { height: 42px; width: auto; }
+@media (min-width: 768px) { .dl-head { display: block; } }
+@media (prefers-reduced-motion: reduce) { .dl-card, .dl-bar--bar, .dl-card.is-away, .dl-bar.is-away { transition: none; } }

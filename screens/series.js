@@ -1,8 +1,10 @@
-// Series page (/series/:id): poster, title, views and episode count, the line saying where MAX starts, genres, synopsis, "Watch episode 1" or "Continue episode N", Save and Share (a sheet with the public link), and the season accordion of episodes with lock marks.
+// Series page (/series/:id): the living poster (full width on phones), title, views and episode count, the line saying where MAX starts, genres, synopsis, "Watch episode 1" or "Continue episode N", Save and Share (a sheet with the public link), and the season accordion of episodes with lock marks.
 import { h, icon, ensureStyle, formatViews, toast, sheet } from '../core/ui.js';
 import { header, footer } from './chrome.js';
+import { livingPoster, destroyLiving } from './living-poster.js';
 
 let pillWatch = null;
+let alive = null; // the mounted page, so its living pictures can be stopped
 
 function layoutOf(ctx) {
   return ctx.layout || { home: ctx.homeLayout || 'rows', phonePlayer: 'immersive', deskPlayer: 'split', lockMark: 'max', appAtLock: false };
@@ -165,15 +167,17 @@ export default {
     const member = () => { const e = ctx.state.get().entitlement; return !!(e && e.planId); };
 
     const eps = await episodesBlock(ctx, s, resumeEp);
+    const desk = typeof window === 'undefined' || window.innerWidth >= 768; // main.js re-renders when this changes
 
     return h('div', { class: 'series' },
       header(ctx, { back: '#/' }),
       h('main', { class: 'series__main' },
         h('div', { class: 'series__backdrop', 'aria-hidden': 'true' },
-          h('img', { src: s.poster, alt: '', width: 405, height: 636, decoding: 'async' })),
+          h('img', { src: s.poster, alt: '', width: 405, height: 636, decoding: 'async' }),
+          desk ? livingPoster(ctx, s, { mode: 'backdrop', still: false }) : null),
         h('div', { class: 'series__layout' },
-          h('div', { class: 'series__poster' },
-            h('img', { src: s.poster, alt: '', width: 405, height: 636, decoding: 'async', fetchpriority: 'high' })),
+          // Desktop: the poster itself, alive, with its lettering. Phones: the picture alone, edge to edge, melting into the page under our title.
+          h('div', { class: 'series__poster is-living-art' }, livingPoster(ctx, s, { mode: desk ? 'card' : 'hero', eager: true, sink: desk ? 0 : 0.12 })),
           h('div', { class: 'series__info' },
             h('h1', { class: 'series__title' }, s.title),
             s.tagline ? h('p', { class: 'series__tagline' }, s.tagline) : null,
@@ -197,6 +201,7 @@ export default {
   },
 
   mount(el) {
+    alive = el;
     // The fixed watch button on phones leaves room under it while the prototype pill sits bottom-left (it is compact only on the player).
     const sync = () => {
       const pill = document.querySelector('.proto-pill');
@@ -214,6 +219,8 @@ export default {
   },
 
   unmount() {
+    destroyLiving(alive);
+    alive = null;
     if (pillWatch) pillWatch.disconnect();
     pillWatch = null;
   },

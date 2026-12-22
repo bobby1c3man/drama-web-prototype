@@ -2,6 +2,8 @@
 import { h, icon, formatViews } from '../../core/ui.js';
 import { trendTag } from '../chrome.js';
 import { Preview, previewControls, cssReady, clipFrame, loadSoundApi } from './feed.js';
+import { livingPoster } from '../living-poster.js';
+import { onFrame, pointer, level } from '../../core/motion.js';
 import { maxBand } from './max-band.js';
 
 /* ---------- Pure helpers (exported for tests) ---------- */
@@ -148,6 +150,27 @@ function afterFirstPaint(still, fn) {
 }
 
 let cancelStart = null;
+let scene = null;     // the living backdrop behind the trailer (desktop)
+let stopDrift = null; // the trailer's own drift against it
+
+/** The billboard in depth: on desktop the story's own weather and light move behind the trailer, and the trailer drifts against them with the pointer; on phones it drifts with the scroll. */
+function wakeStage(hero, ctx) {
+  const lead = ctx && ctx.data ? leadSeries(ctx.data.all()) : null;
+  const stage = hero.querySelector('.bb-hero__stage');
+  const frame = hero.querySelector('.bb-hero__frame');
+  if (!lead || !stage || !frame) return;
+  const desk = window.innerWidth >= 768;
+  if (desk) {
+    scene = livingPoster(ctx, lead, { mode: 'backdrop', still: false, className: 'bb-hero__living' });
+    stage.insertBefore(scene, frame);
+  }
+  stopDrift = onFrame(() => {
+    if (level() !== 'full' || pointer.scroll > 1.2) { if (frame.style.translate) frame.style.translate = ''; return; }
+    const x = pointer.source === 'mouse' ? pointer.x * -9 : 0;
+    const y = pointer.source === 'mouse' ? pointer.y * -6 : 0;
+    frame.style.translate = `${x.toFixed(1)}px ${(y + pointer.scroll * (desk ? 40 : 90)).toFixed(1)}px`;
+  });
+}
 
 export function mount(root, ctx) {
   unmount();
@@ -164,6 +187,7 @@ export function mount(root, ctx) {
       io.observe(hero);
     }
   }
+  if (hero) wakeStage(hero, ctx);
   const rows = root.querySelector('.bb-rows');
   if (rowsMod && typeof rowsMod.mount === 'function' && rows) {
     try { rowsMod.mount(rows, ctx); } catch (e) { console.error('[billboard] rows mount failed', e); }
@@ -171,6 +195,8 @@ export function mount(root, ctx) {
 }
 
 export function unmount() {
+  if (scene) { scene.destroy(); scene.remove(); scene = null; }
+  if (stopDrift) { stopDrift(); stopDrift = null; }
   if (cancelStart) { cancelStart(); cancelStart = null; }
   if (io) { io.disconnect(); io = null; }
   if (preview) { preview.destroy(); preview = null; }

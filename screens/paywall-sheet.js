@@ -1,5 +1,5 @@
 // The MAX paywall: a bottom sheet on phones and a centered modal up to 880 px on desktop, with the plans (Weekly, Yearly, Monthly), the coins row, the renewal terms, and sign-in; choosing a plan goes to checkout. A member sees "MAX is active" instead of the plans.
-import { h, icon, sheet, ensureStyle } from '../core/ui.js';
+import { h, icon, sheet, ensureStyle, moment } from '../core/ui.js';
 import { orderedPlans, planView, paywallTerms, coinsLine, getPlan, renewalSentence } from './pricing-math.js';
 import { posterFrameFor } from './player/logic.js';
 
@@ -202,5 +202,6 @@ export function openPaywall(ctx, { seriesId = null, ep = null, reason = 'locked'
   ready.then(() => {
     const content = paywallContent(ctx, { seriesId, ep: epNum, reason });
     sheet.open(content, { label: 'Choose a MAX plan', className: 'sheet--paywall', onClose });
+    moment('paywall', content, { reason });
   });
 }

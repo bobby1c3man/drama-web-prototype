@@ -78,7 +78,7 @@ export default {
         h('p', null, 'Drama. Legal entity and address to be set.'),
         h('p', { class: 'em-footer__links' },
           link('email_privacy', '/legal/privacy', { class: 'link em-link' }, 'Privacy Policy'),
-          link('email_terms', '/legal/terms', { class: 'link em-link' }, 'Terms of Use'))));
+          link('email_terms', '/legal/terms', { class: 'link em-link' }, 'Terms of Service'))));
 
     const from = h('div', { class: 'mail__from' },
       h('span', { class: 'mail__avatar', 'aria-hidden': 'true' }, h('img', { src: 'assets/brand/logo-mark.svg', alt: '', width: '24', height: '20' })),

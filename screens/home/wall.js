@@ -1,6 +1,7 @@
 // Home layout "wall" (midnight on desktop): an editorial poster wall with large title type, an asymmetric grid of posters at three sizes, genre chips that filter the wall in place, and the MAX band.
 import { h, icon, formatViews } from '../../core/ui.js';
 import { cssReady, clipFrame } from './feed.js';
+import { livingPoster, destroyLiving } from '../living-poster.js';
 import { maxBand } from './max-band.js';
 
 /* ---------- Pure helpers (exported for tests) ---------- */
@@ -82,6 +83,10 @@ function poster(s, { eager = false, still = false, href = null } = {}) {
   const frame = still ? clipFrame((s.clips || [])[0]) : null;
   // A lead's poster is a second, pointer-only way to the series page; its title link carries the name.
   const attrs = href ? { class: 'wall-tile__poster', href, tabindex: '-1', 'aria-hidden': 'true' } : { class: 'wall-tile__poster' };
+  // The large ones are alive: a lead keeps its own lettering, a big tile shows the picture alone under our title.
+  if (typeof document !== 'undefined' && document.documentElement.dataset.home === 'wall') {
+    return h(href ? 'a' : 'span', { ...attrs, dataset: { poster: '', series: s.id } }, livingPoster(null, s, { mode: still ? 'hero' : 'card', eager, lettering: !still }));
+  }
   return h(href ? 'a' : 'span', attrs,
     h('img', { src: frame || s.poster, alt: '', width: frame ? 540 : 405, height: frame ? 960 : 636, loading: eager ? 'eager' : 'lazy', decoding: 'async', draggable: 'false' }));
 }
@@ -161,6 +166,7 @@ export default async function render(ctx, { header, footer, card }) {
 
   function draw() {
     const list = filterSeries(all, current);
+    destroyLiving(grid);
     grid.replaceChildren(...packBands(list).map((b, i) => band(ctx, card, b, i)));
     count.textContent = countText(list.length, current);
     filters.querySelectorAll('.wall-chip').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.genre || null) === current)));
@@ -193,5 +199,6 @@ export default async function render(ctx, { header, footer, card }) {
     footer(ctx));
 }
 
-export function mount() { /* the wall has no timers, videos, or observers */ }
-export function unmount() { /* nothing to stop */ }
+let wall = null;
+export function mount(root) { wall = root; }
+export function unmount() { destroyLiving(wall); wall = null; }

@@ -14,6 +14,9 @@
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 25%, transparent) 0%, color-mix(in srgb, var(--bg) 70%, transparent) 60%, var(--bg) 100%);
 }
+/* Desktop: the title and the copy stand on this, so the moving plate stays dim */
+.series__backdrop .living.is-living .living__canvas { opacity: 0.5; }
+.series__backdrop .living::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 38%, transparent); }
 .series__layout {
   display: grid; gap: var(--space-5);
   max-width: calc(var(--series-max) + 2 * var(--gutter)); margin-inline: auto;
@@ -24,7 +27,20 @@
   border-radius: 10px; overflow: hidden; background: var(--surface-2);
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--hairline);
 }
+.series__poster { position: relative; }
 .series__poster img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 767px) {
+  /* Phones: the picture runs edge to edge under the header and melts into the page; the title rises over its foot. Four classes, so a look's card frame does not come back. */
+  .series .series__main .series__layout .series__poster.is-living-art {
+    justify-self: stretch; width: auto; aspect-ratio: auto; height: clamp(300px, 50svh, 460px);
+    margin: calc(-1 * var(--space-4)) calc(-1 * var(--gutter)) -88px;
+    border-radius: 0; box-shadow: none; background: none;
+    -webkit-mask-image: linear-gradient(#000 56%, transparent 98%); mask-image: linear-gradient(#000 56%, transparent 98%);
+  }
+  .series .series__main .series__layout .series__poster.is-living-art::after { content: none; }
+  .series .series__info { position: relative; }
+  .series .series__title { font-size: 34px; line-height: 38px; letter-spacing: -0.025em; text-shadow: 0 2px 20px color-mix(in srgb, var(--bg) 80%, transparent); }
+}
 .series__info { display: grid; gap: var(--space-3); justify-items: start; min-width: 0; }
 .series__title {
   font-family: var(--font-display); font-weight: var(--fw-bold);
@@ -72,7 +88,7 @@
     align-items: start; column-gap: var(--space-6); row-gap: var(--space-6);
     padding-top: var(--space-6);
   }
-  .series__poster { grid-area: poster; justify-self: stretch; width: 100%; position: sticky; top: calc(72px + var(--space-4)); border-radius: 16px; }
+  .series__poster, .series .series__poster { grid-area: poster; justify-self: stretch; width: 100%; position: sticky; top: calc(72px + var(--space-4)); border-radius: 16px; }
   .series__info { grid-area: info; gap: var(--space-4); }
   .series__episodes { grid-area: eps; }
   .series__title { font-size: clamp(34px, 3.4vw, 48px); line-height: 1.1; }

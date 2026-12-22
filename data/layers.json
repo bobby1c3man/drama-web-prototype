@@ -1,0 +1,266 @@
+{
+ "the-boardroom": {
+  "id": "the-boardroom",
+  "files": {
+   "clean": "assets/layers/the-boardroom-clean.webp",
+   "back": "assets/layers/the-boardroom-back.webp",
+   "mid": "assets/layers/the-boardroom-mid.webp",
+   "front": "assets/layers/the-boardroom-front.webp",
+   "title": "assets/layers/the-boardroom-title.webp"
+  },
+  "focal": [
+   0.55,
+   0.42
+  ],
+  "depth": 1,
+  "mood": "#8FB6E0",
+  "weather": "city",
+  "rim": 0.6
+ },
+ "kiss-me-never": {
+  "id": "kiss-me-never",
+  "files": {
+   "clean": "assets/layers/kiss-me-never-clean.webp",
+   "back": "assets/layers/kiss-me-never-back.webp",
+   "front": "assets/layers/kiss-me-never-front.webp",
+   "title": "assets/layers/kiss-me-never-title.webp"
+  },
+  "focal": [
+   0.55,
+   0.22
+  ],
+  "depth": 0.8,
+  "mood": "#E08A5A",
+  "weather": "smoke"
+ },
+ "whiteout": {
+  "id": "whiteout",
+  "files": {
+   "clean": "assets/layers/whiteout-clean.webp",
+   "back": "assets/layers/whiteout-back.webp",
+   "front": "assets/layers/whiteout-front.webp",
+   "title": "assets/layers/whiteout-title.webp"
+  },
+  "focal": [
+   0.5,
+   0.2
+  ],
+  "depth": 0.9,
+  "mood": "#BFD6EC",
+  "weather": "snow"
+ },
+ "the-other-side": {
+  "id": "the-other-side",
+  "files": {
+   "clean": "assets/layers/the-other-side-clean.webp",
+   "back": "assets/layers/the-other-side-back.webp",
+   "mid": "assets/layers/the-other-side-mid.webp",
+   "front": "assets/layers/the-other-side-front.webp",
+   "title": "assets/layers/the-other-side-title.webp"
+  },
+  "focal": [
+   0.58,
+   0.46
+  ],
+  "depth": 1,
+  "mood": "#E0465A",
+  "weather": "rain"
+ },
+ "night-shift": {
+  "id": "night-shift",
+  "files": {
+   "clean": "assets/layers/night-shift-clean.webp",
+   "back": "assets/layers/night-shift-back.webp",
+   "mid": "assets/layers/night-shift-mid.webp",
+   "front": "assets/layers/night-shift-front.webp",
+   "title": "assets/layers/night-shift-title.webp"
+  },
+  "focal": [
+   0.55,
+   0.26
+  ],
+  "depth": 1,
+  "mood": "#6E8CFF",
+  "weather": "rain"
+ },
+ "the-last-departure": {
+  "id": "the-last-departure",
+  "files": {
+   "clean": "assets/layers/the-last-departure-clean.webp",
+   "back": "assets/layers/the-last-departure-back.webp",
+   "front": "assets/layers/the-last-departure-front.webp",
+   "title": "assets/layers/the-last-departure-title.webp"
+  },
+  "focal": [
+   0.62,
+   0.22
+  ],
+  "depth": 0.9,
+  "mood": "#E8B070",
+  "weather": "glass"
+ },
+ "moonbound": {
+  "id": "moonbound",
+  "files": {
+   "clean": "assets/layers/moonbound-clean.webp",
+   "back": "assets/layers/moonbound-back.webp",
+   "front": "assets/layers/moonbound-front.webp",
+   "title": "assets/layers/moonbound-title.webp"
+  },
+  "focal": [
+   0.52,
+   0.2
+  ],
+  "depth": 0.8,
+  "mood": "#B47BFF",
+  "weather": "motes"
+ },
+ "the-lightkeepers-daughter": {
+  "id": "the-lightkeepers-daughter",
+  "files": {
+   "clean": "assets/layers/the-lightkeepers-daughter-clean.webp",
+   "back": "assets/layers/the-lightkeepers-daughter-back.webp",
+   "front": "assets/layers/the-lightkeepers-daughter-front.webp",
+   "title": "assets/layers/the-lightkeepers-daughter-title.webp"
+  },
+  "focal": [
+   0.46,
+   0.55
+  ],
+  "depth": 1.1,
+  "mood": "#E8A878",
+  "weather": "mist"
+ },
+ "midnight-in-shanghai": {
+  "id": "midnight-in-shanghai",
+  "files": {
+   "clean": "assets/layers/midnight-in-shanghai-clean.webp",
+   "back": "assets/layers/midnight-in-shanghai-back.webp",
+   "mid": "assets/layers/midnight-in-shanghai-mid.webp",
+   "front": "assets/layers/midnight-in-shanghai-front.webp",
+   "title": "assets/layers/midnight-in-shanghai-title.webp"
+  },
+  "focal": [
+   0.5,
+   0.2
+  ],
+  "depth": 1,
+  "mood": "#F0B45A",
+  "weather": "gold"
+ },
+ "roommates-by-accident": {
+  "id": "roommates-by-accident",
+  "files": {
+   "clean": "assets/layers/roommates-by-accident-clean.webp",
+   "back": "assets/layers/roommates-by-accident-back.webp",
+   "front": "assets/layers/roommates-by-accident-front.webp"
+  },
+  "focal": [
+   0.5,
+   0.45
+  ],
+  "depth": 0.7,
+  "mood": "#FFC2CE",
+  "weather": "haze"
+ },
+ "crown-of-ashes": {
+  "id": "crown-of-ashes",
+  "files": {
+   "clean": "assets/layers/crown-of-ashes-clean.webp",
+   "back": "assets/layers/crown-of-ashes-back.webp",
+   "front": "assets/layers/crown-of-ashes-front.webp",
+   "title": "assets/layers/crown-of-ashes-title.webp"
+  },
+  "focal": [
+   0.5,
+   0.2
+  ],
+  "depth": 1.1,
+  "mood": "#FF7A38",
+  "weather": "embers"
+ },
+ "between-friends": {
+  "id": "between-friends",
+  "files": {
+   "clean": "assets/layers/between-friends-clean.webp",
+   "back": "assets/layers/between-friends-back.webp",
+   "mid": "assets/layers/between-friends-mid.webp",
+   "front": "assets/layers/between-friends-front.webp",
+   "title": "assets/layers/between-friends-title.webp"
+  },
+  "focal": [
+   0.5,
+   0.36
+  ],
+  "depth": 0.9,
+  "mood": "#FFB070",
+  "weather": "haze"
+ },
+ "mafias-daughter": {
+  "id": "mafias-daughter",
+  "files": {
+   "clean": "assets/layers/mafias-daughter-clean.webp",
+   "back": "assets/layers/mafias-daughter-back.webp",
+   "mid": "assets/layers/mafias-daughter-mid.webp",
+   "front": "assets/layers/mafias-daughter-front.webp",
+   "title": "assets/layers/mafias-daughter-title.webp"
+  },
+  "focal": [
+   0.42,
+   0.28
+  ],
+  "depth": 1,
+  "mood": "#E0954A",
+  "weather": "smoke",
+  "rim": 0.25
+ },
+ "the-verano-family": {
+  "id": "the-verano-family",
+  "files": {
+   "clean": "assets/layers/the-verano-family-clean.webp",
+   "back": "assets/layers/the-verano-family-back.webp",
+   "front": "assets/layers/the-verano-family-front.webp",
+   "title": "assets/layers/the-verano-family-title.webp"
+  },
+  "focal": [
+   0.5,
+   0.25
+  ],
+  "depth": 0.8,
+  "mood": "#E0403C",
+  "weather": "embers"
+ },
+ "the-last-horizon": {
+  "id": "the-last-horizon",
+  "files": {
+   "clean": "assets/layers/the-last-horizon-clean.webp",
+   "back": "assets/layers/the-last-horizon-back.webp",
+   "front": "assets/layers/the-last-horizon-front.webp",
+   "title": "assets/layers/the-last-horizon-title.webp"
+  },
+  "focal": [
+   0.5,
+   0.45
+  ],
+  "depth": 1.2,
+  "mood": "#9CC4F5",
+  "weather": "stars",
+  "rim": 0.35
+ },
+ "the-watcher": {
+  "id": "the-watcher",
+  "files": {
+   "clean": "assets/layers/the-watcher-clean.webp",
+   "back": "assets/layers/the-watcher-back.webp",
+   "front": "assets/layers/the-watcher-front.webp",
+   "title": "assets/layers/the-watcher-title.webp"
+  },
+  "focal": [
+   0.5,
+   0.24
+  ],
+  "depth": 1.1,
+  "mood": "#FF3A2A",
+  "weather": "ash"
+ }
+}

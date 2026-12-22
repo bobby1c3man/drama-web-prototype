@@ -1,4 +1,4 @@
-// Hash router: register(pattern, screen), navigate(path, {replace}), current(); renders screens into an outlet, unmounts on leave, scrolls to top. Falls back to an in-memory route where the address cannot take one (a sandboxed host), routes plain clicks on #/ links itself, re-renders on Back to an entry with the same address, and lets an intercept hook take an address change first (a plain #name typed on an open page).
+// Hash router: register(pattern, screen), navigate(path, {replace}), current(); renders screens into an outlet, unmounts on leave, scrolls to top. Falls back to an in-memory route where the address cannot take one (a sandboxed host), routes plain clicks on #/ links itself, re-renders on Back to an entry with the same address, lets an intercept hook take an address change first (a plain #name typed on an open page), and lets a swap hook wrap the moment the new screen goes in (the poster morph).
 
 /** Compile a pattern like '/watch/:id/:ep' into a matcher; match(path) returns the params object or null. */
 export function compile(pattern) {
@@ -48,10 +48,13 @@ export function parseLocation(hash) {
  * onRoute(route, {fresh, external, how}) runs after each render (fresh: a new element went in).
  * intercept(hash, how) runs first on a hashchange or popstate; when it returns true it has handled the address (main.js opens a
  * plain #name there, as on a fresh load) and the router resolves nothing for that event.
+ * swap(run, {from, to, how, sameScreen, outlet, el}) puts the new screen in: it must call run() once, soon (main.js runs it inside a
+ * View Transition, so a poster can grow into the next screen); the default calls it at once.
  */
 export function createRouter({
   win = globalThis.window, doc = win && win.document, outlet,
   context = () => ({}), onNavigate = () => {}, onRoute = () => {}, fallback = '/', intercept = () => false,
+  swap = (run) => { run(); },
 } = {}) {
   const routes = [];
   let active = null; // {screen, el}
@@ -110,7 +113,9 @@ export function createRouter({
     const hash = currentHash();
     if (!force && hash === lastHash) return pending;
     lastHash = hash;
-    pending = render(hash, how);
+    const my = token + 1;
+    const p = render(hash, how);
+    if (token === my) pending = p; // a screen that redirected while it rendered has set the later render already: keep that one
     return pending;
   }
 
@@ -140,16 +145,25 @@ export function createRouter({
       return;
     }
     if (my !== token) return; // a newer navigation won
-    cur = route;
-    // The same element again (the player keeps one across episodes): leave it in place, so focus inside it survives.
-    const shown = outlet && outlet.firstChild === el && outlet.childNodes && outlet.childNodes.length === 1;
-    if (outlet && !shown) outlet.replaceChildren(el);
-    active = { screen: hit.route.screen, el };
-    if (typeof win.scrollTo === 'function') win.scrollTo(0, 0);
-    if (hit.route.screen.mount) {
-      try { hit.route.screen.mount(el, ctx); } catch (e) { console.error(e); }
-    }
-    try { onRoute(route, { fresh: el !== before, external, how }); } catch (e) { console.error(e); }
+    const from = cur;
+    let ran = false;
+    const run = () => {
+      if (ran || my !== token) return; // once, and never for a navigation a newer one has overtaken
+      ran = true;
+      cur = route;
+      // The same element again (the player keeps one across episodes): leave it in place, so focus inside it survives.
+      const shown = outlet && outlet.firstChild === el && outlet.childNodes && outlet.childNodes.length === 1;
+      if (outlet && !shown) outlet.replaceChildren(el);
+      active = { screen: hit.route.screen, el };
+      if (typeof win.scrollTo === 'function') win.scrollTo(0, 0);
+      if (hit.route.screen.mount) {
+        try { hit.route.screen.mount(el, ctx); } catch (e) { console.error(e); }
+      }
+      try { onRoute(route, { fresh: el !== before, external, how, el, from }); } catch (e) { console.error(e); }
+    };
+    let wait = null;
+    try { wait = swap(run, { from, to: route, how, sameScreen, outlet, el }); } catch (e) { console.error(e); run(); }
+    if (wait && typeof wait.then === 'function') await wait;
   }
 
   /** Plain left clicks on same-page #/ links go through navigate(): they then also work where the address cannot change. */

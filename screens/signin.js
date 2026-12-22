@@ -75,7 +75,9 @@ export default {
           ? 'Sign in to manage or cancel MAX. We email you a link, with no password.'
           : 'We email you a link. It signs you in on this device, with no password.'),
         form,
-        isMember(ctx.state.get()) ? null : h('p', { class: 't-subheadline signin__aside' }, 'Not a member yet? ', h('a', { class: 'link signin__link', href: '#/' }, 'Start watching free')));
+        isMember(ctx.state.get()) ? null : toAccount
+          ? h('p', { class: 't-subheadline signin__aside' }, h('a', { class: 'link signin__link', href: '#/legal/how-to-cancel' }, 'How to cancel'))
+          : h('p', { class: 't-subheadline signin__aside' }, 'Not a member yet? ', h('a', { class: 'link signin__link', href: '#/' }, 'Start watching free')));
     }
 
     // A member on this device is signed in already: say so, with Keep watching and the account instead of the form.
@@ -135,7 +137,9 @@ export default {
         h('p', { class: 't-body signin__lead' }, 'We found no MAX plan for ', h('strong', { class: 'signin__email' }, email), '. Check the spelling, or try the email you paid with.'),
         h('div', { class: 'signin__actions' },
           h('button', { class: 'btn btn--primary btn--l btn--block', type: 'button', onclick: () => show('form') }, 'Try another email'),
-          h('button', { class: 'btn btn--secondary btn--l btn--block', type: 'button', onclick: seePlans }, 'See plans')));
+          toAccount
+            ? h('a', { class: 'btn btn--tertiary btn--l btn--block', href: '#/legal/contact' }, 'Contact support')
+            : h('button', { class: 'btn btn--secondary btn--l btn--block', type: 'button', onclick: seePlans }, 'See plans')));
     }
 
     // The account: the plan lines from pricing.json (no date), the email with Change, "Cancel MAX", and help.
@@ -163,11 +167,11 @@ export default {
       return h('section', { class: 'signin__panel', 'aria-labelledby': 'cancelled-title' },
         illustration('door'),
         h('h1', { class: 't-title-1', id: 'cancelled-title', tabindex: '-1' }, 'MAX is cancelled'),
-        h('p', { class: 't-body signin__lead' }, 'It will not renew, and you will not be charged again.'),
+        h('p', { class: 't-body signin__lead' }, 'It will not renew, and you will not be charged again. The free episodes of every series stay open to you.'),
         h('p', { class: 't-subheadline signin__aside' }, 'Prototype: cancelling here ends MAX at once. When access ends on the real site is set in the Terms.'),
         h('div', { class: 'signin__actions' },
-          h('button', { class: 'btn btn--primary btn--l btn--block', type: 'button', onclick: seePlans }, 'See plans'),
-          h('a', { class: 'btn btn--tertiary btn--l btn--block', href: '#/' }, 'Back to Drama')));
+          h('a', { class: 'btn btn--primary btn--l btn--block', href: '#/' }, 'Back to Drama'),
+          h('button', { class: 'btn btn--tertiary btn--l btn--block', type: 'button', onclick: seePlans }, 'See plans')));
     }
 
     function watchPath() {
